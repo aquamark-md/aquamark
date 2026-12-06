@@ -1,0 +1,12 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\nnotify: me, Dana.Reyes@example.com\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "notify",
+    "to": "dana.reyes@EXAMPLE.com"
+  },
+  "created": 0,
+  "name": "notify a named address whatever its case"
+}

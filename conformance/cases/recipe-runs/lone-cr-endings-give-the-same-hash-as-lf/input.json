@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "# Weekly notes\r\r```mica-recipe\revery: mon\rby: 08:45\rtimezone: America/New_York\r---\rUpdate \"Open items\" from last week's notes. Leave every other section alone.\r```\r\rOpen items go here.\r",
+  "name": "lone CR endings give the same hash as LF"
+}

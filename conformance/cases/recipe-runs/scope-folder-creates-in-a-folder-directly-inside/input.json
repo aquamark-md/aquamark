@@ -1,0 +1,12 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\nscope: folder\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "create",
+    "path": "projects/harbor/minutes/april.md"
+  },
+  "created": 1,
+  "name": "scope folder creates in a folder directly inside"
+}

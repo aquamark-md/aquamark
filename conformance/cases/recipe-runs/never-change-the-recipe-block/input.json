@@ -1,0 +1,12 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\nscope: folder\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "change_recipe",
+    "path": "projects/harbor/status.md"
+  },
+  "created": 0,
+  "name": "never change the recipe block"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "Intro.\n\n```mica-recipe\nevery: someday\nby: 07:00\n---\nTidy the list.\n```\n",
+  "name": "a block that does not parse still has a hash"
+}

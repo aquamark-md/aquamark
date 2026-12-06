@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "Just text.\n\n```js\nlet x = 1\n```\n",
+  "name": "no recipe, no hash"
+}

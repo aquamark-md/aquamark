@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "# Weekly notes\n\n```mica-recipe\nevery: mon\nby: 08:45\ntimezone: America/New_York\n---\nUpdate the café list and the 東京 office notes 😀, then \"Open items\" from last week's notes. Leave every other section alone.\n```\n\nOpen items go here.\n",
+  "name": "non-ASCII instructions hash their UTF-8 bytes"
+}

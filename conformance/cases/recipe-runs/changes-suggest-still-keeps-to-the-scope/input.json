@@ -1,0 +1,13 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\nchanges: suggest\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "edit",
+    "path": "projects/harbor/risks.md",
+    "as_suggestion": true
+  },
+  "created": 0,
+  "name": "changes suggest still keeps to the scope"
+}

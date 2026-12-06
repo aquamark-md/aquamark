@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "Intro.\n\n    ```mica-recipe\n    every: day\n    ```\n",
+  "name": "a fence indented four spaces is code, not a recipe"
+}

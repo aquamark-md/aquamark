@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "# Weekly notes\n\n```mica-recipe\nevery: mon\nby: 08:45\ntimezone: America/New_York\n---\nUpdate \"Open items\" from last week's notes. Leave every other section alone.\n```",
+  "name": "a block at the end with no final line ending has the same hash"
+}

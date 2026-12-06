@@ -1,0 +1,12 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "notify",
+    "to": "me"
+  },
+  "created": 0,
+  "name": "notify refuses anyone when notify is not set"
+}

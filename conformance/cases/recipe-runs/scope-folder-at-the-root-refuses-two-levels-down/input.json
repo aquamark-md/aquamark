@@ -1,0 +1,13 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\nscope: folder\n---\nRefresh the status table.\n```\n",
+  "document": "status.md",
+  "action": {
+    "type": "edit",
+    "path": "minutes/archive/march.md",
+    "as_suggestion": false
+  },
+  "created": 0,
+  "name": "scope folder at the root refuses two levels down"
+}

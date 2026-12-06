@@ -1,0 +1,6 @@
+{
+  "area": "recipe-runs",
+  "op": "hash",
+  "markdown": "- An item.\n\n  ```mica-recipe\n  every: day\n  by: 07:00\n  ---\n  Tidy.\n  ```\n",
+  "name": "a recipe fence in a list item is not top-level"
+}

@@ -1,0 +1,12 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\nscope: folder\nchanges: suggest\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "create",
+    "path": "projects/harbor/summary.md"
+  },
+  "created": 0,
+  "name": "changes suggest refuses creating a document"
+}

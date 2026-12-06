@@ -1,0 +1,12 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "create",
+    "path": "projects/harbor/new.md"
+  },
+  "created": 0,
+  "name": "scope doc refuses creating a document"
+}

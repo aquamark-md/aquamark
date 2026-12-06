@@ -1,0 +1,13 @@
+{
+  "area": "recipe-runs",
+  "op": "check",
+  "recipe": "```mica-recipe\nevery: weekday\nby: 09:00\n---\nRefresh the status table.\n```\n",
+  "document": "projects/harbor/status.md",
+  "action": {
+    "type": "edit",
+    "path": "projects/harbor/status.md",
+    "as_suggestion": false
+  },
+  "created": 0,
+  "name": "changes edit allows a direct edit"
+}
