@@ -272,6 +272,8 @@ Unsupported in 0.1: HTML anchor elements, reference-style links, and schemes oth
 
 A heading's fragment is the GitHub-style slug of its text, with `-1`, `-2` appended to repeats in document order.
 
+A fenced code block's fragment is `code-N`, where N counts the fenced code blocks from 1 since the nearest heading above it, joined to that heading's fragment with `/`, as in `install/code-2`. A code block above every heading is plain `code-N`.
+
 ## 11. Rendering profile
 
 A reader MAY draw the following. A reader that does not draw a fence shows its source as code.
