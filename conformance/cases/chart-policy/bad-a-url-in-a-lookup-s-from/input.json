@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": []}, \"transform\": [{\"lookup\": \"k\", \"from\": {\"data\": {\"url\": \"//evil.example/y.json\"}, \"key\": \"k\"}}], \"mark\": \"bar\"}",
+  "name": "a url in a lookup's from"
+}

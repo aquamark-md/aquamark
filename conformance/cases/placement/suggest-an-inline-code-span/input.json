@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Run `make old` now.",
+  "select": "old",
+  "point": false,
+  "name": "an inline code span"
+}

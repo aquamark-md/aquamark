@@ -1,0 +1,6 @@
+{
+  "area": "markdown-extensions",
+  "op": "table-tasks",
+  "markdown": "| a | b | c |\n| --- | --- | --- |\n| [] | [  ] | [y] |\n",
+  "name": "not a box: empty brackets, two spaces, another letter"
+}

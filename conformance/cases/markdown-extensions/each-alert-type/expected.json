@@ -1,0 +1,9 @@
+{
+  "alerts": [
+    "note",
+    "tip",
+    "important",
+    "warning",
+    "caution"
+  ]
+}

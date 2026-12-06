@@ -1,0 +1,10 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "A[^b] c[^a] d[^b] e[^missing] [^Case]\n\n[^a]: one\n[^b]: two\n    more\n\n[^unused]: x\n[^case]: lower\n",
+  "want": [
+    "alerts",
+    "footnotes"
+  ],
+  "name": "footnotes numbered by first reference, repeated reference, missing and unused"
+}

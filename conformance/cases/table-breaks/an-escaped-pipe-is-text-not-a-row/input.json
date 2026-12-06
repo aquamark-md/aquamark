@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\nx \\| y",
+  "after": "",
+  "name": "an escaped pipe is text, not a row"
+}

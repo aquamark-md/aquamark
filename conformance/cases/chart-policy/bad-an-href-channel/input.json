@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": [{\"u\": \"javascript:alert(1)\"}]}, \"mark\": \"bar\", \"encoding\": {\"href\": {\"field\": \"u\"}}}",
+  "name": "an href channel"
+}

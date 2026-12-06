@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "A.\r\n```mica-recipe\r\nevery: day\r\n```\r\nB.\r\n",
+  "name": "CRLF keeps its endings"
+}

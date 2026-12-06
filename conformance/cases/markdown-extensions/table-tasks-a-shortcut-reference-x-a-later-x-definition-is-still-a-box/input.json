@@ -1,0 +1,6 @@
+{
+  "area": "markdown-extensions",
+  "op": "table-tasks",
+  "markdown": "| a | b |\n| --- | --- |\n| [x] | [X] done |\n\n[x]: https://r.com\n",
+  "name": "a shortcut reference [x] (a later [x]: definition) is still a box"
+}

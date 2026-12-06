@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "a $x$5 b",
+  "name": "closer followed by digit"
+}

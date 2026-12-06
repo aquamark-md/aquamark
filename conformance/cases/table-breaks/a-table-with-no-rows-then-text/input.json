@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a |\n|---|\nText",
+  "after": "",
+  "name": "a table with no rows, then text"
+}

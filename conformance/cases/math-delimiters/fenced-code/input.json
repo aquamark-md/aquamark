@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "```\n$x$\n$$\ny\n$$\n```",
+  "name": "fenced code"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": [{\"img\": \"https://evil.example/p.png\"}]}, \"mark\": \"image\", \"encoding\": {\"x\": {\"field\": \"img\"}}}",
+  "name": "an image mark"
+}

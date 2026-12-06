@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": []}, \"layer\": [{\"height\": 99999, \"mark\": \"bar\"}]}",
+  "name": "too tall in a layer"
+}

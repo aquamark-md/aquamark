@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": [{\"g\": \"a\", \"k\": \"x\", \"v\": 1}, {\"g\": \"a\", \"k\": \"y\", \"v\": 2}, {\"g\": \"b\", \"k\": \"x\", \"v\": 3}, {\"g\": \"b\", \"k\": \"y\", \"v\": 4}]}, \"facet\": {\"column\": {\"field\": \"g\"}}, \"spec\": {\"width\": {\"step\": 20}, \"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"k\"}, \"y\": {\"field\": \"v\", \"type\": \"quantitative\"}}}}",
+  "name": "faceted small multiples with a step width"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "A.\n````mica-recipe\nevery: day\n```\nstill inside\n````\nB.\n",
+  "name": "a longer fence holds a shorter run"
+}

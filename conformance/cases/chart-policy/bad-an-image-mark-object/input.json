@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": []}, \"mark\": {\"type\": \"image\", \"width\": 10}}",
+  "name": "an image mark object"
+}

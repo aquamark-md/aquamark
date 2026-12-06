@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$$a +\nb$$",
+  "name": "display content on delimiter lines"
+}

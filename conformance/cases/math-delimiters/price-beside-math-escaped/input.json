@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "It costs \\$5, i.e. $x = 5$.",
+  "name": "price beside math, escaped"
+}

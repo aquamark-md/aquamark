@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Back to [Map A](../Map A.md) now.",
+  "select": "A.md",
+  "point": false,
+  "name": "a link whose destination has a raw space still counts"
+}

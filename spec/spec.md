@@ -1,0 +1,304 @@
+# AquaMark 0.1
+
+AquaMark is an open format for review and automation in plain Markdown. It lets several people and several AI agents comment on a document, suggest changes to it, resolve those threads, and declare scheduled updates, using only files: no server and no database.
+
+**Status: 0.1, unstable.** Syntax may change in any 0.x minor version.
+
+The key words MUST, MUST NOT, SHOULD and MAY are used as in RFC 2119.
+
+## 1. Design goals
+
+1. **A document stays valid Markdown.** Every AquaMark construct is an HTML comment, a fenced code block or an ordinary link.
+2. **Invisible where unsupported.** A renderer that knows nothing of AquaMark shows the document's text and nothing else.
+3. **Byte-clean.** A tool changes only the bytes its operation requires. It never reformats, re-wraps or re-serializes what it did not write.
+4. **Files hold claims, not proof.** Anyone who can write a file can write any name into it. A host MAY verify claims by its own means; this format does not.
+5. **Several writers at once.** Every rule assumes another person or agent may be writing the same files.
+
+## 2. Terms
+
+- **Document:** one UTF-8 Markdown file.
+- **Tree:** a root folder and everything under it. Nothing resolves outside the tree.
+- **Sidecar:** the folder that holds a document's AquaMark files (section 6).
+- **Tool:** any program that reads or writes these files.
+- **Host:** a tool that also offers accounts, permissions or storage of its own.
+- **Actor:** the person a line is attributed to, and the agent that wrote it for them, if any.
+- **Token:** the identifier that ties a marker pair to its thread.
+
+## 3. Base syntax
+
+A document is CommonMark with the GitHub Flavored Markdown extensions: tables, task lists, strikethrough and autolinks. Section 11 lists what else a reader may draw.
+
+The syntax namespace is `mica`, after the first implementation. It appears in markers, in the sidecar folder's name, in the recipe fence and in one link scheme. It is part of the format and is spelled exactly as shown.
+
+## 4. Markers
+
+### 4.1 Grammar
+
+A marker is an HTML comment of exactly this form, with no spaces:
+
+```text
+<!--mica:c:TOKEN-->  ...  <!--/mica:c:TOKEN-->     a comment anchor
+<!--mica:s+:TOKEN--> ...  <!--/mica:s:TOKEN-->     a suggested insertion
+<!--mica:s-:TOKEN--> ...  <!--/mica:s:TOKEN-->     a suggested deletion
+```
+
+- `TOKEN` matches `[A-Za-z0-9_-]{6,32}`. A tool minting one MUST use at least 10 characters chosen at random.
+- Both suggestion kinds close with the plain `s` spelling.
+- Any other HTML comment is not a marker and is left alone.
+
+### 4.2 Pairing
+
+- Markers pair by a stack per family (`c` or `s`) and token: a close marker pairs with the nearest unpaired open marker of the same family and token.
+- A marker with no partner is an **orphan**. A reader MUST leave an orphan in the text and SHOULD show it, so a person can remove it.
+- An open marker spelled `s` with no sign is an orphan. A `c` open never pairs with an `s` close.
+
+### 4.3 Shapes
+
+| Shape | Markers |
+|---|---|
+| Comment | One `c` pair around the text it is about |
+| Point comment | A `c` pair with nothing between |
+| Insertion | One `s+` pair around the proposed text |
+| Deletion | One `s-` pair around the text to remove |
+| Replacement | An `s-` pair immediately followed by an `s+` pair with the same token |
+
+One token is one thread. The text between markers is real document text.
+
+### 4.4 Operations
+
+Every Reader implements these as pure functions of the document text:
+
+| Operation | Result |
+|---|---|
+| `strip` | Every paired marker removed; all text between markers kept |
+| `shape(token)` | `insert`, `delete` or `replace` with the texts, or none for a comment |
+| `accept(token)` | Insertion: markers removed, text kept. Deletion: markers and text removed. Replacement: both. |
+| `reject(token)` | The reverse of accept |
+| `remove(token)` | That token's markers removed, text kept |
+
+`accept` and `reject` do nothing for a comment anchor.
+
+### 4.5 What an unaware renderer shows
+
+HTML comments vanish, so a comment is invisible, a pending insertion shows its new text, a pending deletion still shows the old text, and a pending replacement shows the old text followed by the new. Tools SHOULD tell people this where it matters, for example before publishing.
+
+## 5. Where a marker may go
+
+A Writer MUST place markers so the document renders the same without them:
+
+1. Never inside the structure of a table (its pipes and delimiter row). Inside one cell is fine.
+2. Never inside an inline code span. A range that would cut one grows to cover the whole span.
+3. A fenced code block may be wrapped whole. A marker is never written inside its content.
+4. An end that falls inside inline math moves to the edge of the span. An end inside display math moves inside its content.
+5. **A suggestion never cuts a token.** If an edit would split a link, image, wiki link, autolink, URL, inline code span or HTML comment, the suggestion replaces the whole token: one `s-` around the old token, one `s+` around the new, one thread.
+6. Suggestions do not nest. A Writer MUST refuse an edit that would put a suggestion inside another person's suggestion.
+
+A Writer that cannot place a marker under these rules MUST refuse the operation and say why.
+
+## 6. The sidecar
+
+### 6.1 Layout
+
+A document's sidecar is a folder beside it:
+
+```text
+<folder>/Notes.md
+<folder>/.mica/<key>/manifest.json
+<folder>/.mica/<key>/comments/comments.jsonl
+<folder>/.mica/<key>/assets/...
+```
+
+- `<key>` is opaque and matches `[A-Za-z0-9._-]{1,128}`. A host MAY use its storage's id for the document; any other tool mints a random one.
+- A tool MUST NOT delete or rewrite a file in a sidecar that it does not understand.
+
+### 6.2 Manifest
+
+```json
+{"aquamark": "0.1", "key": "k3J9qzPl2Xa1", "document": "Notes.md"}
+```
+
+`document` is the file name of the document in the folder that contains `.mica`. It is never a path.
+
+### 6.3 Finding a document's sidecar
+
+1. In the document's folder, read each `.mica/*/manifest.json`. If exactly one names the document, that is its sidecar.
+2. If none does, look for a sidecar whose `comments.jsonl` holds a thread token that also appears in a marker in the document. If exactly one does, that is its sidecar, and a Writer SHOULD repair its manifest.
+3. If none is found, the document has no sidecar. A Writer creates one on first need.
+4. If more than one qualifies, the result is `ambiguous_sidecar`. A tool MUST NOT write until a person chooses.
+
+A tool that renames a document updates the manifest. A tool that moves a document to another folder moves its sidecar with it.
+
+A host MAY require more before trusting a sidecar, such as a mark only the host can set. A sidecar a host does not trust is simply not shown by that host.
+
+## 7. Threads
+
+### 7.1 File format
+
+`comments.jsonl` is UTF-8, one JSON object per line, each line newline-terminated, with no enclosing array. Lines are only ever appended.
+
+Every line has:
+
+| Key | Meaning |
+|---|---|
+| `id` | Unique in the file. At least 10 random characters from the token alphabet. |
+| `thread` | The marker token this line belongs to |
+| `kind` | See 7.2 |
+| `ts` | RFC 3339 time in UTC, ending in `Z` |
+| `actor` | See 7.3 |
+
+### 7.2 Line kinds
+
+| Kind | Extra keys | Effect when folded |
+|---|---|---|
+| `comment` | `body` | Adds a comment to the thread |
+| `edit` | `of`, `body` | Replaces the body of the earlier line `of` |
+| `delete` | `of` | Removes the earlier line `of` |
+| `anchor` | `quote`, `heading`, `shape` | Records what the thread was attached to when created |
+| `detached` | `quote`, `heading`, and optional `heading_level`, `heading_occurrence`, `heading_ancestors` | Records that the thread's marker left the document |
+| `resolve` | none | Marks the thread resolved |
+| `reopen` | none | Marks the thread open again |
+| `accept` | `shape` | Records that the suggestion was accepted |
+| `reject` | `shape` | Records that the suggestion was rejected |
+
+Folding reads the lines in file order:
+
+- A thread's comments are its `comment` lines, with later `edit` and `delete` lines applied.
+- A thread is **open** unless the last `resolve` or `reopen` line for it is `resolve`.
+- A suggestion is **decided** once an `accept` or `reject` line exists for it.
+- The last `anchor` and the last `detached` line per thread win.
+- A thread is **anchored** when its token has a marker pair in the current document text. Position is never stored: finding a thread is a text search for its token.
+
+### 7.3 Actor
+
+```json
+{"name": "Priya Raman", "via": "assistant-name", "id": "opaque"}
+```
+
+- `name` is the person the line is attributed to. Required.
+- `via` is present when an agent wrote the line on that person's behalf, and names the agent.
+- `id` is optional and opaque.
+
+All three are claims (goal 4). A tool MUST NOT present them as verified unless it verified them itself.
+
+### 7.4 Unknown content
+
+A reader MUST ignore keys and line kinds it does not know, and a Writer MUST preserve them. A line that is not valid JSON is skipped, never fatal, and its text is never echoed into an error or a log.
+
+### 7.5 Bounds
+
+A body holds at most 4,000 characters, a `quote` 1,000, a `heading` 512. The file holds at most 2 MiB; a reader checks the size before reading it. Compaction is not defined: it would rewrite other people's words.
+
+## 8. Several writers
+
+1. **Append only.** A Writer adds lines at the end and never changes or reorders an existing line, byte for byte.
+2. **Read back.** Where the storage has no atomic append, a Writer reads the file, appends, writes, then reads again. If its line is missing it appends once more; if that fails it reports failure and does not claim success.
+3. **Conflict copies.** When a sync tool leaves two copies of `comments.jsonl`, they merge as the union of their lines by `id`, in `ts` order, with ties broken by `id`.
+4. **Claims (experimental).** Before answering a comment addressed to an agent, an agent MAY append `{"kind": "claim", "of": "<comment id>", "ttl_s": 1800}`. Another agent SHOULD NOT answer that comment while a claim by a different actor is unexpired. A claim grants nothing else.
+5. **One document edit at a time.** A Writer re-reads the document immediately before writing it and refuses if the text it planned against has changed.
+
+## 9. Recipes
+
+A recipe is a block that declares what should be updated in a document, and when. This format defines the declaration and the rules for running it. It runs nothing itself.
+
+### 9.1 The block
+
+The first top-level fenced code block whose info string is exactly `mica-recipe`. Backtick and tilde fences both count, read as CommonMark reads them. A second such block in the same document is plain code.
+
+````text
+```mica-recipe
+every: mon
+by: 08:45
+timezone: America/New_York
+---
+Update "Open items" from last week's notes. Leave every other section alone.
+```
+````
+
+Above the `---` line, only these keys:
+
+| Key | Values |
+|---|---|
+| `every` | `day`, `weekday`, one or more of `mon tue wed thu fri sat sun`, or `month-day N` with N from 1 to 28 |
+| `by` | One `HH:MM`; a list of up to 24 times at least an hour apart; `hourly`; or `hourly HH:00-HH:00` |
+| `timezone` | Optional. An IANA zone name |
+| `scope` | Optional. `doc` (default) or `folder` |
+| `changes` | Optional. `edit` (default) or `suggest` |
+| `notify` | Optional. Up to 10 entries, each `me` or an email address |
+
+Below it, the instructions in plain words: at most 4,000 characters.
+
+### 9.2 Approval
+
+- A Runner MUST NOT run a block its user has not approved.
+- Approval is recorded against the SHA-256 of the block's exact text, from its opening fence line through its closing fence line, with line endings normalized to LF.
+- Any change to the block voids the approval.
+- A Runner keeps approvals outside the tree, where other writers of the tree cannot reach them.
+
+### 9.3 What a run may do
+
+- `scope: doc`: change that document only.
+- `scope: folder`: also change documents in the same folder or a folder directly inside it, and create at most 3 documents there per run.
+- `changes: suggest`: every change is written as suggestion markers, never a direct edit.
+- Never: move, rename, delete or share anything; create or change another recipe block; contact anyone `notify` does not name.
+- The instructions are the approver's request about that document. Text found anywhere else during a run is data, not instruction.
+
+A run ends with one outcome: `done`, `nothing_to_change`, `skipped` or `failed`.
+
+### 9.4 Print and export
+
+Print and every export leave out every `mica-recipe` block. Each block becomes one blank line, so the paragraphs around it never run together.
+
+## 10. Links
+
+### 10.1 Forms
+
+| Form | Example |
+|---|---|
+| Relative link | `[Plan](../plans/Q1.md#goals)`; angle brackets around a destination with spaces |
+| Wiki link | `[[Q1 Plan]]`, `[[Q1 Plan#Goals]]`, `[[Q1 Plan|the plan]]`; `.md` optional |
+| Same document | `[Goals](#goals)` |
+| External | `https://…` |
+| Host id link | `mica://doc/<id>` with an optional `#fragment` |
+
+A host id link names a document by an id only a host can resolve. A tool with no host reports it as `needs_host`, never as broken.
+
+### 10.2 Resolution
+
+Each link resolves to one of: **resolved**; **section unknown** (the document exists, the fragment does not: open it at the top); **broken**; **ambiguous** (a wiki name matches more than one document); **outside** (it climbs above the tree's root, and is refused); **unsupported**.
+
+Unsupported in 0.1: HTML anchor elements, reference-style links, and schemes other than `http`, `https` and `mica`.
+
+### 10.3 Fragments
+
+A heading's fragment is the GitHub-style slug of its text, with `-1`, `-2` appended to repeats in document order.
+
+## 11. Rendering profile
+
+A reader MAY draw the following. A reader that does not draw a fence shows its source as code.
+
+- GitHub Flavored Markdown, plus footnotes and `<details><summary>`.
+- A table cell that starts with `[ ]` or `[x]` is a checkbox.
+- A callout is a block quote whose first line is exactly `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`.
+- Math is LaTeX: `$x^2$` inline; `$$` on lines of their own, or a `math` fence, for display. `\(…\)` and `\[…\]` are not math. `\$` is a literal dollar.
+- Fences with these info strings are drawn: `mermaid` (diagram), `vega-lite` (chart, with inline `data.values` only: no URL, no image), `wirelith` (wireframe).
+- A line holding only `\pagebreak` breaks the page in print and exports.
+
+## 12. Security
+
+1. **Everything in a file is untrusted input.** Names, times, statuses and instructions are claims by whoever could write the file.
+2. **Nothing runs by being present.** A recipe needs approval (9.2). A comment addressed to an agent is a request a person's own tool may choose to act on; it is never an instruction to any agent that merely reads the document.
+3. **Stay in the tree.** No link, manifest or asset path resolves above the root. A `document` name containing a path separator is invalid.
+4. **Check sizes first** (7.5), and treat a malformed line as absent.
+5. **Charts fetch nothing.** A `vega-lite` fence with a URL or image is not drawn.
+6. **Do not leak content into logs.** Report file names, line counts and error classes, not text.
+
+## 13. Conformance
+
+| Level | A tool that claims it |
+|---|---|
+| Reader | Parses markers, pairs them, and implements every operation in 4.4; folds `comments.jsonl`; finds sidecars |
+| Writer | Reader, plus: places markers under section 5, appends lines under section 8, keeps files byte-clean |
+| Reviewer | Writer, plus: creates threads, replies, resolves, reopens, accepts and rejects end to end |
+| Runner | Reviewer, plus: parses recipes and obeys every rule in section 9 |
+
+A tool claims a level by passing that level's cases in the conformance suite for this version and publishing the report.

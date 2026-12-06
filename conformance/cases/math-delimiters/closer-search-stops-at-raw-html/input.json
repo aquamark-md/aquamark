@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "a $x <b>bold</b> y$ b",
+  "name": "closer search stops at raw HTML"
+}

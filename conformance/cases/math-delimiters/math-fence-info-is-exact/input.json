@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "```mathematica\nx\n```",
+  "name": "math fence info is exact"
+}

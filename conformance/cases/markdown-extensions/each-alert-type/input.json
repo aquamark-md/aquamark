@@ -1,0 +1,9 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "> [!NOTE]\n> a\n\n> [!TIP]\n> b\n\n> [!IMPORTANT]\n> c\n\n> [!WARNING]\n> d\n\n> [!CAUTION]\n> e\n",
+  "want": [
+    "alerts"
+  ],
+  "name": "each alert type"
+}

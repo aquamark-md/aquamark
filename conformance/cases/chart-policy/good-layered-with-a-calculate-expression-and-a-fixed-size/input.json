@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"width\": 400, \"height\": 200, \"data\": {\"values\": [{\"x\": 1, \"y\": 2}, {\"x\": 2, \"y\": 4}, {\"x\": 3, \"y\": 3}]}, \"transform\": [{\"calculate\": \"datum.y * 2 + 1\", \"as\": \"z\"}, {\"filter\": \"datum.x > 0 && isValid(datum.y)\"}], \"layer\": [{\"mark\": \"area\", \"encoding\": {\"x\": {\"field\": \"x\", \"type\": \"quantitative\"}, \"y\": {\"field\": \"y\", \"type\": \"quantitative\"}}}, {\"mark\": {\"type\": \"rule\", \"color\": \"red\"}, \"encoding\": {\"y\": {\"datum\": 3}}}, {\"mark\": \"text\", \"encoding\": {\"x\": {\"field\": \"x\", \"type\": \"quantitative\"}, \"y\": {\"field\": \"z\", \"type\": \"quantitative\"}, \"text\": {\"field\": \"z\", \"format\": \".1f\"}}}]}",
+  "name": "layered, with a calculate expression and a fixed size"
+}

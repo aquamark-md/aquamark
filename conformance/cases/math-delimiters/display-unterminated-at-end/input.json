@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$$\nx",
+  "name": "display unterminated at end"
+}

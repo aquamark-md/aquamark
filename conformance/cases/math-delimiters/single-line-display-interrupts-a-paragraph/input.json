@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Text\n$$x$$",
+  "name": "single-line display interrupts a paragraph"
+}

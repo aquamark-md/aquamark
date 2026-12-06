@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Use `$x$` in code",
+  "name": "code span"
+}

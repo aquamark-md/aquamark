@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Earnings per visit is $\\text{EPV} = \\frac{\\text{revenue}}{\\text{visits}}$, and a treatment's lift is",
+  "name": "spec example: inline"
+}

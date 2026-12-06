@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "start <!--mica:c:tok002-->$x$<!--/mica:c:tok002--> end",
+  "name": "markers outside inline math"
+}

@@ -1,0 +1,116 @@
+{
+  "area": "links",
+  "op": "resolve",
+  "markdown": "[r](Risk%20Register.md#risks-1/code-2)",
+  "tree": {
+    "root": "root",
+    "folders": [
+      {
+        "id": "f_notes",
+        "name": "notes",
+        "parent": "root"
+      },
+      {
+        "id": "f_sub",
+        "name": "sub",
+        "parent": "f_notes"
+      },
+      {
+        "id": "f_x",
+        "name": "x",
+        "parent": "root"
+      },
+      {
+        "id": "f_space",
+        "name": "Team Docs",
+        "parent": "root"
+      }
+    ],
+    "docs": [
+      {
+        "id": "d_src",
+        "name": "src.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_01",
+        "name": "01.md",
+        "folder": "f_notes",
+        "content": "# Intro\n\nOne.\n"
+      },
+      {
+        "id": "d_mydoc",
+        "name": "My Doc.md",
+        "folder": "f_notes",
+        "content": "# A B\n"
+      },
+      {
+        "id": "d_risk",
+        "name": "Risk Register.md",
+        "folder": "f_notes",
+        "content": "# Risks\n\n```\na\n```\n\n# Risks\n\n```\nb\n```\n\n```\nc\n```\n\n## Mitigations\n"
+      },
+      {
+        "id": "d_case",
+        "name": "Case.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_twin1",
+        "name": "Twin.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_twin2",
+        "name": "twin.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_dup1",
+        "name": "Dup.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_dup2",
+        "name": "Dup.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_subx",
+        "name": "x.md",
+        "folder": "f_sub"
+      },
+      {
+        "id": "d_rep2",
+        "name": "Report.md",
+        "folder": "f_sub"
+      },
+      {
+        "id": "d_xy",
+        "name": "y.md",
+        "folder": "f_x"
+      },
+      {
+        "id": "d_rep1",
+        "name": "Report.md",
+        "folder": "f_x"
+      },
+      {
+        "id": "d_guide",
+        "name": "Guide.md",
+        "folder": "f_space"
+      },
+      {
+        "id": "d_plan",
+        "name": "Plan.md",
+        "folder": "root",
+        "content": "# Plan\n\n## Goals\n\n## Next Steps\n"
+      }
+    ]
+  },
+  "source": {
+    "id": "d_src",
+    "folder": "f_notes"
+  },
+  "name": "a repeated heading's second code block"
+}

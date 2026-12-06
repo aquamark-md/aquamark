@@ -1,0 +1,8 @@
+{
+  "kind": "path",
+  "key": "sub",
+  "target": "sub",
+  "result": {
+    "status": "broken"
+  }
+}

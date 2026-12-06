@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Back to [Map A](../Map%20A.md) and on.",
+  "select": "../Map%20A.md",
+  "point": false,
+  "name": "a link's destination widens to the whole link"
+}

@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\n**Checkout and Businesses**",
+  "after": "",
+  "name": "bold text under a table"
+}

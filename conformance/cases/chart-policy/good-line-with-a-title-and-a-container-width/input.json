@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"title\": \"Docs per week\", \"width\": \"container\", \"data\": {\"values\": [{\"w\": 1, \"n\": 12}, {\"w\": 2, \"n\": 10}, {\"w\": 3, \"n\": 13}]}, \"mark\": {\"type\": \"line\", \"point\": true}, \"encoding\": {\"x\": {\"field\": \"w\", \"type\": \"ordinal\"}, \"y\": {\"field\": \"n\", \"type\": \"quantitative\"}}}",
+  "name": "line with a title and a container width"
+}

@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "| a | b |\n|---|---|\n| 1 | 2 |\nNext paragraph",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\nNext",
+  "after": "",
+  "name": "a row and line that only match the start of an old line are new: mended"
+}

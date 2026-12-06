@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Unbalanced: $\\frac{a}{b and no end",
+  "name": "unclosed inline"
+}

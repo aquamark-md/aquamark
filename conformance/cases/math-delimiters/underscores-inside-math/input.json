@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Both $x_i$ and $y_i$ are _set_.",
+  "name": "underscores inside math"
+}

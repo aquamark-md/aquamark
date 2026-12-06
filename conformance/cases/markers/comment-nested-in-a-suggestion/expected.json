@@ -1,0 +1,48 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "s-",
+      "start": 2,
+      "end": 109,
+      "inner_start": 27,
+      "inner_end": 84,
+      "inner": "old <!--mica:c:kR7xQm2pLz-->note<!--/mica:c:kR7xQm2pLz-->"
+    },
+    {
+      "token": "kR7xQm2pLz",
+      "kind": "c",
+      "start": 31,
+      "end": 84,
+      "inner_start": 55,
+      "inner_end": 59,
+      "inner": "note"
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "stripped": "x old note y",
+  "shape": {
+    "V1StGXR8_Z": {
+      "kind": "delete",
+      "deleted": "old <!--mica:c:kR7xQm2pLz-->note<!--/mica:c:kR7xQm2pLz-->",
+      "inserted": ""
+    },
+    "kR7xQm2pLz": null
+  },
+  "accept": {
+    "V1StGXR8_Z": "x  y",
+    "kR7xQm2pLz": null
+  },
+  "reject": {
+    "V1StGXR8_Z": "x old <!--mica:c:kR7xQm2pLz-->note<!--/mica:c:kR7xQm2pLz--> y",
+    "kR7xQm2pLz": null
+  },
+  "remove": {
+    "V1StGXR8_Z": "x old <!--mica:c:kR7xQm2pLz-->note<!--/mica:c:kR7xQm2pLz--> y",
+    "kR7xQm2pLz": "x <!--mica:s-:V1StGXR8_Z-->old note<!--/mica:s:V1StGXR8_Z--> y"
+  }
+}

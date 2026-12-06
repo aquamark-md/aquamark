@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "We spent $$ on it and $$ more",
+  "name": "double dollar mid-line"
+}

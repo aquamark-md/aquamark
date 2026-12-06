@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "[{\"mark\": \"bar\"}]",
+  "name": "a top-level array"
+}

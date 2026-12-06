@@ -1,0 +1,56 @@
+{
+  "name": "@aquamark/core",
+  "version": "0.1.0",
+  "description": "Markers, threads, recipes, links and the rendering profile of the AquaMark format, as pure functions.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./markers": {
+      "types": "./dist/markers/index.d.ts",
+      "default": "./dist/markers/index.js"
+    },
+    "./placement": {
+      "types": "./dist/placement/index.d.ts",
+      "default": "./dist/placement/index.js"
+    },
+    "./threads": {
+      "types": "./dist/threads/index.d.ts",
+      "default": "./dist/threads/index.js"
+    },
+    "./recipes": {
+      "types": "./dist/recipes/index.d.ts",
+      "default": "./dist/recipes/index.js"
+    },
+    "./links": {
+      "types": "./dist/links/index.d.ts",
+      "default": "./dist/links/index.js"
+    },
+    "./render": {
+      "types": "./dist/render/index.d.ts",
+      "default": "./dist/render/index.js"
+    },
+    "./node": {
+      "types": "./dist/threads/node-store.d.ts",
+      "default": "./dist/threads/node-store.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "!dist/conformance"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "sideEffects": false
+}

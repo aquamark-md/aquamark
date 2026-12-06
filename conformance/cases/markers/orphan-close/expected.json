@@ -1,0 +1,18 @@
+{
+  "segments": [],
+  "orphans": [],
+  "tokens": [],
+  "stripped": "a<!--/mica:c:V1StGXR8_Z-->b",
+  "shape": {
+    "V1StGXR8_Z": null
+  },
+  "accept": {
+    "V1StGXR8_Z": null
+  },
+  "reject": {
+    "V1StGXR8_Z": null
+  },
+  "remove": {
+    "V1StGXR8_Z": null
+  }
+}

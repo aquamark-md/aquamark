@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\n3 | 4",
+  "after": "",
+  "name": "a piped line is a row: unchanged"
+}

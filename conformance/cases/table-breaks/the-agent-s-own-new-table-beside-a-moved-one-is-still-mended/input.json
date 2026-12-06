@@ -1,0 +1,12 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "## A\n\nAlpha.\n\n## B\n\n| a | b |\n|---|---|\n| 1 | 2 |\nuser line\n\n",
+  "agent": "## B\n\n| a | b |\n|---|---|\n| 1 | 2 |\nuser line\n\n## A\n\nAlpha.\n\n| a | b |\n|---|---|\n| 1 | 2 |\nNew text\n",
+  "after": "",
+  "tags": [
+    "keeps_lazy"
+  ],
+  "name": "the agent's own new table beside a moved one is still mended"
+}

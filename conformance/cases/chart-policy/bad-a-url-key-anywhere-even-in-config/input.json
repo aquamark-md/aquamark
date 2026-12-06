@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": []}, \"mark\": \"bar\", \"config\": {\"url\": \"x\"}}",
+  "name": "a url key anywhere, even in config"
+}

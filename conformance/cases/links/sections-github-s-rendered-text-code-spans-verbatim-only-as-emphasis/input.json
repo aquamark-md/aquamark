@@ -1,0 +1,6 @@
+{
+  "area": "links",
+  "op": "sections",
+  "markdown": "## PR 5 — Associate (flag `link_building`)\n\n## _Emphasis_ and __strong__ words\n\n## A lone _private name\n\n## Code `a*b` and `[x](y)`\n\n## ``tick ` inside``\n\n## __Nested _inner_ pair__\n",
+  "name": "GitHub's rendered text: code spans verbatim, `_` only as emphasis"
+}

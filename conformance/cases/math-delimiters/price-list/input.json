@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "- Basic: $5\n- Pro: $10\n- Teams: $20,000",
+  "name": "price list"
+}

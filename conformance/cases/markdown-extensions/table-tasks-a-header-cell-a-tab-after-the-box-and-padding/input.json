@@ -1,0 +1,6 @@
+{
+  "area": "markdown-extensions",
+  "op": "table-tasks",
+  "markdown": "|[x]|  [ ]\tnote  |\n|---|---|\n|a|b|\n",
+  "name": "a header cell, a tab after the box, and padding"
+}

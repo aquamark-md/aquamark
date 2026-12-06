@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "../x/y.md",
+  "target": "../x/y.md",
+  "result": {
+    "file_id": "d_xy",
+    "fragment": null
+  }
+}

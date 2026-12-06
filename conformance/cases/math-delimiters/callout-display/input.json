@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "> [!TIP]\n> $$\n> x^2\n> $$",
+  "name": "callout display"
+}

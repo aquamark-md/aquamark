@@ -1,0 +1,9 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "> [!note]\n> a\n\n> [!Warning]\n> b\n",
+  "want": [
+    "alerts"
+  ],
+  "name": "type is case-insensitive"
+}

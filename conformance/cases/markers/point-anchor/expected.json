@@ -1,0 +1,30 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "c",
+      "start": 2,
+      "end": 51,
+      "inner_start": 26,
+      "inner_end": 26,
+      "inner": ""
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z"
+  ],
+  "stripped": "abcd",
+  "shape": {
+    "V1StGXR8_Z": null
+  },
+  "accept": {
+    "V1StGXR8_Z": null
+  },
+  "reject": {
+    "V1StGXR8_Z": null
+  },
+  "remove": {
+    "V1StGXR8_Z": "abcd"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "a | b\nplain",
+  "after": "",
+  "name": "no table at all: unchanged"
+}

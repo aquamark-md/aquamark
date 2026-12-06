@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "Top.\n~~~mica-recipe\nevery: day\n~~~\nBottom.\n",
+  "name": "a tilde fence"
+}

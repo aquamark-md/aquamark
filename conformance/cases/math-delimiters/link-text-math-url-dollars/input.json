@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "[link $x$](https://example.com/$y$)",
+  "name": "link text math, URL dollars"
+}

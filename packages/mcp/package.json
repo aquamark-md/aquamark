@@ -1,0 +1,24 @@
+{
+  "name": "@aquamark/mcp",
+  "version": "0.1.0",
+  "description": "Local MCP server over stdio exposing AquaMark review operations as tools.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "aquamark-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@aquamark/core": "workspace:*"
+  }
+}

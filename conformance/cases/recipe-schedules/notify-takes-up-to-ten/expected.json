@@ -1,0 +1,20 @@
+{
+  "ok": true,
+  "times": [
+    "08:00"
+  ],
+  "scope": "doc",
+  "changes": "edit",
+  "notify": [
+    "p0@example.com",
+    "p1@example.com",
+    "p2@example.com",
+    "p3@example.com",
+    "p4@example.com",
+    "p5@example.com",
+    "p6@example.com",
+    "p7@example.com",
+    "p8@example.com",
+    "p9@example.com"
+  ]
+}

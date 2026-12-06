@@ -1,0 +1,6 @@
+{
+  "area": "recipe-schedules",
+  "op": "parse",
+  "markdown": "```mica-recipe\nevery: day\nby: 08:00\nnotify: Me, Ana.B@Example.co.uk\n---\nUpdate the list.\n```\n",
+  "name": "notify me and an address, lower-cased"
+}

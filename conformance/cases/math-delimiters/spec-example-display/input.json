@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$$\n\\text{lift} = \\frac{\\text{EPV}_{\\text{treatment}} - \\text{EPV}_{\\text{control}}}{\\text{EPV}_{\\text{control}}}\n$$",
+  "name": "spec example: display"
+}

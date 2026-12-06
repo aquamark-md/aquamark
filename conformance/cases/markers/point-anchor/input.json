@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "ab<!--mica:c:V1StGXR8_Z--><!--/mica:c:V1StGXR8_Z-->cd",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z"
+  ],
+  "name": "point anchor"
+}

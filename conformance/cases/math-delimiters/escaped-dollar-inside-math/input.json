@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$a\\$b$",
+  "name": "escaped dollar inside math"
+}

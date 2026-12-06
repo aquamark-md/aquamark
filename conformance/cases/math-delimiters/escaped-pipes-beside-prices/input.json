@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "| Plan | Note |\n| --- | --- |\n| Pro \\| Team | $10 \\| $20 |",
+  "name": "escaped pipes beside prices"
+}

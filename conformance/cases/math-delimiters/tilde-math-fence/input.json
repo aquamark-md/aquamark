@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "~~~math\na^2 + b^2 = c^2\n~~~",
+  "name": "tilde math fence"
+}

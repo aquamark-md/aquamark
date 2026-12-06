@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"datasets\": {\"people\": [{\"id\": 1, \"team\": \"a\"}, {\"id\": 2, \"team\": \"b\"}], \"teams\": [{\"team\": \"a\", \"size\": 5}, {\"team\": \"b\", \"size\": 7}]}, \"data\": {\"name\": \"people\"}, \"transform\": [{\"lookup\": \"team\", \"from\": {\"data\": {\"name\": \"teams\"}, \"key\": \"team\", \"fields\": [\"size\"]}}], \"mark\": \"point\", \"encoding\": {\"x\": {\"field\": \"id\", \"type\": \"quantitative\"}, \"y\": {\"field\": \"size\", \"type\": \"quantitative\"}}}",
+  "name": "named datasets and a lookup between them"
+}

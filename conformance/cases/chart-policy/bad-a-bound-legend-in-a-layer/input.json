@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": []}, \"layer\": [{\"params\": [{\"name\": \"s\", \"select\": \"point\", \"bind\": \"legend\"}], \"mark\": \"point\"}]}",
+  "name": "a bound legend in a layer"
+}

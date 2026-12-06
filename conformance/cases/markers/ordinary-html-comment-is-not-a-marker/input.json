@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "<!-- an ordinary comment --> <!--mica:c:V1StGXR8_Z-->a<!--/mica:c:V1StGXR8_Z-->",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z"
+  ],
+  "name": "ordinary html comment is not a marker"
+}

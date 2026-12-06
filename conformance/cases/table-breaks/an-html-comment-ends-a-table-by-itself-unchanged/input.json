@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\n<!-- note -->",
+  "after": "",
+  "name": "an HTML comment ends a table by itself: unchanged"
+}

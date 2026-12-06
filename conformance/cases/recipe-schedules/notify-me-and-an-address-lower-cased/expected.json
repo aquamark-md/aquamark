@@ -1,0 +1,12 @@
+{
+  "ok": true,
+  "times": [
+    "08:00"
+  ],
+  "scope": "doc",
+  "changes": "edit",
+  "notify": [
+    "me",
+    "ana.b@example.co.uk"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Read [the old plan](plan.md) today.",
+  "select": "old",
+  "point": false,
+  "name": "a word of a link's label"
+}

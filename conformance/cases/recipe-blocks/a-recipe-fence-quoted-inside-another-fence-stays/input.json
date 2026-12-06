@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "````text\n```mica-recipe\nevery: day\n```\n````\n",
+  "name": "a recipe fence quoted inside another fence stays"
+}

@@ -1,0 +1,10 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "x[^__proto__] y[^constructor] z[^\"><img>]\n\n[^__proto__]: p\n[^constructor]: c\n[^\"><img>]: h\n",
+  "want": [
+    "alerts",
+    "footnotes"
+  ],
+  "name": "hostile labels stay labels"
+}

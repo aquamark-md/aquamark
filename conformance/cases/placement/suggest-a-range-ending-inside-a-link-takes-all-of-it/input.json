@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Back to [Map A](../Map%20A.md) and on.",
+  "select": "to [Map",
+  "point": false,
+  "name": "a range ending inside a link takes all of it"
+}

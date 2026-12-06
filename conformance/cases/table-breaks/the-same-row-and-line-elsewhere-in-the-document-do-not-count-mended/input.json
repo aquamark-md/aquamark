@@ -1,0 +1,12 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "| a | b |\n|---|---|\n| 1 | 2 |\nNew\n\n",
+  "replaced": "Intro.",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\nNew",
+  "after": "",
+  "tags": [
+    "keeps_lazy"
+  ],
+  "name": "the same row and line elsewhere in the document do not count: mended"
+}

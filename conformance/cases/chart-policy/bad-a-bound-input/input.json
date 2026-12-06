@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"params\": [{\"name\": \"r\", \"value\": 1, \"bind\": {\"input\": \"range\", \"min\": 0, \"max\": 5}}], \"data\": {\"values\": []}, \"mark\": \"bar\"}",
+  "name": "a bound input"
+}

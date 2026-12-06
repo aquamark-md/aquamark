@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "```mica-recipe extra\nevery: day\n```\n```python\nprint(1)\n```\n",
+  "name": "another info string stays"
+}

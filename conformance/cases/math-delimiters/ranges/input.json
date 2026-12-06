@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Ranges: $5-$10, $5–$10 and $5 - $10.",
+  "name": "ranges"
+}

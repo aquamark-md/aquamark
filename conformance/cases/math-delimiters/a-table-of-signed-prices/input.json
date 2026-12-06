@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "| Line | Q1 | Q2 | Change | Pct |\n| --- | --- | --- | --- | --- |\n| Net | $1,234 | $5,678 | $-910 | -3.2% |\n| Fees | −$1,393 | +$455 (flat) | $0 | 0% |",
+  "name": "a table of signed prices"
+}

@@ -1,0 +1,20 @@
+{
+  "caps": {
+    "max_source_bytes": 102400,
+    "max_rows": 5000,
+    "max_sequence": 5000,
+    "max_size_px": 2000
+  },
+  "messages": {
+    "too_large": "Chart: the spec is over 100 KB.",
+    "invalid_json": "Chart: JSON error at line {line}, column {column}.",
+    "not_object": "Chart: the spec must be one JSON object.",
+    "url": "Chart: data must be inline (data.values); a renderer never fetches a url.",
+    "href_channel": "Chart: href links are not supported.",
+    "image_mark": "Chart: image marks are not supported.",
+    "bind": "Chart: bound inputs (params[].bind) are not supported; charts are static.",
+    "too_wide": "Chart: width and height are capped at 2,000 px.",
+    "sequence_too_long": "Chart: a sequence generator makes more than 5,000 rows.",
+    "too_many_rows": "Chart: more than 5,000 rows of inline data."
+  }
+}

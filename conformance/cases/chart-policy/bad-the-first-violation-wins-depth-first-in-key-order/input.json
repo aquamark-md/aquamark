@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"mark\": \"image\", \"data\": {\"url\": \"x\"}}",
+  "name": "the first violation wins, depth-first in key order"
+}

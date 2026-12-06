@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "# Title\n\n<!--mica:s-:V1StGXR8_Z-->one\ntwo<!--/mica:s:V1StGXR8_Z--><!--mica:s+:V1StGXR8_Z-->three\n<!--/mica:s:V1StGXR8_Z-->\nend",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z"
+  ],
+  "name": "multiline replace"
+}

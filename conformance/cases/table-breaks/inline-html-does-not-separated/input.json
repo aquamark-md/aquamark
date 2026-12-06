@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\n<span>x</span> text",
+  "after": "",
+  "name": "inline HTML does not: separated"
+}

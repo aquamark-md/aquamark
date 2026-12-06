@@ -1,0 +1,6 @@
+{
+  "area": "markdown-extensions",
+  "op": "table-tasks",
+  "markdown": "| # | Done | Note |\n| --- | --- | --- |\n| 1 | [ ] | a |\n| 2 | [x] Shipped **ok** | b |\n| 3 | [X] | [ ] later |\n",
+  "name": "open, ticked and capital boxes, alone or before text"
+}

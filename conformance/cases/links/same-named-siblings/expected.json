@@ -1,0 +1,8 @@
+{
+  "kind": "path",
+  "key": "Dup.md",
+  "target": "Dup.md",
+  "result": {
+    "status": "ambiguous"
+  }
+}

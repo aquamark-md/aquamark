@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "<https://example.com/$x$> and more",
+  "name": "autolink"
+}

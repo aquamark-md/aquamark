@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "> [!NOTE]\n> The lift is $\\frac{a}{b}$.",
+  "name": "callout"
+}

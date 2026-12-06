@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"sequence\": {\"start\": 0, \"stop\": 100, \"step\": 1, \"as\": \"i\"}}, \"transform\": [{\"calculate\": \"sin(datum.i / 10)\", \"as\": \"s\"}], \"mark\": \"line\", \"encoding\": {\"x\": {\"field\": \"i\", \"type\": \"quantitative\"}, \"y\": {\"field\": \"s\", \"type\": \"quantitative\"}}}",
+  "name": "a sequence of 100 and a timeUnit"
+}

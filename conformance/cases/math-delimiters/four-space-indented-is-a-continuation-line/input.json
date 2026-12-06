@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Text\n    $$\n    x\n    $$",
+  "name": "four-space-indented $$ is a continuation line"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "The fee is 5\\% of spend, billed in \\$ on the 1st. *(Must stay text.)*",
+  "name": "spec example: escaped dollar and percent"
+}

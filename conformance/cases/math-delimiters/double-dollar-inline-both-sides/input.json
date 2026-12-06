@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Text $$x$$ text",
+  "name": "double dollar inline both sides"
+}

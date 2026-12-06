@@ -1,0 +1,8 @@
+{
+  "kind": "wiki",
+  "key": "[[Nonexistent Doc]]",
+  "target": "Nonexistent Doc",
+  "result": {
+    "status": "broken"
+  }
+}

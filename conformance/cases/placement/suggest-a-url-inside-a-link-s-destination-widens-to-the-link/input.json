@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Visit [site](https://a.example/one) now.",
+  "select": "one",
+  "point": false,
+  "name": "a URL inside a link's destination widens to the link"
+}

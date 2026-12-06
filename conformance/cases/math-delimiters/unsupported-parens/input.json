@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "\\(x^2\\) and \\[y\\]",
+  "name": "unsupported parens"
+}

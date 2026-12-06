@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "Intro\n\n",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |",
+  "after": "\nUser text",
+  "name": "a table the agent wrote, with the user's text right after it"
+}

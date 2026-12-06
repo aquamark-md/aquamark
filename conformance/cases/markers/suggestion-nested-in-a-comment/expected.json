@@ -1,0 +1,48 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "c",
+      "start": 0,
+      "end": 105,
+      "inner_start": 24,
+      "inner_end": 80,
+      "inner": "ab<!--mica:s+:kR7xQm2pLz-->cd<!--/mica:s:kR7xQm2pLz-->ef"
+    },
+    {
+      "token": "kR7xQm2pLz",
+      "kind": "s+",
+      "start": 26,
+      "end": 78,
+      "inner_start": 51,
+      "inner_end": 53,
+      "inner": "cd"
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "stripped": "abcdef",
+  "shape": {
+    "V1StGXR8_Z": null,
+    "kR7xQm2pLz": {
+      "kind": "insert",
+      "deleted": "",
+      "inserted": "cd"
+    }
+  },
+  "accept": {
+    "V1StGXR8_Z": null,
+    "kR7xQm2pLz": "<!--mica:c:V1StGXR8_Z-->abcdef<!--/mica:c:V1StGXR8_Z-->"
+  },
+  "reject": {
+    "V1StGXR8_Z": null,
+    "kR7xQm2pLz": "<!--mica:c:V1StGXR8_Z-->abef<!--/mica:c:V1StGXR8_Z-->"
+  },
+  "remove": {
+    "V1StGXR8_Z": "ab<!--mica:s+:kR7xQm2pLz-->cd<!--/mica:s:kR7xQm2pLz-->ef",
+    "kR7xQm2pLz": "<!--mica:c:V1StGXR8_Z-->abcdef<!--/mica:c:V1StGXR8_Z-->"
+  }
+}

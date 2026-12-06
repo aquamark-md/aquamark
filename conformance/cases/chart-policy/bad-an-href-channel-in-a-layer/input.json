@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"values\": []}, \"layer\": [{\"mark\": \"point\", \"encoding\": {\"href\": {\"value\": \"https://evil.example\"}}}]}",
+  "name": "an href channel in a layer"
+}

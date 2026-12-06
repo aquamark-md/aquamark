@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "    $x$\n    $$",
+  "name": "indented code"
+}

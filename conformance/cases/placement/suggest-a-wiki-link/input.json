@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "See [[Old Plan]] now.",
+  "select": "Old",
+  "point": false,
+  "name": "a wiki link"
+}

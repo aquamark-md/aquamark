@@ -1,0 +1,8 @@
+{
+  "kind": "path",
+  "key": "../../elsewhere.md",
+  "target": "../../elsewhere.md",
+  "result": {
+    "status": "outside"
+  }
+}

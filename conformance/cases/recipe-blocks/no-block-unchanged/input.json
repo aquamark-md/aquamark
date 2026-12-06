@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "Just text.\n\n```js\nlet x = 1\n```\n",
+  "name": "no block, unchanged"
+}

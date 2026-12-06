@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+  "replaced": "",
+  "agent": "Agent text",
+  "after": "",
+  "name": "text appended directly under an existing table"
+}

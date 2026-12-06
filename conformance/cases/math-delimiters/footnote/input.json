@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Text[^1].\n\n[^1]: Where $p < 0.05$.",
+  "name": "footnote"
+}

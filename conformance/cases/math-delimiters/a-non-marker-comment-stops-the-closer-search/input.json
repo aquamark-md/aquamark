@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$a<!-- note -->b$",
+  "name": "a non-marker comment stops the closer search"
+}

@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Look ![chart](old.png) here.",
+  "select": "old.png",
+  "point": false,
+  "name": "an image"
+}

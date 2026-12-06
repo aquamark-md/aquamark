@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$3.99/seat/mo · $39.99/seat/yr",
+  "name": "two prices, no space after the second dollar"
+}

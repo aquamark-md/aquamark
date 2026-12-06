@@ -1,0 +1,8 @@
+{
+  "spans": [
+    {
+      "kind": "display",
+      "tex": "\\begin{aligned}\na &= b \\\\\nc &= d\n\\end{aligned}"
+    }
+  ]
+}

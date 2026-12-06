@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "A.\n   ```  mica-recipe  \nevery: day\n   ```\nB.\n",
+  "name": "spaces around the info string and up to three before the fence"
+}

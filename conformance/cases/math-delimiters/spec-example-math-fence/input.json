@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "```math\n\\text{net revenue} = \\text{gross revenue} - \\text{spend}\n```",
+  "name": "spec example: math fence"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"params\": [{\"name\": \"pick\", \"select\": \"point\"}], \"data\": {\"values\": [{\"a\": 1}]}, \"mark\": \"point\", \"encoding\": {\"x\": {\"field\": \"a\", \"type\": \"quantitative\"}}}",
+  "name": "a selection param without bind (static: drawn, never interactive)"
+}

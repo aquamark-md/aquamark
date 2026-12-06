@@ -1,0 +1,17 @@
+{
+  "alerts": [],
+  "footnotes": {
+    "order": [
+      "b",
+      "a"
+    ],
+    "undefined": [
+      "missing",
+      "Case"
+    ],
+    "unused": [
+      "unused",
+      "case"
+    ]
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "> > [!NOTE]\n> > a\n\n- > [!WARNING]\n  > b\n",
+  "want": [
+    "alerts"
+  ],
+  "name": "nested quote and a quote in a list item"
+}

@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\n| c |\n|---|\n| 3 |",
+  "after": "",
+  "name": "two tables with no blank line between"
+}

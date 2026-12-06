@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"layer\": [{\"mark\": \"bar\", \"data\": {\"values\": []}}, {\"mark\": \"line\", \"data\": {\"url\": \"data/x.json\"}}]}",
+  "name": "a url deep in a layer"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$a `b$` c",
+  "name": "code span holds the closer"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "First line\n```mica-recipe\nevery: day\n```\nSecond line",
+  "name": "paragraphs glued to the block never merge"
+}

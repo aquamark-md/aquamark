@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "Before.\n\n$$x + y = 2$$\n\nAfter.",
+  "select": "y = 2",
+  "point": false,
+  "name": "a one-line display block snaps to its content"
+}

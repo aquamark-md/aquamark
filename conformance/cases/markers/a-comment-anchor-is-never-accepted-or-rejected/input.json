@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "<!--mica:c:V1StGXR8_Z-->note<!--/mica:c:V1StGXR8_Z-->",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z"
+  ],
+  "name": "a comment anchor is never accepted or rejected"
+}

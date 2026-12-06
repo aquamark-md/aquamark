@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"width\": 2001, \"data\": {\"values\": []}, \"mark\": \"bar\"}",
+  "name": "too wide"
+}

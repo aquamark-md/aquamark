@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Fees are 5\\% plus a flat \\$ amount.",
+  "name": "escaped percent and dollar only"
+}

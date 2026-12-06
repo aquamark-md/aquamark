@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "[a](https://example.com/?p=$5) costs $10",
+  "name": "dollar in URL only"
+}

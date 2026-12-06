@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "| a | b |\n| --- | --- |\n| $x | y$ |",
+  "name": "table cells never pair across a pipe"
+}

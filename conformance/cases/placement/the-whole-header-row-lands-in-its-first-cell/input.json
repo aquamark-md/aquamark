@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "Fill in the Decision column.\n\n| # | Question | Recommendation | Decision |\n|---|---|---|---|\n| 1 | Monthly price | From the sheet: **Standard $2**. | |\n| 3 | Where it lives | **In code** (`reports/quarterly.py`), pushed. | |\n\nAfter the table.",
+  "select": "| # | Question | Recommendation | Decision |",
+  "point": false,
+  "name": "the whole header row lands in its first cell"
+}

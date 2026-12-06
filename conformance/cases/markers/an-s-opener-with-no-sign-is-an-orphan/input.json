@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "a<!--mica:s:V1StGXR8_Z-->b<!--/mica:s:V1StGXR8_Z-->c",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z"
+  ],
+  "name": "an s opener with no sign is an orphan"
+}

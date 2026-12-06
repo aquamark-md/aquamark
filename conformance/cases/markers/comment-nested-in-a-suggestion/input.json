@@ -1,0 +1,11 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "x <!--mica:s-:V1StGXR8_Z-->old <!--mica:c:kR7xQm2pLz-->note<!--/mica:c:kR7xQm2pLz--><!--/mica:s:V1StGXR8_Z--> y",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "name": "comment nested in a suggestion"
+}

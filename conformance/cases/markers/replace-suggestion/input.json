@@ -1,0 +1,11 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "before <!--mica:s-:V1StGXR8_Z-->old<!--/mica:s:V1StGXR8_Z--><!--mica:s+:V1StGXR8_Z-->new<!--/mica:s:V1StGXR8_Z--> after",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "name": "replace suggestion"
+}

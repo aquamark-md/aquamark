@@ -1,0 +1,10 @@
+{
+  "kind": "id",
+  "key": "mica://doc/d_risk#no-such-heading",
+  "target": "d_risk",
+  "result": {
+    "file_id": "d_risk",
+    "fragment": null,
+    "section": "unknown"
+  }
+}

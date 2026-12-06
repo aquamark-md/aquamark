@@ -1,0 +1,10 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "`x[^a]`\n\n[^a]: one\n",
+  "want": [
+    "alerts",
+    "footnotes"
+  ],
+  "name": "a reference inside code is not a reference"
+}

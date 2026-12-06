@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Back to [Map A](../Map%20A.md) and on.",
+  "select": "[Map A]",
+  "point": true,
+  "name": "a point at a link's first character stays a point"
+}

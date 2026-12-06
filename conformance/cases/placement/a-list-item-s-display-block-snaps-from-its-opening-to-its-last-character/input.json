@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "Earnings per visit is $\\text{EPV} = \\frac{r}{v}$, and that is that.\n\nPlans cost $5 and $10 a month, or $20,000 a year.\n\n$$\n\\text{lift} = \\frac{a}{b}\n$$\n\n```math\n\\text{net} = g - s\n```\n\n> $$\n> E = mc^2\n> $$\n\n- $$\n  x^2 + y^2\n  $$\n\n| Metric | Formula |\n|---|---|\n| Lift | $\\frac{t}{c}$ here |",
+  "select": "y^2",
+  "point": false,
+  "name": "a list item's display block snaps from its opening $$ to its last character"
+}

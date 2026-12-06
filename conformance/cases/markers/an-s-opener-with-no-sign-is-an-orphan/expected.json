@@ -1,0 +1,31 @@
+{
+  "segments": [],
+  "orphans": [
+    {
+      "start": 1,
+      "end": 25,
+      "token": "V1StGXR8_Z",
+      "marker": "<!--mica:s:V1StGXR8_Z-->"
+    },
+    {
+      "start": 26,
+      "end": 51,
+      "token": "V1StGXR8_Z",
+      "marker": "<!--/mica:s:V1StGXR8_Z-->"
+    }
+  ],
+  "tokens": [],
+  "stripped": "abc",
+  "shape": {
+    "V1StGXR8_Z": null
+  },
+  "accept": {
+    "V1StGXR8_Z": null
+  },
+  "reject": {
+    "V1StGXR8_Z": null
+  },
+  "remove": {
+    "V1StGXR8_Z": "abc"
+  }
+}

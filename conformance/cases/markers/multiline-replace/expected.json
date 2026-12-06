@@ -1,0 +1,43 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "s-",
+      "start": 9,
+      "end": 66,
+      "inner_start": 34,
+      "inner_end": 41,
+      "inner": "one\ntwo"
+    },
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "s+",
+      "start": 66,
+      "end": 122,
+      "inner_start": 91,
+      "inner_end": 97,
+      "inner": "three\n"
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z"
+  ],
+  "stripped": "# Title\n\none\ntwothree\n\nend",
+  "shape": {
+    "V1StGXR8_Z": {
+      "kind": "replace",
+      "deleted": "one\ntwo",
+      "inserted": "three\n"
+    }
+  },
+  "accept": {
+    "V1StGXR8_Z": "# Title\n\nthree\n\nend"
+  },
+  "reject": {
+    "V1StGXR8_Z": "# Title\n\none\ntwo\nend"
+  },
+  "remove": {
+    "V1StGXR8_Z": "# Title\n\none\ntwothree\n\nend"
+  }
+}

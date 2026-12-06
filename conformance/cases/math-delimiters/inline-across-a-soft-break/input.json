@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "where $a +\nb$ holds",
+  "name": "inline across a soft break"
+}

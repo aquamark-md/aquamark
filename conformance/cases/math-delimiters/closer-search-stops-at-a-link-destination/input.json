@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "[a $b](https://example.com/) c$",
+  "name": "closer search stops at a link destination"
+}

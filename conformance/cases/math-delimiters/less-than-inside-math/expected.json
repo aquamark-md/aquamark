@@ -1,0 +1,12 @@
+{
+  "spans": [
+    {
+      "kind": "inline",
+      "tex": "p<0.05"
+    },
+    {
+      "kind": "inline",
+      "tex": "x<y"
+    }
+  ]
+}

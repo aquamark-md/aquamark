@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"title\": \"Docs created per week\", \"description\": \"Grouped bars\", \"data\": {\"values\": [{\"week\": \"W1\", \"source\": \"App\", \"docs\": 12}, {\"week\": \"W1\", \"source\": \"AI via MCP\", \"docs\": 18}, {\"week\": \"W2\", \"source\": \"App\", \"docs\": 10}, {\"week\": \"W2\", \"source\": \"AI via MCP\", \"docs\": 24}]}, \"mark\": \"bar\", \"encoding\": {\"x\": {\"field\": \"week\", \"type\": \"ordinal\", \"title\": null}, \"xOffset\": {\"field\": \"source\"}, \"y\": {\"field\": \"docs\", \"type\": \"quantitative\", \"title\": \"Docs created\"}, \"color\": {\"field\": \"source\", \"type\": \"nominal\", \"title\": null}}}",
+  "name": "grouped bars with xOffset and colour (the spec doc's example)"
+}

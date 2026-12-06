@@ -1,0 +1,9 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "```\n> [!NOTE]\n```\n\n    > [!TIP]\n",
+  "want": [
+    "alerts"
+  ],
+  "name": "a marker inside code is not an alert"
+}

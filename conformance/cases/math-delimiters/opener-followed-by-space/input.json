@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Cost: $ 5 and $10",
+  "name": "opener followed by space"
+}

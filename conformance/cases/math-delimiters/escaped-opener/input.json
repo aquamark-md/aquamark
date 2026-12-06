@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "\\$x$ and more",
+  "name": "escaped opener"
+}

@@ -1,0 +1,9 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "> [!NOTES]\n> a\n\n> [!NOTE] My title\n> b\n\n> [! NOTE]\n> c\n\n> **[!NOTE]**\n> d\n\n> [!<b>NOTE</b>]\n> e\n",
+  "want": [
+    "alerts"
+  ],
+  "name": "unknown type, a custom title, a space or formatting stay plain quotes"
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "My%20Doc.md",
+  "target": "My%20Doc.md",
+  "result": {
+    "file_id": "d_mydoc",
+    "fragment": null
+  }
+}

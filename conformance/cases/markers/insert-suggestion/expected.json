@@ -1,0 +1,34 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "s+",
+      "start": 5,
+      "end": 60,
+      "inner_start": 30,
+      "inner_end": 35,
+      "inner": "added"
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z"
+  ],
+  "stripped": "keep added tail",
+  "shape": {
+    "V1StGXR8_Z": {
+      "kind": "insert",
+      "deleted": "",
+      "inserted": "added"
+    }
+  },
+  "accept": {
+    "V1StGXR8_Z": "keep added tail"
+  },
+  "reject": {
+    "V1StGXR8_Z": "keep  tail"
+  },
+  "remove": {
+    "V1StGXR8_Z": "keep added tail"
+  }
+}

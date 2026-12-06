@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Escaped \\[not a](link) here.",
+  "select": "link",
+  "point": false,
+  "name": "an escaped bracket is no link"
+}

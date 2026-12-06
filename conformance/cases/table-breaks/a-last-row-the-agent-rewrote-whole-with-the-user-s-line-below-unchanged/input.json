@@ -1,0 +1,12 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "| a | b |\n|---|---|\n",
+  "replaced": "| 1 | 2 |",
+  "agent": "| 9 | 2 |",
+  "after": "\nuser line",
+  "tags": [
+    "keeps_lazy"
+  ],
+  "name": "a last row the agent rewrote whole, with the user's line below: unchanged"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\n  \"mark\": \"bar\",\n  \"data\": {values: []}\n}",
+  "name": "not JSON"
+}

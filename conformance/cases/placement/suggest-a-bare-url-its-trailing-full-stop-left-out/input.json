@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "See https://a.example/one.",
+  "select": "one",
+  "point": false,
+  "name": "a bare URL, its trailing full stop left out"
+}

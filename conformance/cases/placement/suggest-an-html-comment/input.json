@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Text <!-- note old --> more.",
+  "select": "old",
+  "point": false,
+  "name": "an HTML comment"
+}

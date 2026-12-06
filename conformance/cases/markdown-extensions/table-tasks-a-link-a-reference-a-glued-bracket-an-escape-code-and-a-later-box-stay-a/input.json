@@ -1,0 +1,6 @@
+{
+  "area": "markdown-extensions",
+  "op": "table-tasks",
+  "markdown": "| a | b | c | d | e | f |\n| --- | --- | --- | --- | --- | --- |\n| [x](https://e.com) | [x][r] | [x]glued | \\[ ] | `[ ]` | done [ ] |\n\n[r]: https://r.com\n",
+  "name": "a link, a reference, a glued bracket, an escape, code and a later box stay as written"
+}

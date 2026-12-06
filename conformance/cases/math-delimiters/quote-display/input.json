@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "> $$\n> E = mc^2\n> $$",
+  "name": "quote display"
+}

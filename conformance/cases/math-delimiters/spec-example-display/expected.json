@@ -1,0 +1,8 @@
+{
+  "spans": [
+    {
+      "kind": "display",
+      "tex": "\\text{lift} = \\frac{\\text{EPV}_{\\text{treatment}} - \\text{EPV}_{\\text{control}}}{\\text{EPV}_{\\text{control}}}"
+    }
+  ]
+}

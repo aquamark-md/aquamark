@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "- ```math\n  y\n  ```",
+  "name": "list fence"
+}

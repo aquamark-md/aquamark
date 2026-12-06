@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Back to [Map A](../Map%20A.md) and on.",
+  "select": "and",
+  "point": false,
+  "name": "a word beside a link is unchanged"
+}

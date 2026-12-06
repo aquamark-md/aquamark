@@ -1,0 +1,30 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "c",
+      "start": 29,
+      "end": 79,
+      "inner_start": 53,
+      "inner_end": 54,
+      "inner": "a"
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z"
+  ],
+  "stripped": "<!-- an ordinary comment --> a",
+  "shape": {
+    "V1StGXR8_Z": null
+  },
+  "accept": {
+    "V1StGXR8_Z": null
+  },
+  "reject": {
+    "V1StGXR8_Z": null
+  },
+  "remove": {
+    "V1StGXR8_Z": "<!-- an ordinary comment --> a"
+  }
+}

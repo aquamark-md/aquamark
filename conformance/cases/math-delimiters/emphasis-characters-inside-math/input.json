@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$a_1 * b_2 * c_3$ and *em*",
+  "name": "emphasis characters inside math"
+}

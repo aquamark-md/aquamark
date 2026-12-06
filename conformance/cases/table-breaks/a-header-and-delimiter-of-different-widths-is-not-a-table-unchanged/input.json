@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|\nText",
+  "after": "",
+  "name": "a header and delimiter of different widths is not a table: unchanged"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "recipe-schedules",
+  "op": "parse",
+  "markdown": "```mica-recipe\nevery: day\nby: every 30 minutes\n---\nUpdate the list.\n```\n",
+  "name": "every 30 minutes is not a form"
+}

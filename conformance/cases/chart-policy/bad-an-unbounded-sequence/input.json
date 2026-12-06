@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"sequence\": {\"start\": 0, \"stop\": 10, \"step\": 0}}, \"mark\": \"tick\"}",
+  "name": "an unbounded sequence"
+}

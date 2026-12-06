@@ -1,0 +1,9 @@
+{
+  "area": "markdown-extensions",
+  "op": "extensions",
+  "markdown": "> [!NOTE]  \n> a\n\n>[!TIP]\n>b\n\n> [!IMPORTANT]\n\n> [!CAUTION]\nlazy line\n",
+  "want": [
+    "alerts"
+  ],
+  "name": "trailing spaces, no space after the bar, marker alone, lazy continuation"
+}

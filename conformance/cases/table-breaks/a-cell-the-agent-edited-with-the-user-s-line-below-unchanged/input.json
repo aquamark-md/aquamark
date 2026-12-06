@@ -1,0 +1,12 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "| a | b |\n|---|---|\n| ",
+  "replaced": "1",
+  "agent": "9",
+  "after": " | 2 |\nuser line",
+  "tags": [
+    "keeps_lazy"
+  ],
+  "name": "a cell the agent edited, with the user's line below: unchanged"
+}

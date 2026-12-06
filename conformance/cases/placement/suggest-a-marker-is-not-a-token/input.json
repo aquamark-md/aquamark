@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "a <!--mica:c:abcdefgh-->quoted<!--/mica:c:abcdefgh--> b",
+  "select": "quoted",
+  "point": false,
+  "name": "a marker is not a token"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "It was $5. Then $6 more.",
+  "name": "price then later dollar"
+}

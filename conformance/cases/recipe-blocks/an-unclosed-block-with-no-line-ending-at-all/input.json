@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "Kept.\n```mica-recipe",
+  "name": "an unclosed block with no line ending at all"
+}

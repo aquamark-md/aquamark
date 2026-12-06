@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$p<0.05$ and $x<y$",
+  "name": "less than inside math"
+}

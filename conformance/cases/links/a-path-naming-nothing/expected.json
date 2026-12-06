@@ -1,0 +1,8 @@
+{
+  "kind": "path",
+  "key": "missing.md",
+  "target": "missing.md",
+  "result": {
+    "status": "broken"
+  }
+}

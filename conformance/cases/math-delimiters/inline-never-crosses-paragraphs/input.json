@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$a\n\nb$",
+  "name": "inline never crosses paragraphs"
+}

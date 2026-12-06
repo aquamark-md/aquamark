@@ -1,0 +1,12 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "| a | b |\n|---|---|\n| 1 | 2 |\n",
+  "replaced": "user line",
+  "agent": "user line, edited",
+  "after": "",
+  "tags": [
+    "keeps_lazy"
+  ],
+  "name": "a line the user already had under a table, rewritten by the agent: unchanged"
+}

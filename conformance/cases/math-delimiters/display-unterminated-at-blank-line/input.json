@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$$\nx\n\nmore",
+  "name": "display unterminated at blank line"
+}

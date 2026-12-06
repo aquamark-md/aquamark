@@ -1,0 +1,12 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "| a | b |\n|---|---|\n| 1 | 2 |\nuser line\n\n",
+  "replaced": "",
+  "agent": "Agent paragraph",
+  "after": "",
+  "tags": [
+    "keeps_lazy"
+  ],
+  "name": "the user's own line under their table, away from the edit: unchanged"
+}

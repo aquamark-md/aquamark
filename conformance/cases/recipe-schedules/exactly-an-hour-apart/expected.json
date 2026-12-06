@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "times": [
+    "08:00",
+    "09:00"
+  ],
+  "scope": "doc",
+  "changes": "edit",
+  "notify": []
+}

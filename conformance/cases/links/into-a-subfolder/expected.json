@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "sub/x.md",
+  "target": "sub/x.md",
+  "result": {
+    "file_id": "d_subx",
+    "fragment": null
+  }
+}

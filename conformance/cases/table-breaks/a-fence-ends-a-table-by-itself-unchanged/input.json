@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "| a | b |\n|---|---|\n| 1 | 2 |\n```\ncode\n```",
+  "after": "",
+  "name": "a fence ends a table by itself: unchanged"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "chart-policy",
+  "op": "chart",
+  "source": "{\"data\": {\"url\": \"https://evil.example/data.csv\"}, \"mark\": \"bar\"}",
+  "name": "a data url"
+}

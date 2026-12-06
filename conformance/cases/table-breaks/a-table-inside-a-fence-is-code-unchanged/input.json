@@ -1,0 +1,9 @@
+{
+  "area": "table-breaks",
+  "op": "mend",
+  "before": "",
+  "replaced": "",
+  "agent": "```\n| a | b |\n|---|---|\n| 1 | 2 |\ntext\n```",
+  "after": "",
+  "name": "a table inside a fence is code: unchanged"
+}

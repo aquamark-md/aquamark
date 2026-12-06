@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$$\na \\$$\nb\n$$",
+  "name": "display escaped closer"
+}

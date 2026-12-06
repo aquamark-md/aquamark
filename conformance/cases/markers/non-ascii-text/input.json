@@ -1,0 +1,11 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "héllo <!--mica:c:V1StGXR8_Z-->wörld 🌍<!--/mica:c:V1StGXR8_Z--> — fin <!--mica:s-:kR7xQm2pLz-->ñ<!--/mica:s:kR7xQm2pLz-->",
+  "offsets": false,
+  "query": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "name": "non-ascii text"
+}

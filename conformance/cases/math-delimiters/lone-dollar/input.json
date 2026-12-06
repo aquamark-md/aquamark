@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "Just a $ sign.",
+  "name": "lone dollar"
+}

@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "<!--mica:c:V1StGXR8_Z-->a<!--mica:c:V1StGXR8_Z-->b<!--/mica:c:V1StGXR8_Z-->c<!--/mica:c:V1StGXR8_Z-->",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z"
+  ],
+  "name": "same token nested pairs by stack"
+}

@@ -1,0 +1,8 @@
+{
+  "spans": [
+    {
+      "kind": "inline",
+      "tex": "a<!--mica:c:tok001-->b<!--/mica:c:tok001-->"
+    }
+  ]
+}

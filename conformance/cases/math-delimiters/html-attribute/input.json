@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "a <span title=\"$x$\">y</span> b",
+  "name": "HTML attribute"
+}

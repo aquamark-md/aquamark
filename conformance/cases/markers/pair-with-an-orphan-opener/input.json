@@ -1,0 +1,11 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "a <!--mica:c:V1StGXR8_Z-->b<!--/mica:c:V1StGXR8_Z--> c <!--mica:c:kR7xQm2pLz--> d",
+  "offsets": true,
+  "query": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "name": "pair with an orphan opener"
+}

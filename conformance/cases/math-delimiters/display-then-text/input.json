@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "$$\nx\n$$\nafter",
+  "name": "display then text"
+}

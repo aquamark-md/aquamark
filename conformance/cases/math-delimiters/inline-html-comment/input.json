@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "a <!-- $x$ --> b",
+  "name": "inline HTML comment"
+}

@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "# The `sync` step\n\nRun `reports/quarterly.py` now, then\n`sync` on the next line.\n\n```py\nquarterly = load()  # `not a span`\n```\n\n| Step | Command |\n|---|---|\n| 1 | Run `make all` first |",
+  "select": "quarterly = load()",
+  "point": false,
+  "name": "a fenced block keeps its comment where it is"
+}

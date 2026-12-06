@@ -1,0 +1,6 @@
+{
+  "area": "math-delimiters",
+  "op": "math",
+  "markdown": "| f | v |\n| --- | --- |\n| $x^2$ | 1 |",
+  "name": "table cell math"
+}

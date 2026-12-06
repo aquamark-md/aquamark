@@ -1,0 +1,40 @@
+{
+  "segments": [
+    {
+      "token": "V1StGXR8_Z",
+      "kind": "c",
+      "inner": "wörld 🌍"
+    },
+    {
+      "token": "kR7xQm2pLz",
+      "kind": "s-",
+      "inner": "ñ"
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "V1StGXR8_Z",
+    "kR7xQm2pLz"
+  ],
+  "stripped": "héllo wörld 🌍 — fin ñ",
+  "shape": {
+    "V1StGXR8_Z": null,
+    "kR7xQm2pLz": {
+      "kind": "delete",
+      "deleted": "ñ",
+      "inserted": ""
+    }
+  },
+  "accept": {
+    "V1StGXR8_Z": null,
+    "kR7xQm2pLz": "héllo <!--mica:c:V1StGXR8_Z-->wörld 🌍<!--/mica:c:V1StGXR8_Z--> — fin "
+  },
+  "reject": {
+    "V1StGXR8_Z": null,
+    "kR7xQm2pLz": "héllo <!--mica:c:V1StGXR8_Z-->wörld 🌍<!--/mica:c:V1StGXR8_Z--> — fin ñ"
+  },
+  "remove": {
+    "V1StGXR8_Z": "héllo wörld 🌍 — fin <!--mica:s-:kR7xQm2pLz-->ñ<!--/mica:s:kR7xQm2pLz-->",
+    "kR7xQm2pLz": "héllo <!--mica:c:V1StGXR8_Z-->wörld 🌍<!--/mica:c:V1StGXR8_Z--> — fin ñ"
+  }
+}

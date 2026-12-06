@@ -1,0 +1,6 @@
+{
+  "area": "recipe-schedules",
+  "op": "parse",
+  "markdown": "```mica-recipe\nevery: day\nby: 08:00\nchanges: edit\nchanges: suggest\n---\nUpdate the list.\n```\n",
+  "name": "changes twice"
+}

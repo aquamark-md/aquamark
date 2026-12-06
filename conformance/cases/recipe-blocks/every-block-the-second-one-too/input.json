@@ -1,0 +1,6 @@
+{
+  "area": "recipe-blocks",
+  "op": "strip",
+  "markdown": "```mica-recipe\nevery: day\nby: 08:00\n---\nA.\n```\nMiddle.\n```mica-recipe\nB.\n```\nEnd.",
+  "name": "every block, the second one too"
+}
