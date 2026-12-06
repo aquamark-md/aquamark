@@ -1,0 +1,548 @@
+// SPDX-License-Identifier: MIT
+/**
+ * The block and inline structure placement needs: lines, fenced code blocks,
+ * tables and their cells, inline code spans, links and the other tokens of
+ * spec 5.5, and math. It is a small, lenient scanner, not a Markdown parser:
+ * it finds what spec 5 names and nothing else.
+ */
+import type { MathSpan } from "../types.js";
+import { mathSpans } from "../render/index.js";
+
+/** One line. `end` excludes the line ending; `next` is where the next line starts. */
+export interface Line {
+  start: number;
+  end: number;
+  next: number;
+}
+
+/** A fenced code block. Offsets are raw document offsets. */
+export interface Fence {
+  /** Start of the opening fence line. */
+  start: number;
+  /** End of the closing fence line, or of the last line of an unclosed block. */
+  end: number;
+  /** Start of the first content line. */
+  contentStart: number;
+  /** End of the last content line (equal to `contentStart` when there is none). */
+  contentEnd: number;
+  /** The info string, trimmed. */
+  info: string;
+  /** True for a `math` fence. */
+  math: boolean;
+  closed: boolean;
+}
+
+/** A table cell: `start` and `end` are the pipes' inner edges, `content*` the trimmed text. */
+export interface Cell {
+  start: number;
+  end: number;
+  contentStart: number;
+  contentEnd: number;
+}
+
+export interface Row {
+  start: number;
+  end: number;
+  delimiter: boolean;
+  cells: Cell[];
+}
+
+export interface Table {
+  /** Start of the header row's line. */
+  start: number;
+  /** End of the last row's line, line ending excluded. */
+  end: number;
+  rows: Row[];
+}
+
+export type InlineKind = "code" | "comment" | "marker" | "autolink" | "link" | "image" | "wiki" | "url";
+
+export interface InlineToken {
+  kind: InlineKind;
+  start: number;
+  end: number;
+  /** For a link or an image: the offset of the `]` that closes its label. */
+  labelEnd?: number;
+}
+
+/** A math region placement cares about. */
+export interface MathRegion {
+  kind: "inline" | "display" | "fence";
+  start: number;
+  end: number;
+  /** Where a marker may open inside the content. */
+  contentStart: number;
+  /** Where a marker may close inside the content. */
+  contentEnd: number;
+  /** Start of the line the region opens on (for inline math, `start`). */
+  extentStart: number;
+}
+
+const MARKER_EXACT = /^<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->$/;
+const MARKER_ANY = /<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g;
+
+/** Container prefixes only: indentation, block quote markers and list markers. */
+const CONTAINER_PREFIX = /^[ \t]*(?:(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$))[ \t]*)*$/;
+
+export function isContainerPrefix(s: string): boolean {
+  return CONTAINER_PREFIX.test(s);
+}
+
+export function splitLines(text: string): Line[] {
+  const out: Line[] = [];
+  let at = 0;
+  for (;;) {
+    const nl = text.indexOf("\n", at);
+    if (nl < 0) {
+      out.push({ start: at, end: text.length, next: text.length });
+      return out;
+    }
+    const end = nl > at && text[nl - 1] === "\r" ? nl - 1 : nl;
+    out.push({ start: at, end, next: nl + 1 });
+    at = nl + 1;
+  }
+}
+
+const FENCE_OPEN = /^([ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?[ \t]*)(`{3,}|~{3,})(.*)$/;
+const FENCE_CLOSE = /^([ \t>]*)(`{3,}|~{3,})[ \t]*$/;
+
+function quoteDepth(prefix: string): number {
+  let n = 0;
+  for (const ch of prefix) if (ch === ">") n++;
+  return n;
+}
+
+/** Fenced code blocks, in order. Fences inside block quotes and list items are found too. */
+export function findFences(text: string, lines: Line[]): Fence[] {
+  const out: Fence[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i] as Line;
+    const open = FENCE_OPEN.exec(text.slice(ln.start, ln.end));
+    if (!open) continue;
+    const prefix = open[1] as string;
+    const run = open[2] as string;
+    const info = (open[3] as string).trim();
+    if (run[0] === "`" && info.includes("`")) continue;
+    const depth = quoteDepth(prefix);
+    let close = -1;
+    let last = i;
+    for (let j = i + 1; j < lines.length; j++) {
+      const lj = lines[j] as Line;
+      const body = text.slice(lj.start, lj.end);
+      if (depth > 0 && quoteDepth(/^[ \t>]*/.exec(body)?.[0] ?? "") < depth) break;
+      const c = FENCE_CLOSE.exec(body);
+      if (c && quoteDepth(c[1] as string) === depth && (c[2] as string)[0] === run[0] && (c[2] as string).length >= run.length) {
+        close = j;
+        break;
+      }
+      last = j;
+    }
+    const firstContent = i + 1;
+    const lastContent = close >= 0 ? close - 1 : last;
+    const contentStart = firstContent <= lastContent ? (lines[firstContent] as Line).start : ln.next;
+    const contentEnd = firstContent <= lastContent ? (lines[lastContent] as Line).end : contentStart;
+    const endLine = lines[close >= 0 ? close : last] as Line;
+    out.push({
+      start: ln.start,
+      end: endLine.end,
+      contentStart,
+      contentEnd,
+      info,
+      math: (info.split(/[ \t]/)[0] ?? "").toLowerCase() === "math",
+      closed: close >= 0,
+    });
+    i = close >= 0 ? close : last;
+  }
+  return out;
+}
+
+/** Offsets of the pipes in `[from, to)` that are not escaped with a backslash. */
+function pipes(text: string, from: number, to: number): number[] {
+  const out: number[] = [];
+  for (let i = from; i < to; i++) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i++;
+      continue;
+    }
+    if (ch === "|") out.push(i);
+  }
+  return out;
+}
+
+function trimRange(text: string, start: number, end: number): { contentStart: number; contentEnd: number } {
+  let s = start;
+  let e = end;
+  while (s < e && (text[s] === " " || text[s] === "\t")) s++;
+  while (e > s && (text[e - 1] === " " || text[e - 1] === "\t")) e--;
+  if (s === e) {
+    // An empty cell: a point one space in, when there is one.
+    const p = Math.min(start + 1, end);
+    return { contentStart: p, contentEnd: p };
+  }
+  return { contentStart: s, contentEnd: e };
+}
+
+function rowCells(text: string, ln: Line): Cell[] {
+  let s = ln.start;
+  let e = ln.end;
+  while (s < e && (text[s] === " " || text[s] === "\t")) s++;
+  while (e > s && (text[e - 1] === " " || text[e - 1] === "\t")) e--;
+  const ps = pipes(text, s, e);
+  const leading = ps.length > 0 && ps[0] === s;
+  const trailing = ps.length > (leading ? 1 : 0) && ps[ps.length - 1] === e - 1;
+  const inner = ps.slice(leading ? 1 : 0, trailing ? -1 : undefined);
+  const bounds = [leading ? s : s - 1, ...inner, trailing ? e - 1 : e];
+  const cells: Cell[] = [];
+  for (let k = 0; k + 1 < bounds.length; k++) {
+    const a = (bounds[k] as number) + 1;
+    const b = bounds[k + 1] as number;
+    cells.push({ start: a, end: b, ...trimRange(text, a, b) });
+  }
+  return cells;
+}
+
+const DELIMITER_ROW = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
+const BLOCK_START = /^ {0,3}(?:>|#{1,6}(?:[ \t]|$)|`{3,}|~{3,}|(?:[-*_][ \t]*){3,}$)/;
+
+function isBlank(text: string, ln: Line): boolean {
+  return /^[ \t]*$/.test(text.slice(ln.start, ln.end));
+}
+
+/** Tables (GFM): a header row, a delimiter row with as many cells, then body rows. */
+export function findTables(text: string, lines: Line[], skip: (lineIndex: number) => boolean): Table[] {
+  const out: Table[] = [];
+  for (let i = 0; i + 1 < lines.length; i++) {
+    if (skip(i) || skip(i + 1)) continue;
+    const head = lines[i] as Line;
+    const delim = lines[i + 1] as Line;
+    const delimText = text.slice(delim.start, delim.end);
+    if (!delimText.includes("|") || !DELIMITER_ROW.test(delimText)) continue;
+    const headText = text.slice(head.start, head.end);
+    if (isBlank(text, head) || BLOCK_START.test(headText) || pipes(text, head.start, head.end).length === 0) continue;
+    const headCells = rowCells(text, head);
+    const delimCells = rowCells(text, delim);
+    if (headCells.length !== delimCells.length) continue;
+    const rows: Row[] = [
+      { start: head.start, end: head.end, delimiter: false, cells: headCells },
+      { start: delim.start, end: delim.end, delimiter: true, cells: delimCells },
+    ];
+    let j = i + 2;
+    for (; j < lines.length; j++) {
+      const ln = lines[j] as Line;
+      if (skip(j) || isBlank(text, ln) || BLOCK_START.test(text.slice(ln.start, ln.end))) break;
+      rows.push({ start: ln.start, end: ln.end, delimiter: false, cells: rowCells(text, ln) });
+    }
+    out.push({ start: head.start, end: (rows[rows.length - 1] as Row).end, rows });
+    i = j - 1;
+  }
+  return out;
+}
+
+const ESCAPABLE = /[!-/:-@[-`{-~]/;
+const AUTOLINK = /^<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/;
+const EMAIL_AUTOLINK = /^<[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*>/;
+const BARE_URL_START = /^(?:https?:\/\/|www\.)/i;
+
+/** The end of a `[...]` label starting at `open`, or -1. Brackets nest; escapes count. */
+function labelEnd(text: string, open: number, to: number): number {
+  let depth = 0;
+  for (let i = open; i < to; i++) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i++;
+      continue;
+    }
+    if (ch === "\n" && /^\n[ \t>]*\n/.test(text.slice(i, i + 64))) return -1;
+    if (ch === "[") depth++;
+    else if (ch === "]") {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
+
+/** The end (just past `)`) of a `(...)` destination starting at `open`, or -1. Parentheses nest. */
+function destinationEnd(text: string, open: number, to: number): number {
+  let depth = 0;
+  for (let i = open; i < to; i++) {
+    const ch = text[i];
+    if (ch === "\\") {
+      i++;
+      continue;
+    }
+    if (ch === "\n") return -1;
+    if (ch === "(") depth++;
+    else if (ch === ")") {
+      depth--;
+      if (depth === 0) return i + 1;
+    }
+  }
+  return -1;
+}
+
+/** The end of a link `[label](destination)` whose `[` is at `open`, or -1. */
+function linkEnd(text: string, open: number, to: number): number {
+  const close = labelEnd(text, open, to);
+  if (close < 0 || text[close + 1] !== "(") return -1;
+  return destinationEnd(text, close + 1, to);
+}
+
+/** The end of a bare URL starting at `at`, its trailing punctuation left out. */
+function bareUrlEnd(text: string, at: number, to: number): number {
+  let e = at;
+  while (e < to && !/[\s<]/.test(text[e] as string)) e++;
+  for (;;) {
+    const last = text[e - 1] as string;
+    if ("?!.,:*_~'\"".includes(last)) {
+      e--;
+      continue;
+    }
+    if (last === ")") {
+      const body = text.slice(at, e);
+      const opens = body.split("(").length - 1;
+      const closes = body.split(")").length - 1;
+      if (closes > opens) {
+        e--;
+        continue;
+      }
+    }
+    if (last === ";") {
+      const m = /&[A-Za-z0-9]+;$/.exec(text.slice(at, e));
+      if (m) {
+        e -= m[0].length;
+        continue;
+      }
+    }
+    break;
+  }
+  const scheme = /^(?:https?:\/\/|www\.)/i.exec(text.slice(at, e))?.[0].length ?? 0;
+  return e - at > scheme ? e : -1;
+}
+
+/**
+ * Inline tokens in `[from, to)`, left to right, the first to start winning.
+ * With `links` false only code spans, comments and autolinks are found, and
+ * scanning goes on inside link labels.
+ */
+export function inlineTokens(text: string, from: number, to: number, links: boolean): InlineToken[] {
+  const out: InlineToken[] = [];
+  let i = from;
+  while (i < to) {
+    const ch = text[i] as string;
+    if (ch === "\\" && i + 1 < to && ESCAPABLE.test(text[i + 1] as string)) {
+      i += 2;
+      continue;
+    }
+    if (ch === "`") {
+      let n = 1;
+      while (text[i + n] === "`") n++;
+      let j = i + n;
+      let end = -1;
+      while (j < to) {
+        if (text[j] !== "`") {
+          j++;
+          continue;
+        }
+        let m = 1;
+        while (text[j + m] === "`") m++;
+        if (m === n && j + m <= to) {
+          end = j + m;
+          break;
+        }
+        j += m;
+      }
+      if (end > 0) {
+        out.push({ kind: "code", start: i, end });
+        i = end;
+      } else {
+        i += n;
+      }
+      continue;
+    }
+    if (ch === "<") {
+      if (text.startsWith("<!--", i)) {
+        const close = text.indexOf("-->", i + 4);
+        if (close >= 0 && close + 3 <= to) {
+          const end = close + 3;
+          out.push({ kind: MARKER_EXACT.test(text.slice(i, end)) ? "marker" : "comment", start: i, end });
+          i = end;
+          continue;
+        }
+        i++;
+        continue;
+      }
+      const rest = text.slice(i, Math.min(to, i + 2048));
+      const auto = AUTOLINK.exec(rest) ?? EMAIL_AUTOLINK.exec(rest);
+      if (auto) {
+        out.push({ kind: "autolink", start: i, end: i + auto[0].length });
+        i += auto[0].length;
+        continue;
+      }
+      i++;
+      continue;
+    }
+    if (links) {
+      if (ch === "!" && text[i + 1] === "[" && text[i + 2] !== "[") {
+        const end = linkEnd(text, i + 1, to);
+        if (end > 0) {
+          out.push({ kind: "image", start: i, end, labelEnd: labelEnd(text, i + 1, to) });
+          i = end;
+          continue;
+        }
+      }
+      if (ch === "[" && text[i + 1] === "[") {
+        const close = text.indexOf("]]", i + 2);
+        if (close > i + 2 && close + 2 <= to && !text.slice(i + 2, close).includes("\n")) {
+          out.push({ kind: "wiki", start: i, end: close + 2 });
+          i = close + 2;
+          continue;
+        }
+      }
+      if (ch === "[") {
+        const end = linkEnd(text, i, to);
+        if (end > 0) {
+          out.push({ kind: "link", start: i, end, labelEnd: labelEnd(text, i, to) });
+          i = end;
+          continue;
+        }
+      }
+      if ((ch === "h" || ch === "H" || ch === "w" || ch === "W") && BARE_URL_START.test(text.slice(i, i + 8))) {
+        const before = i > from ? (text[i - 1] as string) : " ";
+        if (/[\s*_~(]/.test(before)) {
+          const end = bareUrlEnd(text, i, to);
+          if (end > 0) {
+            out.push({ kind: "url", start: i, end });
+            i = end;
+            continue;
+          }
+        }
+      }
+    }
+    i++;
+  }
+  return out;
+}
+
+/** Every marker-shaped comment in the document, wherever it is. */
+export function markerRanges(text: string): { start: number; end: number }[] {
+  return [...text.matchAll(MARKER_ANY)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+}
+
+/** The structure of one document, computed once. */
+export interface Structure {
+  text: string;
+  lines: Line[];
+  fences: Fence[];
+  tables: Table[];
+  /** Ranges of text whose inline content is scanned: paragraphs, headings and table cells. */
+  inlineBlocks: { start: number; end: number }[];
+}
+
+const ATX_HEADING = /^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?#{1,6}(?:[ \t]|$)/;
+const THEMATIC = /^[ \t>]*(?:[-*_][ \t]*){3,}$/;
+
+export function analyse(text: string): Structure {
+  const lines = splitLines(text);
+  const fences = findFences(text, lines);
+  const inFence = new Array<boolean>(lines.length).fill(false);
+  {
+    let f = 0;
+    lines.forEach((ln, i) => {
+      while (f < fences.length && (fences[f] as Fence).end < ln.start) f++;
+      const fence = fences[f];
+      if (fence && ln.start >= fence.start && ln.start <= fence.end) inFence[i] = true;
+    });
+  }
+  const tables = findTables(text, lines, (i) => inFence[i] === true);
+  const tableRowStarts = new Set<number>();
+  for (const t of tables) for (const r of t.rows) tableRowStarts.add(r.start);
+
+  const inlineBlocks: { start: number; end: number }[] = [];
+  let open: { start: number; end: number } | null = null;
+  const flush = (): void => {
+    if (open) inlineBlocks.push(open);
+    open = null;
+  };
+  lines.forEach((ln, i) => {
+    const body = text.slice(ln.start, ln.end);
+    if (inFence[i] || tableRowStarts.has(ln.start) || isContainerPrefix(body) || THEMATIC.test(body)) {
+      flush();
+      return;
+    }
+    if (ATX_HEADING.test(body)) {
+      flush();
+      inlineBlocks.push({ start: ln.start, end: ln.end });
+      return;
+    }
+    if (open) open.end = ln.end;
+    else open = { start: ln.start, end: ln.end };
+  });
+  flush();
+  for (const t of tables) {
+    for (const r of t.rows) {
+      if (r.delimiter) continue;
+      for (const c of r.cells) inlineBlocks.push({ start: c.start, end: c.end });
+    }
+  }
+  inlineBlocks.sort((a, b) => a.start - b.start);
+  return { text, lines, fences, tables, inlineBlocks };
+}
+
+/** Inline tokens of the whole document, in its inline blocks only. */
+export function documentTokens(s: Structure, links: boolean): InlineToken[] {
+  const out: InlineToken[] = [];
+  for (const b of s.inlineBlocks) out.push(...inlineTokens(s.text, b.start, b.end, links));
+  return out;
+}
+
+export function lineStartOf(text: string, p: number): number {
+  return p <= 0 ? 0 : text.lastIndexOf("\n", p - 1) + 1;
+}
+
+function dollarCount(text: string): number {
+  let n = 0;
+  for (let i = text.indexOf("$"); i >= 0; i = text.indexOf("$", i + 1)) n++;
+  return n;
+}
+
+/**
+ * Math regions: inline and `$$` display spans from the rendering profile,
+ * and `math` fences from this module's own fence scan.
+ */
+export function mathRegions(s: Structure): MathRegion[] {
+  const { text } = s;
+  const out: MathRegion[] = [];
+  for (const f of s.fences) {
+    if (!f.math) continue;
+    out.push({ kind: "fence", start: f.start, end: f.end, contentStart: f.contentStart, contentEnd: f.contentEnd, extentStart: f.start });
+  }
+  // A span needs two dollars; without them there is nothing to ask for.
+  const spans: MathSpan[] = dollarCount(text) >= 2 ? mathSpans(text) : [];
+  for (const sp of spans) {
+    if (s.fences.some((f) => sp.start >= f.start && sp.start <= f.end)) continue;
+    if (sp.kind === "inline") {
+      out.push({ kind: "inline", start: sp.start, end: sp.end, contentStart: sp.contentStart, contentEnd: sp.contentEnd, extentStart: sp.start });
+      continue;
+    }
+    // Display: a marker may open just past the opening `$$`, and close at the
+    // end of the last content line (or before a closing `$$` that shares it).
+    const open = text.startsWith("$$", sp.start) ? sp.start : text.indexOf("$$", sp.start);
+    const contentStart = open >= 0 && open <= sp.contentStart ? open + 2 : sp.contentStart;
+    let contentEnd = sp.contentEnd;
+    if (sp.end - 2 >= contentStart && text.startsWith("$$", sp.end - 2)) {
+      const closeAt = sp.end - 2;
+      const ls = lineStartOf(text, closeAt);
+      if (ls > contentStart && isContainerPrefix(text.slice(ls, closeAt))) {
+        contentEnd = ls - 1;
+        if (text[contentEnd - 1] === "\r") contentEnd--;
+      } else {
+        contentEnd = closeAt;
+      }
+    }
+    if (contentEnd < contentStart) contentEnd = contentStart;
+    out.push({ kind: "display", start: sp.start, end: sp.end, contentStart, contentEnd, extentStart: lineStartOf(text, sp.start) });
+  }
+  return out.sort((a, b) => a.start - b.start);
+}
