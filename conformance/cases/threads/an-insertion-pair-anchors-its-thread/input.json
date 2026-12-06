@@ -1,0 +1,7 @@
+{
+  "area": "threads",
+  "op": "anchored",
+  "doc": "Add <!--mica:s+:Th1x9Kq2Lm-->more<!--/mica:s:Th1x9Kq2Lm--> text.\n",
+  "token": "Th1x9Kq2Lm",
+  "name": "an insertion pair anchors its thread"
+}

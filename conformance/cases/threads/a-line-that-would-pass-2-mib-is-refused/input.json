@@ -1,0 +1,9 @@
+{
+  "area": "threads",
+  "op": "append",
+  "existing": "",
+  "existing_bytes": 2096995,
+  "store": "reliable",
+  "line": "{\"id\":\"cTom000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:10:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"A reply.\"}",
+  "name": "a line that would pass 2 mib is refused"
+}

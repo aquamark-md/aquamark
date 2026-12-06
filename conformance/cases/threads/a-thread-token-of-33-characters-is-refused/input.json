@@ -1,0 +1,15 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "cAna000300",
+    "thread": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "kind": "comment",
+    "ts": "2026-03-14T09:00:00Z",
+    "actor": {
+      "name": "Ana Lindqvist"
+    },
+    "body": "Fine."
+  },
+  "name": "a thread token of 33 characters is refused"
+}

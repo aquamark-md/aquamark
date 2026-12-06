@@ -1,0 +1,10 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kFolder0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kSomethingElse\",\n  \"document\": \"Notes.md\"\n}\n"
+  },
+  "document": "Notes.md",
+  "name": "the key is the sidecar folder's name"
+}

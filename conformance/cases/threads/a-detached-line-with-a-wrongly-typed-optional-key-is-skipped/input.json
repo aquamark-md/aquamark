@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"The only good line.\"}\n{\"id\":\"tBad000240\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"x\",\"heading\":\"y\",\"heading_level\":\"2\"}\n{\"id\":\"tBad000241\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"x\",\"heading\":\"y\",\"heading_ancestors\":\"Plan\"}\n{\"id\":\"tBad000242\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"x\",\"heading\":\"y\",\"heading_ancestors\":[\"Plan\",2]}\n{\"id\":\"tBad000243\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"x\",\"heading\":\"y\",\"heading_occurrence\":null}\n",
+  "name": "a detached line with a wrongly typed optional key is skipped"
+}

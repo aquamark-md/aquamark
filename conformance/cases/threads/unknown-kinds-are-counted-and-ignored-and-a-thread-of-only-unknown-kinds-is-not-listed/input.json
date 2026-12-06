@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000170\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Known.\"}\n{\"id\":\"zTom000170\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"reaction\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000170\",\"emoji\":\"+1\"}\n{\"id\":\"zTom000171\",\"thread\":\"Qa7_Bc-De3\",\"kind\":\"pin\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"}}\n{\"id\":\"dTom000170\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"delete\",\"ts\":\"2026-03-14T09:03:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"zTom000170\"}\n",
+  "name": "unknown kinds are counted and ignored and a thread of only unknown kinds is not listed"
+}

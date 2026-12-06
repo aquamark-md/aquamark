@@ -1,0 +1,24 @@
+{
+  "issues": [
+    {
+      "key": "actor",
+      "problem": "bad_type"
+    },
+    {
+      "key": "id",
+      "problem": "bad_type"
+    },
+    {
+      "key": "kind",
+      "problem": "bad_type"
+    },
+    {
+      "key": "thread",
+      "problem": "bad_type"
+    },
+    {
+      "key": "ts",
+      "problem": "bad_type"
+    }
+  ]
+}

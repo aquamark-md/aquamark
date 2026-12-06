@@ -1,0 +1,25 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cAna000020",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "three",
+          "edited_ts": "2026-03-14T09:02:00Z"
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

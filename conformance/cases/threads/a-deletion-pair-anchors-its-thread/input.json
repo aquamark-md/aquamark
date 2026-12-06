@@ -1,0 +1,7 @@
+{
+  "area": "threads",
+  "op": "anchored",
+  "doc": "Drop <!--mica:s-:Th1x9Kq2Lm-->this<!--/mica:s:Th1x9Kq2Lm--> word.\n",
+  "token": "Th1x9Kq2Lm",
+  "name": "a deletion pair anchors its thread"
+}

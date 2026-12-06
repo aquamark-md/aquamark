@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"The only good line.\"}\n{\"id\":7,\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":[\"Th1x9Kq2Lm\"],\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":null,\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":1773478800,\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":12}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\",\"via\":3},\"body\":\"Missing something.\"}\n",
+  "name": "a line with a key of the wrong type is skipped"
+}

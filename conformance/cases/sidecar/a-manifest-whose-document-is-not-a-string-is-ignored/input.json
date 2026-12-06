@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNum0000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNum0000001\",\n  \"document\": 7\n}\n",
+    ".mica/kArr0000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kArr0000001\",\n  \"document\": [\n    \"Notes.md\"\n  ]\n}\n"
+  },
+  "document": "Notes.md",
+  "name": "a manifest whose document is not a string is ignored"
+}

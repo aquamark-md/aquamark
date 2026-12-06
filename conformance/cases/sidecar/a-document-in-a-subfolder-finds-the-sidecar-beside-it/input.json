@@ -1,0 +1,10 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "docs/Plan.md": "# Plan\n\nNo markers here.\n",
+    "docs/.mica/kPlan000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kPlan000001\",\n  \"document\": \"Plan.md\"\n}\n"
+  },
+  "document": "docs/Plan.md",
+  "name": "a document in a subfolder finds the sidecar beside it"
+}

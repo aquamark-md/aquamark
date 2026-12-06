@@ -1,0 +1,15 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "cAna000300",
+    "thread": "Th1x9Kq2Lm",
+    "kind": "comment",
+    "ts": "2026-03-14T11:00:00+02:00",
+    "actor": {
+      "name": "Ana Lindqvist"
+    },
+    "body": "Fine."
+  },
+  "name": "a time with an offset does not end in z"
+}

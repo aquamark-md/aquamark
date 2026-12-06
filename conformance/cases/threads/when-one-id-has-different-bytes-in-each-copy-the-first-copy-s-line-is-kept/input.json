@@ -1,0 +1,7 @@
+{
+  "area": "threads",
+  "op": "merge",
+  "a": "{\"id\":\"cAna000400\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"One.\"}\n{\"id\":\"cDup000440\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Copy a's bytes.\"}\n",
+  "b": "{\"id\":\"cDup000440\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Copy b's bytes.\"}\n{\"id\":\"cIda000400\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"body\":\"Three.\"}\n",
+  "name": "when one id has different bytes in each copy the first copy's line is kept"
+}

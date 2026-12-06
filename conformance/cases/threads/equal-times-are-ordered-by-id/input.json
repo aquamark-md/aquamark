@@ -1,0 +1,7 @@
+{
+  "area": "threads",
+  "op": "merge",
+  "a": "{\"id\":\"bbbbbbbbbb\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Same second, id b.\"}\n",
+  "b": "{\"id\":\"aaaaaaaaaa\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"Same second, id a.\"}\n{\"id\":\"BBBBBBBBBB\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"Same second, id B.\"}\n",
+  "name": "equal times are ordered by id"
+}

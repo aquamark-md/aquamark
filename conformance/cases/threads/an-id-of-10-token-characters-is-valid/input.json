@@ -1,0 +1,15 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "a_b-C9d8E7",
+    "thread": "Th1x9Kq2Lm",
+    "kind": "comment",
+    "ts": "2026-03-14T09:00:00Z",
+    "actor": {
+      "name": "Ana Lindqvist"
+    },
+    "body": "Fine."
+  },
+  "name": "an id of 10 token characters is valid"
+}

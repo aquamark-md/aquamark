@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"tAna000150\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"old text\",\"heading\":\"Risks\"}\n{\"id\":\"tTom000151\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"quote\":\"newer text\",\"heading\":\"Open risks\",\"heading_level\":3,\"heading_occurrence\":2,\"heading_ancestors\":[\"Plan\",\"Risks\"]}\n",
+  "name": "the last detached line wins and keeps its optional keys"
+}

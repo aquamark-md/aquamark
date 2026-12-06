@@ -1,0 +1,8 @@
+{
+  "area": "threads",
+  "op": "append",
+  "existing": null,
+  "store": "reliable",
+  "line": "{\"id\":\"cTom000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:10:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"A reply.\"}",
+  "name": "a missing file is created"
+}

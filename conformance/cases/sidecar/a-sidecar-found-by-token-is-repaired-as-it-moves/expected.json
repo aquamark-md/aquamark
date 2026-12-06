@@ -1,0 +1,14 @@
+{
+  "paths": [
+    "archive/.mica/kOld0000001/comments/comments.jsonl",
+    "archive/.mica/kOld0000001/manifest.json",
+    "archive/Notes.md"
+  ],
+  "manifests": {
+    "archive/.mica/kOld0000001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kOld0000001",
+      "document": "Notes.md"
+    }
+  }
+}

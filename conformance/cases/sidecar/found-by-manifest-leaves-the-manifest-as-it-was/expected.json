@@ -1,0 +1,12 @@
+{
+  "key": "kNotes00001",
+  "via": "manifest",
+  "manifest": {
+    "aquamark": "0.1",
+    "key": "kNotes00001",
+    "document": "Notes.md",
+    "host": {
+      "mark": "x1"
+    }
+  }
+}

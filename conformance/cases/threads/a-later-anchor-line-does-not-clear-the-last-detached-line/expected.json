@@ -1,0 +1,24 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": {
+        "id": "aAna000161",
+        "quote": "the trial",
+        "heading": "Scope",
+        "shape": "comment"
+      },
+      "detached": {
+        "id": "tAna000160",
+        "quote": "the pilot",
+        "heading": "Scope"
+      },
+      "comments": [],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

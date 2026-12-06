@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000200\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Kept.\"}\n{\"id\":\"cNon000200\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"via\":\"review-agent\"},\"body\":\"No name.\"}\n{\"id\":\"cNon000201\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":42},\"body\":\"Name not a string.\"}\n{\"id\":\"cNon000202\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:03:00Z\",\"actor\":\"Ana Lindqvist\",\"body\":\"Actor not an object.\"}\n",
+  "name": "a line whose actor has no name is skipped"
+}

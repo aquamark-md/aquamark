@@ -1,0 +1,28 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": {
+        "kind": "reject",
+        "shape": "insert",
+        "ts": "2026-03-14T09:01:00Z",
+        "actor": {
+          "name": "Ida Okafor",
+          "id": "u-4471"
+        }
+      },
+      "anchor": {
+        "id": "aTom000130",
+        "quote": "",
+        "heading": "Budget",
+        "shape": "insert"
+      },
+      "detached": null,
+      "comments": [],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

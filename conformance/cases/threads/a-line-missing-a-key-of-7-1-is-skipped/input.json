@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"The only good line.\"}\n{\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Missing something.\"}\n{\"id\":\"cBad000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"body\":\"Missing something.\"}\n",
+  "name": "a line missing a key of 7.1 is skipped"
+}

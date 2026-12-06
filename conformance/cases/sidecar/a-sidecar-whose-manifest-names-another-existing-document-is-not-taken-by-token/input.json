@@ -1,0 +1,12 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nWe ship <!--mica:c:Th1x9Kq2Lm-->in May<!--/mica:c:Th1x9Kq2Lm-->.\n",
+    "Notes copy.md": "# Plan\n\nWe ship <!--mica:c:Th1x9Kq2Lm-->in May<!--/mica:c:Th1x9Kq2Lm-->.\n",
+    ".mica/kNotes00001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotes00001\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/kNotes00001/comments/comments.jsonl": "{\"id\":\"cAna00Th1x0\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"A note.\"}\n"
+  },
+  "document": "Notes copy.md",
+  "name": "a sidecar whose manifest names another existing document is not taken by token"
+}

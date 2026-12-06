@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "ensure",
+  "files": {
+    "docs/Plan.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kRoot000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kRoot000001\",\n  \"document\": \"Plan.md\"\n}\n"
+  },
+  "document": "docs/Plan.md",
+  "new_key": "kNew0000001",
+  "name": "a new sidecar in a subfolder"
+}

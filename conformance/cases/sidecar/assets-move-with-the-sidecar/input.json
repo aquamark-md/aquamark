@@ -1,0 +1,12 @@
+{
+  "area": "sidecar",
+  "op": "move",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotes00001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotes00001\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/kNotes00001/assets/chart.svg": "<svg/>\n"
+  },
+  "from": "Notes.md",
+  "to": "archive/Notes.md",
+  "name": "assets move with the sidecar"
+}

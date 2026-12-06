@@ -1,0 +1,8 @@
+{
+  "area": "threads",
+  "op": "append",
+  "existing": "{\"id\":\"cAna000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"First comment.\"}\n",
+  "store": "drops_all",
+  "line": "{\"id\":\"cTom000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:10:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"A reply.\"}",
+  "name": "a store that always loses the append reports failure"
+}

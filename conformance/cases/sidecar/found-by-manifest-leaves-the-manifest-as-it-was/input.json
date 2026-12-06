@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "ensure",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotes00001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotes00001\",\n  \"document\": \"Notes.md\",\n  \"host\": {\n    \"mark\": \"x1\"\n  }\n}\n"
+  },
+  "document": "Notes.md",
+  "new_key": "kNew0000001",
+  "name": "found by manifest leaves the manifest as it was"
+}

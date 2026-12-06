@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotesB0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotesB0001\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/kNotesA0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotesA0001\",\n  \"document\": \"Notes.md\"\n}\n"
+  },
+  "document": "Notes.md",
+  "name": "two manifests naming the document are ambiguous"
+}

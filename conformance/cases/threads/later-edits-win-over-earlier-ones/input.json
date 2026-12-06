@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000020\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"one\"}\n{\"id\":\"eAna000021\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000020\",\"body\":\"two\"}\n{\"id\":\"eAna000022\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000020\",\"body\":\"three\"}\n",
+  "name": "later edits win over earlier ones"
+}

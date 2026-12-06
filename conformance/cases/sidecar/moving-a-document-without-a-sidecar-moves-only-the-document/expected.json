@@ -1,0 +1,14 @@
+{
+  "paths": [
+    ".mica/kPlan000001/manifest.json",
+    "Plan.md",
+    "archive/Notes.md"
+  ],
+  "manifests": {
+    ".mica/kPlan000001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kPlan000001",
+      "document": "Plan.md"
+    }
+  }
+}

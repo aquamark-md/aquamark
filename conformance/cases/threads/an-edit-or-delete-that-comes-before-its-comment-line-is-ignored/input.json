@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"eAna000060\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000060\",\"body\":\"Too early.\"}\n{\"id\":\"dAna000061\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"delete\",\"ts\":\"2026-03-14T09:00:30Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000061\"}\n{\"id\":\"cAna000060\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Written after the edit.\"}\n{\"id\":\"cAna000061\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Written after the delete.\"}\n",
+  "name": "an edit or delete that comes before its comment line is ignored"
+}

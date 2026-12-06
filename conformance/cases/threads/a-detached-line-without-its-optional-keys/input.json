@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"tAna000150\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"old text\",\"heading\":\"Risks\"}\n",
+  "name": "a detached line without its optional keys"
+}

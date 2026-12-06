@@ -1,0 +1,54 @@
+{
+  "threads": [
+    {
+      "token": "Zp4Rw8Yv0n",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cTom000001",
+          "actor": {
+            "name": "Tomas Brekke",
+            "via": "review-agent"
+          },
+          "ts": "2026-03-14T09:01:00Z",
+          "body": "Second thread opens first.",
+          "edited_ts": null
+        },
+        {
+          "id": "cAna000003",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:03:00Z",
+          "body": "A reply in the second thread.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    },
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cAna000002",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:02:00Z",
+          "body": "First thread.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

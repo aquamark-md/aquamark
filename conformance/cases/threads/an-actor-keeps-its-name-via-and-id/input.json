@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cTom000190\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"Written by an agent for Tomas.\"}\n{\"id\":\"cIda000190\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"body\":\"Ida with an opaque id.\"}\n{\"id\":\"cAna000190\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\",\"via\":\"review-agent\",\"id\":\"u-1002\"},\"body\":\"All three keys.\"}\n",
+  "name": "an actor keeps its name, via and id"
+}

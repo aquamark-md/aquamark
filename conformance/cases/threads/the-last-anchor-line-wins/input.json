@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"aAna000140\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"first quote\",\"heading\":\"Intro\",\"shape\":\"comment\"}\n{\"id\":\"aAna000141\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"second quote\",\"heading\":\"Summary\",\"shape\":\"point\"}\n",
+  "name": "the last anchor line wins"
+}

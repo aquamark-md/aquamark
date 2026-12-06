@@ -1,0 +1,19 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": {
+        "id": "tAna000150",
+        "quote": "old text",
+        "heading": "Risks"
+      },
+      "comments": [],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000040\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Gone soon.\"}\n{\"id\":\"dAna000040\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"delete\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000040\"}\n{\"id\":\"eAna000040\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000040\",\"body\":\"Back again?\"}\n",
+  "name": "an edit after a delete changes nothing"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cDup000260\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"The first line with this id.\"}\n{\"id\":\"cDup000260\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"A second line reusing the id.\"}\n{\"id\":\"cDup000260\",\"thread\":\"Zp4Rw8Yv0n\",\"kind\":\"resolve\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"}}\n",
+  "name": "a line reusing an earlier id is skipped"
+}

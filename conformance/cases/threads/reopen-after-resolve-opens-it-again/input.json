@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000100\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Typo in the title.\"}\n{\"id\":\"rTom000100\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"resolve\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"}}\n{\"id\":\"oAna000100\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"reopen\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"}}\n",
+  "name": "reopen after resolve opens it again"
+}

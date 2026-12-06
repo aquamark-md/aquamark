@@ -1,0 +1,12 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": 1,
+    "thread": true,
+    "kind": 3,
+    "ts": 4,
+    "actor": []
+  },
+  "name": "keys of the wrong type"
+}

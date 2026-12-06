@@ -1,0 +1,9 @@
+{
+  "key": "kBare000001",
+  "via": "token",
+  "manifest": {
+    "aquamark": "0.1",
+    "key": "kBare000001",
+    "document": "Notes.md"
+  }
+}

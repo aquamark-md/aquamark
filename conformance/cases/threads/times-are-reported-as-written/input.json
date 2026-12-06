@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000290\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00.123456Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Fractional seconds are kept as written.\"}\n",
+  "name": "times are reported as written"
+}

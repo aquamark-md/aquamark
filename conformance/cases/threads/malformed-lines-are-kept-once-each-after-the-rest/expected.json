@@ -1,0 +1,3 @@
+{
+  "text": "{\"id\":\"cAna000400\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"One.\"}\n{\"id\":\"cTom000400\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"Two.\"}\nnot json\n[1,2]\n{\"id\": \"cut\n"
+}

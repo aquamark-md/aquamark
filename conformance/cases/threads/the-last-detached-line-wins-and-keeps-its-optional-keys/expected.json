@@ -1,0 +1,25 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": {
+        "id": "tTom000151",
+        "quote": "newer text",
+        "heading": "Open risks",
+        "heading_level": 3,
+        "heading_occurrence": 2,
+        "heading_ancestors": [
+          "Plan",
+          "Risks"
+        ]
+      },
+      "comments": [],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

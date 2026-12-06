@@ -1,0 +1,9 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n"
+  },
+  "document": "../Notes.md",
+  "name": "a document path above the root is refused"
+}

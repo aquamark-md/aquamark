@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000070\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"In the first thread.\"}\n{\"id\":\"eTom000070\",\"thread\":\"Zp4Rw8Yv0n\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000070\",\"body\":\"Changed from elsewhere.\"}\n{\"id\":\"dTom000070\",\"thread\":\"Zp4Rw8Yv0n\",\"kind\":\"delete\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000070\"}\n",
+  "name": "an edit or delete naming a comment in another thread is ignored"
+}

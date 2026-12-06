@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nWe ship <!--mica:c:Th1x9Kq2Lm-->in May<!--/mica:c:Th1x9Kq2Lm-->.\n",
+    ".mica/kOld0000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kOld0000001\",\n  \"document\": \"Old name.md\"\n}\n",
+    ".mica/kOld0000001/comments/comments.jsonl": "{\"id\":\"cAna00Th1x0\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"A note.\"}\n"
+  },
+  "document": "Notes.md",
+  "name": "with no manifest naming it a thread token in a marker finds the sidecar"
+}

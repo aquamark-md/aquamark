@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000180\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\",\"team\":\"Editorial\",\"avatar\":{\"color\":\"teal\"}},\"body\":\"Unknown keys ride along.\",\"priority\":\"high\",\"labels\":[\"copy\",\"legal\"]}\n",
+  "name": "unknown keys on a line and on its actor are ignored"
+}

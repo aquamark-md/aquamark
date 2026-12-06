@@ -1,0 +1,12 @@
+{
+  "area": "sidecar",
+  "op": "move",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    "Plan.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kPlan000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kPlan000001\",\n  \"document\": \"Plan.md\"\n}\n"
+  },
+  "from": "Notes.md",
+  "to": "archive/Notes.md",
+  "name": "moving a document without a sidecar moves only the document"
+}

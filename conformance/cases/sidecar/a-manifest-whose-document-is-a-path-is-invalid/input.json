@@ -1,0 +1,13 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    "sub/Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kDot0000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kDot0000001\",\n  \"document\": \"./Notes.md\"\n}\n",
+    ".mica/kSub0000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kSub0000001\",\n  \"document\": \"sub/Notes.md\"\n}\n",
+    ".mica/kBack000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kBack000001\",\n  \"document\": \"sub\\\\Notes.md\"\n}\n"
+  },
+  "document": "Notes.md",
+  "name": "a manifest whose document is a path is invalid"
+}

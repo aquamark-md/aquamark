@@ -1,0 +1,10 @@
+{
+  "area": "sidecar",
+  "op": "ensure",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n"
+  },
+  "document": "Notes.md",
+  "new_key": "kNew0000001",
+  "name": "a document without a sidecar gets one with the new key"
+}

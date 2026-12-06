@@ -1,0 +1,16 @@
+{
+  "issues": [
+    {
+      "key": "heading",
+      "problem": "missing"
+    },
+    {
+      "key": "quote",
+      "problem": "missing"
+    },
+    {
+      "key": "shape",
+      "problem": "missing"
+    }
+  ]
+}

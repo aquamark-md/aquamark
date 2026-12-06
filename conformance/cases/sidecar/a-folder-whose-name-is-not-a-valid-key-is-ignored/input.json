@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/bad key/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"bad key\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kStray00001\",\n  \"document\": \"Notes.md\"\n}\n"
+  },
+  "document": "Notes.md",
+  "name": "a folder whose name is not a valid key is ignored"
+}

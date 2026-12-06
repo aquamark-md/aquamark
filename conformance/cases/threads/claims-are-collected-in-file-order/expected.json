@@ -1,0 +1,46 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cAna000280",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "Can an agent summarize the feedback?",
+          "edited_ts": null
+        }
+      ],
+      "claims": [
+        {
+          "id": "kTom000280",
+          "of": "cAna000280",
+          "ttl_s": 1800,
+          "ts": "2026-03-14T09:01:00Z",
+          "actor": {
+            "name": "Tomas Brekke",
+            "via": "review-agent"
+          }
+        },
+        {
+          "id": "kIda000280",
+          "of": "cAna000280",
+          "ttl_s": 600,
+          "ts": "2026-03-14T09:02:00Z",
+          "actor": {
+            "name": "Ida Okafor",
+            "id": "u-4471"
+          }
+        }
+      ]
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

@@ -1,0 +1,12 @@
+{
+  "area": "sidecar",
+  "op": "ensure",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotesA0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotesA0001\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/kNotesB0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotesB0001\",\n  \"document\": \"Notes.md\"\n}\n"
+  },
+  "document": "Notes.md",
+  "new_key": "kNew0000001",
+  "name": "an ambiguous sidecar is never written"
+}

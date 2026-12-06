@@ -1,0 +1,15 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "resolved",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

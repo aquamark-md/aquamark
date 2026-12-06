@@ -1,0 +1,7 @@
+{
+  "area": "threads",
+  "op": "anchored",
+  "doc": "Intro <!--mica:c:Th1x9Kq2Lm-->ships<!--/mica:s:Th1x9Kq2Lm-->.\n",
+  "token": "Th1x9Kq2Lm",
+  "name": "a comment open with a suggestion close does not anchor"
+}

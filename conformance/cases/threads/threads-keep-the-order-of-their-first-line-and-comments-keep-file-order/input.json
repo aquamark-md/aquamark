@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cTom000001\",\"thread\":\"Zp4Rw8Yv0n\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"Second thread opens first.\"}\n{\"id\":\"cAna000002\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"First thread.\"}\n{\"id\":\"cAna000003\",\"thread\":\"Zp4Rw8Yv0n\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:03:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"A reply in the second thread.\"}\n",
+  "name": "threads keep the order of their first line and comments keep file order"
+}

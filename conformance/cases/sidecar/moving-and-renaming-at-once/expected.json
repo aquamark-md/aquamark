@@ -1,0 +1,21 @@
+{
+  "paths": [
+    ".mica/kPlan000001/manifest.json",
+    "Plan.md",
+    "archive/.mica/kNotes00001/comments/comments.jsonl",
+    "archive/.mica/kNotes00001/manifest.json",
+    "archive/2026 Notes.md"
+  ],
+  "manifests": {
+    "archive/.mica/kNotes00001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kNotes00001",
+      "document": "2026 Notes.md"
+    },
+    ".mica/kPlan000001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kPlan000001",
+      "document": "Plan.md"
+    }
+  }
+}

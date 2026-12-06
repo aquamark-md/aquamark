@@ -1,0 +1,7 @@
+{
+  "area": "threads",
+  "op": "merge",
+  "a": "{\"id\":\"cAna000450\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"yesterday\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Bad time.\"}\n{\"id\":\"cTom000400\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"Two.\"}\n",
+  "b": "{\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:30Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"No id.\"}\n{\"id\":\"cAna000400\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"One.\"}\n",
+  "name": "lines without an id or a valid time go after the rest"
+}

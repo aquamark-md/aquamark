@@ -1,0 +1,34 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cAna000210",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "Before the noise.",
+          "edited_ts": null
+        },
+        {
+          "id": "cAna000211",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:05:00Z",
+          "body": "After the noise.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 8,
+  "unknown": 0
+}

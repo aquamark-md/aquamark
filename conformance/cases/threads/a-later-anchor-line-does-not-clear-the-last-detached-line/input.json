@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"aAna000160\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"the pilot\",\"heading\":\"Scope\",\"shape\":\"comment\"}\n{\"id\":\"tAna000160\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"detached\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"the pilot\",\"heading\":\"Scope\"}\n{\"id\":\"aAna000161\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"the trial\",\"heading\":\"Scope\",\"shape\":\"comment\"}\n",
+  "name": "a later anchor line does not clear the last detached line"
+}

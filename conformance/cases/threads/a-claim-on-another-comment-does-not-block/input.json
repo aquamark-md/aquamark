@@ -1,0 +1,13 @@
+{
+  "area": "threads",
+  "op": "claims",
+  "jsonl": "{\"id\":\"cAna000500\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agent, please draft a reply.\"}\n{\"id\":\"cIda000500\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"body\":\"A different question.\"}\n{\"id\":\"kTom000501\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:05:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cIda000500\",\"ttl_s\":1800}\n",
+  "thread": "Th1x9Kq2Lm",
+  "comment": "cAna000500",
+  "actor": {
+    "name": "Ida Okafor",
+    "id": "u-4471"
+  },
+  "now": "2026-03-14T09:10:00Z",
+  "name": "a claim on another comment does not block"
+}

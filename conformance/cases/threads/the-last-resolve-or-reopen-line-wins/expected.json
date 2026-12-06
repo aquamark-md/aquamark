@@ -1,0 +1,25 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "resolved",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cAna000100",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "Typo in the title.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

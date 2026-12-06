@@ -1,0 +1,20 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": {
+        "id": "aAna000141",
+        "quote": "second quote",
+        "heading": "Summary",
+        "shape": "point"
+      },
+      "detached": null,
+      "comments": [],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

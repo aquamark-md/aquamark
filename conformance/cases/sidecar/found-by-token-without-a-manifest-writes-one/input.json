@@ -1,0 +1,11 @@
+{
+  "area": "sidecar",
+  "op": "ensure",
+  "files": {
+    "Notes.md": "# Plan\n\nWe ship <!--mica:c:Th1x9Kq2Lm-->in May<!--/mica:c:Th1x9Kq2Lm-->.\n",
+    ".mica/kBare000001/comments/comments.jsonl": "{\"id\":\"cAna00Th1x0\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"A note.\"}\n"
+  },
+  "document": "Notes.md",
+  "new_key": "kNew0000001",
+  "name": "found by token without a manifest writes one"
+}

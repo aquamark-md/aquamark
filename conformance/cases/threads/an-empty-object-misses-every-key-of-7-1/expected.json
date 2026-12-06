@@ -1,0 +1,24 @@
+{
+  "issues": [
+    {
+      "key": "actor",
+      "problem": "missing"
+    },
+    {
+      "key": "id",
+      "problem": "missing"
+    },
+    {
+      "key": "kind",
+      "problem": "missing"
+    },
+    {
+      "key": "thread",
+      "problem": "missing"
+    },
+    {
+      "key": "ts",
+      "problem": "missing"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "cAna000300",
+    "thread": "Th1x9Kq2Lm",
+    "kind": "detached",
+    "ts": "2026-03-14T09:00:00Z",
+    "actor": {
+      "name": "Ana Lindqvist"
+    },
+    "quote": "q",
+    "heading": "h",
+    "heading_occurrence": -1
+  },
+  "name": "a heading occurrence that is negative or fractional is refused"
+}

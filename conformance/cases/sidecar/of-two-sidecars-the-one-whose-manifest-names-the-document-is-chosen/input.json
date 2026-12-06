@@ -1,0 +1,12 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    "Plan.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotes00001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotes00001\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/kPlan000001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kPlan000001\",\n  \"document\": \"Plan.md\"\n}\n"
+  },
+  "document": "Plan.md",
+  "name": "of two sidecars the one whose manifest names the document is chosen"
+}

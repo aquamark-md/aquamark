@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000210\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Before the noise.\"}\n{\"id\": \"cBad000210\", \"thread\": \"Th1x9Kq2Lm\", \"kind\": \"comment\", \"body\": \"cut off\n[1, 2, 3]\n\"a string\"\n42\nnull\n\n   \nnot json at all\n{\"id\":\"cAna000211\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:05:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"After the noise.\"}\n",
+  "name": "malformed lines are skipped and never fatal"
+}

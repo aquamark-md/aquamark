@@ -1,0 +1,17 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "cAna000300",
+    "thread": "Th1x9Kq2Lm",
+    "kind": "comment",
+    "ts": "2026-03-14T09:00:00Z",
+    "actor": {
+      "name": 5,
+      "via": 6,
+      "id": 7
+    },
+    "body": "Fine."
+  },
+  "name": "actor keys of the wrong type"
+}

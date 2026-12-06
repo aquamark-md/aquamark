@@ -1,0 +1,10 @@
+{
+  "area": "sidecar",
+  "op": "ensure",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n"
+  },
+  "document": "Notes.md",
+  "new_key": "bad/key",
+  "name": "a new key outside the key alphabet is refused"
+}

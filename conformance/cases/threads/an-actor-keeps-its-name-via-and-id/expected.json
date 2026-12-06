@@ -1,0 +1,47 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cTom000190",
+          "actor": {
+            "name": "Tomas Brekke",
+            "via": "review-agent"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "Written by an agent for Tomas.",
+          "edited_ts": null
+        },
+        {
+          "id": "cIda000190",
+          "actor": {
+            "name": "Ida Okafor",
+            "id": "u-4471"
+          },
+          "ts": "2026-03-14T09:01:00Z",
+          "body": "Ida with an opaque id.",
+          "edited_ts": null
+        },
+        {
+          "id": "cAna000190",
+          "actor": {
+            "name": "Ana Lindqvist",
+            "via": "review-agent",
+            "id": "u-1002"
+          },
+          "ts": "2026-03-14T09:02:00Z",
+          "body": "All three keys.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

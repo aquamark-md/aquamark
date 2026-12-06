@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000280\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Can an agent summarize the feedback?\"}\n{\"id\":\"kTom000280\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000280\",\"ttl_s\":1800}\n{\"id\":\"kIda000280\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"of\":\"cAna000280\",\"ttl_s\":600}\n",
+  "name": "claims are collected in file order"
+}

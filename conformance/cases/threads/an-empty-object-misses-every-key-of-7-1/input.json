@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {},
+  "name": "an empty object misses every key of 7.1"
+}

@@ -1,0 +1,38 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": {
+        "kind": "accept",
+        "shape": "replace",
+        "ts": "2026-03-14T09:01:00Z",
+        "actor": {
+          "name": "Ana Lindqvist"
+        }
+      },
+      "anchor": {
+        "id": "aTom000120",
+        "quote": "ships in May",
+        "heading": "Timeline",
+        "shape": "replace"
+      },
+      "detached": null,
+      "comments": [
+        {
+          "id": "cTom000120",
+          "actor": {
+            "name": "Tomas Brekke",
+            "via": "review-agent"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "May is too early.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

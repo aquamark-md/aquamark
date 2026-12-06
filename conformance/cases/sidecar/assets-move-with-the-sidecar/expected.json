@@ -1,0 +1,14 @@
+{
+  "paths": [
+    "archive/.mica/kNotes00001/assets/chart.svg",
+    "archive/.mica/kNotes00001/manifest.json",
+    "archive/Notes.md"
+  ],
+  "manifests": {
+    "archive/.mica/kNotes00001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kNotes00001",
+      "document": "Notes.md"
+    }
+  }
+}

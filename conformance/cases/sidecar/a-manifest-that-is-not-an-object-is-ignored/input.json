@@ -1,0 +1,10 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kList000001/manifest.json": "[\"Notes.md\"]\n"
+  },
+  "document": "Notes.md",
+  "name": "a manifest that is not an object is ignored"
+}

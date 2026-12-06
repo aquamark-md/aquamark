@@ -1,0 +1,11 @@
+{
+  "area": "threads",
+  "op": "append",
+  "existing": "{\"id\":\"cAna000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"First comment.\"}\n",
+  "store": "reliable",
+  "others": [
+    "{\"id\":\"cIda000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:10:01Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"body\":\"Another writer.\"}"
+  ],
+  "line": "{\"id\":\"cTom000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:10:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"A reply.\"}",
+  "name": "another writer appending in between does not hide the line"
+}

@@ -1,0 +1,35 @@
+{
+  "threads": [
+    {
+      "token": "Th1x9Kq2Lm",
+      "status": "open",
+      "decision": null,
+      "anchor": null,
+      "detached": null,
+      "comments": [
+        {
+          "id": "cAna000250",
+          "actor": {
+            "name": "Ana Lindqvist"
+          },
+          "ts": "2026-03-14T09:00:00Z",
+          "body": "First.",
+          "edited_ts": null
+        },
+        {
+          "id": "cTom000250",
+          "actor": {
+            "name": "Tomas Brekke",
+            "via": "review-agent"
+          },
+          "ts": "2026-03-14T09:01:00Z",
+          "body": "Last line, no newline.",
+          "edited_ts": null
+        }
+      ],
+      "claims": []
+    }
+  ],
+  "skipped": 0,
+  "unknown": 0
+}

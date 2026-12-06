@@ -1,0 +1,15 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "cAna000300",
+    "thread": "abc12",
+    "kind": "comment",
+    "ts": "2026-03-14T09:00:00Z",
+    "actor": {
+      "name": "Ana Lindqvist"
+    },
+    "body": "Fine."
+  },
+  "name": "a thread that is not a marker token is refused"
+}

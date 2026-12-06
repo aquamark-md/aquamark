@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"aTom000120\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"quote\":\"ships in May\",\"heading\":\"Timeline\",\"shape\":\"replace\"}\n{\"id\":\"cTom000120\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"body\":\"May is too early.\"}\n{\"id\":\"xAna000120\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"accept\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"shape\":\"replace\"}\n{\"id\":\"xIda000120\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"reject\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"shape\":\"replace\"}\n",
+  "name": "the first accept or reject decides the suggestion"
+}

@@ -1,0 +1,12 @@
+{
+  "area": "sidecar",
+  "op": "move",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotesA0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotesA0001\",\n  \"document\": \"Notes.md\"\n}\n",
+    ".mica/kNotesB0001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotesB0001\",\n  \"document\": \"Notes.md\"\n}\n"
+  },
+  "from": "Notes.md",
+  "to": "Minutes.md",
+  "name": "a move with an ambiguous sidecar is refused"
+}

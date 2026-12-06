@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"aTom000130\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"quote\":\"\",\"heading\":\"Budget\",\"shape\":\"insert\"}\n{\"id\":\"xIda000130\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"reject\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"shape\":\"insert\"}\n{\"id\":\"xAna000130\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"accept\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"shape\":\"insert\"}\n",
+  "name": "a reject decides the suggestion and a later accept does not change it"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000080\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Done?\"}\n{\"id\":\"rAna000080\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"resolve\",\"ts\":\"2026-03-14T09:01:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"}}\n{\"id\":\"eAna000080\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"rAna000080\",\"body\":\"Not a comment.\"}\n{\"id\":\"dAna000080\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"delete\",\"ts\":\"2026-03-14T09:03:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"rAna000080\"}\n",
+  "name": "an edit or delete of a line that is not a comment is ignored"
+}

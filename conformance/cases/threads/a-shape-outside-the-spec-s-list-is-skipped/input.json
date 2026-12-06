@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000220\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"The only good line.\"}\n{\"id\":\"aBad000230\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"anchor\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"quote\":\"x\",\"heading\":\"y\",\"shape\":\"circle\"}\n{\"id\":\"xBad000230\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"accept\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"shape\":\"comment\"}\n{\"id\":\"xBad000231\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"reject\",\"ts\":\"2026-03-14T09:02:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"shape\":\"point\"}\n",
+  "name": "a shape outside the spec's list is skipped"
+}

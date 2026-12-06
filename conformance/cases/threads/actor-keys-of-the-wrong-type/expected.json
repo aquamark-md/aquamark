@@ -1,0 +1,16 @@
+{
+  "issues": [
+    {
+      "key": "actor.id",
+      "problem": "bad_type"
+    },
+    {
+      "key": "actor.name",
+      "problem": "bad_type"
+    },
+    {
+      "key": "actor.via",
+      "problem": "bad_type"
+    }
+  ]
+}

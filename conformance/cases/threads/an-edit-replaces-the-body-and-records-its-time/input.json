@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000010\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Teh draft is late.\"}\n{\"id\":\"eAna000010\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"edit\",\"ts\":\"2026-03-14T09:05:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"of\":\"cAna000010\",\"body\":\"The draft is late.\"}\n",
+  "name": "an edit replaces the body and records its time"
+}

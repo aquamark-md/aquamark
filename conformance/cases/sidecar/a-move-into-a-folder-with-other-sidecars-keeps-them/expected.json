@@ -1,0 +1,28 @@
+{
+  "paths": [
+    ".mica/kPlan000001/manifest.json",
+    "Plan.md",
+    "archive/.mica/kArch000001/manifest.json",
+    "archive/.mica/kNotes00001/comments/comments.jsonl",
+    "archive/.mica/kNotes00001/manifest.json",
+    "archive/Notes.md",
+    "archive/Old.md"
+  ],
+  "manifests": {
+    "archive/.mica/kArch000001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kArch000001",
+      "document": "Old.md"
+    },
+    "archive/.mica/kNotes00001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kNotes00001",
+      "document": "Notes.md"
+    },
+    ".mica/kPlan000001/manifest.json": {
+      "aquamark": "0.1",
+      "key": "kPlan000001",
+      "document": "Plan.md"
+    }
+  }
+}

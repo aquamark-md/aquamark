@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"rAna000110\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"resolve\",\"ts\":\"2026-03-14T09:00:30Z\",\"actor\":{\"name\":\"Ana Lindqvist\"}}\n",
+  "name": "a thread with only a resolve line is listed and resolved"
+}

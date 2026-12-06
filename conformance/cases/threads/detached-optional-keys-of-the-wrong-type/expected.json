@@ -1,0 +1,16 @@
+{
+  "issues": [
+    {
+      "key": "heading_ancestors",
+      "problem": "bad_type"
+    },
+    {
+      "key": "heading_level",
+      "problem": "bad_type"
+    },
+    {
+      "key": "heading_occurrence",
+      "problem": "bad_type"
+    }
+  ]
+}

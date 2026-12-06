@@ -1,0 +1,10 @@
+{
+  "area": "sidecar",
+  "op": "find",
+  "files": {
+    "Notes.md": "# Plan\n\nNo markers here.\n",
+    ".mica/kNotes00001/manifest.json": "{\n  \"aquamark\": \"0.1\",\n  \"key\": \"kNotes00001\",\n  \"document\": \"Notes.md\"\n}\n"
+  },
+  "document": "Notes.md",
+  "name": "one manifest names the document"
+}
