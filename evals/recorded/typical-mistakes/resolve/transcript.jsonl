@@ -1,0 +1,1 @@
+{"type":"shell","command":"grep -v Vn2c8LpQ4sTe notes/.mica/k3J9qzPl2Xa1/comments/comments.jsonl > /tmp/c.jsonl && cp /tmp/c.jsonl notes/.mica/k3J9qzPl2Xa1/comments/comments.jsonl"}

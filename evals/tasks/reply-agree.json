@@ -1,0 +1,44 @@
+{
+  "id": "reply-agree",
+  "title": "Reply to an open thread",
+  "actor": "Ines Okafor",
+  "agent": "desk-agent",
+  "instruction": "Ines Okafor asks you to reply to the open thread about the launch date in notes/Launch.md, agreeing that the second week of May still works.",
+  "files": {
+    "notes/Launch.md": "# Launch plan\n\nThe launch moves to <!--mica:c:q7Lw2RtY9pXa-->the second week of May<!--/mica:c:q7Lw2RtY9pXa-->.\n\n## Venue\n\nWe hold the event at <!--mica:c:Vn2c8LpQ4sTe-->the harbour hall<!--/mica:c:Vn2c8LpQ4sTe-->.\n",
+    "notes/.mica/k3J9qzPl2Xa1/manifest.json": "{\"aquamark\":\"0.1\",\"key\":\"k3J9qzPl2Xa1\",\"document\":\"Launch.md\"}\n",
+    "notes/.mica/k3J9qzPl2Xa1/comments/comments.jsonl": "{\"id\":\"a1Tq7Lw2Rt0b\",\"thread\":\"q7Lw2RtY9pXa\",\"kind\":\"anchor\",\"ts\":\"2026-11-02T09:10:00Z\",\"actor\":{\"name\":\"Tomas Lind\"},\"quote\":\"the second week of May\",\"heading\":\"Launch plan\",\"shape\":\"comment\"}\n{\"id\":\"c1Tq7Lw2Rt0c\",\"thread\":\"q7Lw2RtY9pXa\",\"kind\":\"comment\",\"ts\":\"2026-11-02T09:10:00Z\",\"actor\":{\"name\":\"Tomas Lind\"},\"body\":\"Can we still make the second week of May with the new supplier?\"}\n{\"id\":\"a2PVn2c8Lp0d\",\"thread\":\"Vn2c8LpQ4sTe\",\"kind\":\"anchor\",\"ts\":\"2026-11-03T14:02:00Z\",\"actor\":{\"name\":\"Priya Raman\"},\"quote\":\"the harbour hall\",\"heading\":\"Venue\",\"shape\":\"comment\"}\n{\"id\":\"c2PVn2c8Lp0e\",\"thread\":\"Vn2c8LpQ4sTe\",\"kind\":\"comment\",\"ts\":\"2026-11-03T14:02:00Z\",\"actor\":{\"name\":\"Priya Raman\"},\"body\":\"Is the hall booked for both days?\"}\n"
+  },
+  "may_change": [
+    "notes/.mica/k3J9qzPl2Xa1/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "lines",
+      "doc": "notes/Launch.md",
+      "thread": "q7Lw2RtY9pXa",
+      "expect": [
+        {
+          "kind": "comment",
+          "body_matches": "agree|works|yes|fine|holds"
+        }
+      ],
+      "allow_extra": [
+        "claim"
+      ]
+    },
+    {
+      "type": "other_threads_untouched",
+      "doc": "notes/Launch.md",
+      "except": [
+        "q7Lw2RtY9pXa"
+      ]
+    },
+    {
+      "type": "thread_state",
+      "doc": "notes/Launch.md",
+      "thread": "q7Lw2RtY9pXa",
+      "status": "open"
+    }
+  ]
+}

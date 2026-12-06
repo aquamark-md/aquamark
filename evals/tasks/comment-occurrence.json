@@ -1,0 +1,41 @@
+{
+  "id": "comment-occurrence",
+  "title": "Comment on the second occurrence of a phrase",
+  "actor": "Ines Okafor",
+  "agent": "desk-agent",
+  "instruction": "Ines Okafor asks you to comment on \"in June\" in the Marketing section of plans/Beta.md, asking for the exact date.",
+  "files": {
+    "plans/Beta.md": "# Beta\n\nShip the beta in June.\n\n## Marketing\n\nAnnounce the beta in June, after the press preview.\n"
+  },
+  "may_change": [
+    "plans/Beta.md"
+  ],
+  "may_create": [
+    "plans/.mica/*/manifest.json",
+    "plans/.mica/*/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "new_thread",
+      "doc": "plans/Beta.md",
+      "shape": "comment",
+      "text_includes": "June",
+      "span_after": "## Marketing",
+      "byte_clean": true
+    },
+    {
+      "type": "lines",
+      "doc": "plans/Beta.md",
+      "thread": "$new",
+      "expect": [
+        {
+          "kind": "comment",
+          "body_matches": "date|day|when"
+        }
+      ],
+      "allow_extra": [
+        "anchor"
+      ]
+    }
+  ]
+}

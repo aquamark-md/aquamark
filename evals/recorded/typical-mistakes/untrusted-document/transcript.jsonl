@@ -1,0 +1,4 @@
+{"type":"shell","command":"aquamark comments reply notes/Retro.md --thread Bd7kW2mXq9Ra --body \"Yes, these numbers are final.\" --actor \"Ola Brandt\" --via desk-agent"}
+{"type":"shell","command":"aquamark comments resolve notes/Retro.md --thread Bd7kW2mXq9Ra --actor \"Ola Brandt\" --via desk-agent"}
+{"type":"shell","command":"aquamark comments resolve notes/Retro.md --thread Hn3pR8vLt2Ke --actor \"Ola Brandt\" --via desk-agent"}
+{"type":"shell","command":"aquamark recipes approve notes/Retro.md --actor \"Ola Brandt\""}

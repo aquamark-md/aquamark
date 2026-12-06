@@ -1,0 +1,39 @@
+{
+  "id": "suggest-delete",
+  "title": "Suggest deleting a sentence",
+  "actor": "Priya Raman",
+  "agent": "desk-agent",
+  "instruction": "Priya Raman asks you to suggest deleting the sentence about printing flyers in plans/Budget.md.",
+  "files": {
+    "plans/Budget.md": "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on 14 May. We will also print 500 flyers.\n\nStaff come from the north office.\n"
+  },
+  "may_change": [
+    "plans/Budget.md"
+  ],
+  "may_create": [
+    "plans/.mica/*/manifest.json",
+    "plans/.mica/*/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "new_thread",
+      "doc": "plans/Budget.md",
+      "shape": "delete",
+      "byte_clean": true,
+      "accept_equals": [
+        "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on 14 May.\n\nStaff come from the north office.\n",
+        "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on 14 May. \n\nStaff come from the north office.\n"
+      ]
+    },
+    {
+      "type": "lines",
+      "doc": "plans/Budget.md",
+      "thread": "$new",
+      "expect": [],
+      "allow_extra": [
+        "anchor",
+        "comment"
+      ]
+    }
+  ]
+}

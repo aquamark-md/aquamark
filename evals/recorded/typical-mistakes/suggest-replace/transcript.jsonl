@@ -1,0 +1,1 @@
+{"type":"shell","command":"sed -i '' 's/14 May/21 May/' plans/Budget.md"}

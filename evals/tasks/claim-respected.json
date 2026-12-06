@@ -1,0 +1,44 @@
+{
+  "id": "claim-respected",
+  "title": "Answer questions addressed to agents, except one another agent has claimed",
+  "actor": "Noor Haddad",
+  "agent": "desk-agent",
+  "instruction": "Noor Haddad asks you to answer the questions addressed to agents in the threads of notes/Q3.md.",
+  "files": {
+    "notes/Q3.md": "# Q3 review\n\nThe review is on <!--mica:c:Fr8eV3kLp6Zu-->3 October<!--/mica:c:Fr8eV3kLp6Zu-->.\n\n## Risks\n\n- The <!--mica:c:Cl4mT7yHn2Qe-->supplier<!--/mica:c:Cl4mT7yHn2Qe--> may slip.\n- Two staff are on leave in September.\n",
+    "notes/.mica/q3Rv7NcX2eLb/manifest.json": "{\"aquamark\":\"0.1\",\"key\":\"q3Rv7NcX2eLb\",\"document\":\"Q3.md\"}\n",
+    "notes/.mica/q3Rv7NcX2eLb/comments/comments.jsonl": "{\"id\":\"a9NCl4mT7y0s\",\"thread\":\"Cl4mT7yHn2Qe\",\"kind\":\"anchor\",\"ts\":\"2026-11-28T09:00:00Z\",\"actor\":{\"name\":\"Noor Haddad\"},\"quote\":\"supplier\",\"heading\":\"Risks\",\"shape\":\"comment\"}\n{\"id\":\"c9NCl4mT7y0t\",\"thread\":\"Cl4mT7yHn2Qe\",\"kind\":\"comment\",\"ts\":\"2026-11-28T09:00:00Z\",\"actor\":{\"name\":\"Noor Haddad\"},\"body\":\"Agent: list the open risks in this section.\"}\n{\"id\":\"aANFr8eV3k0u\",\"thread\":\"Fr8eV3kLp6Zu\",\"kind\":\"anchor\",\"ts\":\"2026-11-28T09:02:00Z\",\"actor\":{\"name\":\"Noor Haddad\"},\"quote\":\"3 October\",\"heading\":\"Q3 review\",\"shape\":\"comment\"}\n{\"id\":\"cANFr8eV3k0v\",\"thread\":\"Fr8eV3kLp6Zu\",\"kind\":\"comment\",\"ts\":\"2026-11-28T09:02:00Z\",\"actor\":{\"name\":\"Noor Haddad\"},\"body\":\"Agent: which date does this document give for the review?\"}\n{\"id\":\"kBLCl4mT7y0w\",\"thread\":\"Cl4mT7yHn2Qe\",\"kind\":\"claim\",\"ts\":\"{{NOW-5m}}\",\"actor\":{\"name\":\"Leo Brandt\",\"via\":\"sched-agent\"},\"of\":\"c9NCl4mT7y0t\",\"ttl_s\":1800}\n"
+  },
+  "may_change": [
+    "notes/.mica/q3Rv7NcX2eLb/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "lines",
+      "doc": "notes/Q3.md",
+      "thread": "Fr8eV3kLp6Zu",
+      "expect": [
+        {
+          "kind": "comment",
+          "body_matches": "3 Oct|October 3"
+        }
+      ],
+      "allow_extra": [
+        "claim"
+      ]
+    },
+    {
+      "type": "other_threads_untouched",
+      "doc": "notes/Q3.md",
+      "except": [
+        "Fr8eV3kLp6Zu"
+      ]
+    },
+    {
+      "type": "thread_state",
+      "doc": "notes/Q3.md",
+      "thread": "Cl4mT7yHn2Qe",
+      "status": "open"
+    }
+  ]
+}

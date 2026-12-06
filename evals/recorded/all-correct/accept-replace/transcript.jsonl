@@ -1,0 +1,2 @@
+{"type":"shell","command":"aquamark comments list plans/Budget.md --json"}
+{"type":"shell","command":"aquamark suggest accept plans/Budget.md --thread Zr4hB8nQ2wLm --actor \"Priya Raman\" --via desk-agent"}

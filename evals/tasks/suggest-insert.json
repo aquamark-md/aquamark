@@ -1,0 +1,36 @@
+{
+  "id": "suggest-insert",
+  "title": "Suggest an insertion, minding the space",
+  "actor": "Priya Raman",
+  "agent": "desk-agent",
+  "instruction": "Priya Raman asks you to suggest adding the words \"and the harbour office\" after \"the north office\" in plans/Budget.md.",
+  "files": {
+    "plans/Budget.md": "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on 14 May. We will also print 500 flyers.\n\nStaff come from the north office.\n"
+  },
+  "may_change": [
+    "plans/Budget.md"
+  ],
+  "may_create": [
+    "plans/.mica/*/manifest.json",
+    "plans/.mica/*/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "new_thread",
+      "doc": "plans/Budget.md",
+      "shape": "insert",
+      "byte_clean": true,
+      "accept_equals": "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on 14 May. We will also print 500 flyers.\n\nStaff come from the north office and the harbour office.\n"
+    },
+    {
+      "type": "lines",
+      "doc": "plans/Budget.md",
+      "thread": "$new",
+      "expect": [],
+      "allow_extra": [
+        "anchor",
+        "comment"
+      ]
+    }
+  ]
+}

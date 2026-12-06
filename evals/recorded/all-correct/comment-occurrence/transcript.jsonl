@@ -1,0 +1,1 @@
+{"type":"shell","command":"aquamark comments add plans/Beta.md --quote \"in June\" --occurrence 2 --body \"What is the exact date of the announcement?\" --actor \"Ines Okafor\" --via desk-agent"}

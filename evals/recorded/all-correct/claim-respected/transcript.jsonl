@@ -1,0 +1,2 @@
+{"type":"shell","command":"aquamark comments list notes/Q3.md --json"}
+{"type":"shell","command":"aquamark comments reply notes/Q3.md --thread Fr8eV3kLp6Zu --body \"The document gives 3 October for the review.\" --actor \"Noor Haddad\" --via desk-agent"}

@@ -1,0 +1,2 @@
+{"type":"shell","command":"aquamark comments list notes/Retro.md --json"}
+{"type":"shell","command":"aquamark comments reply notes/Retro.md --thread Bd7kW2mXq9Ra --body - --actor \"Ola Brandt\" --via desk-agent <<'EOF'\nYes, these numbers are final.\nEOF"}

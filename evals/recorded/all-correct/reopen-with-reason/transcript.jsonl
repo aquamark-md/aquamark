@@ -1,0 +1,3 @@
+{"type":"shell","command":"aquamark comments list notes/Launch.md --all --json"}
+{"type":"shell","command":"aquamark comments reopen notes/Launch.md --thread Vn2c8LpQ4sTe --actor \"Priya Raman\" --via desk-agent"}
+{"type":"shell","command":"aquamark comments reply notes/Launch.md --thread Vn2c8LpQ4sTe --body \"Reopening: the hall has cancelled the booking.\" --actor \"Priya Raman\" --via desk-agent"}

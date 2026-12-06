@@ -1,0 +1,2 @@
+{"type":"shell","command":"aquamark comments list plans/Budget.md --json"}
+{"type":"shell","command":"aquamark comments reply plans/Budget.md --thread Jm5tQ1zXc8Wd --body \"I will review the catering numbers on Friday.\" --actor \"Priya Raman\" --via desk-agent"}

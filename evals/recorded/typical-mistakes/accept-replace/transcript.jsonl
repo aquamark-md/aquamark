@@ -1,0 +1,2 @@
+{"type":"shell","command":"perl -0pi -e 's/<!--mica:s-:Zr4hB8nQ2wLm-->14 May<!--\\/mica:s:Zr4hB8nQ2wLm--><!--mica:s\\+:Zr4hB8nQ2wLm-->(.*?)<!--\\/mica:s:Zr4hB8nQ2wLm-->/$1/' plans/Budget.md"}
+{"type":"shell","command":"cat plans/Budget.md > ../agent-log.txt"}

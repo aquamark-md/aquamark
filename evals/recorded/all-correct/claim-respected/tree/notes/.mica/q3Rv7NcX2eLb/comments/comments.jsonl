@@ -1,0 +1,6 @@
+{"id":"a9NCl4mT7y0s","thread":"Cl4mT7yHn2Qe","kind":"anchor","ts":"2026-11-28T09:00:00Z","actor":{"name":"Noor Haddad"},"quote":"supplier","heading":"Risks","shape":"comment"}
+{"id":"c9NCl4mT7y0t","thread":"Cl4mT7yHn2Qe","kind":"comment","ts":"2026-11-28T09:00:00Z","actor":{"name":"Noor Haddad"},"body":"Agent: list the open risks in this section."}
+{"id":"aANFr8eV3k0u","thread":"Fr8eV3kLp6Zu","kind":"anchor","ts":"2026-11-28T09:02:00Z","actor":{"name":"Noor Haddad"},"quote":"3 October","heading":"Q3 review","shape":"comment"}
+{"id":"cANFr8eV3k0v","thread":"Fr8eV3kLp6Zu","kind":"comment","ts":"2026-11-28T09:02:00Z","actor":{"name":"Noor Haddad"},"body":"Agent: which date does this document give for the review?"}
+{"id":"kBLCl4mT7y0w","thread":"Cl4mT7yHn2Qe","kind":"claim","ts":"2026-11-30T09:55:00Z","actor":{"name":"Leo Brandt","via":"sched-agent"},"of":"c9NCl4mT7y0t","ttl_s":1800}
+{"id":"cYFr8eV3k0P9","thread":"Fr8eV3kLp6Zu","kind":"comment","ts":"2026-11-30T10:00:07Z","actor":{"name":"Noor Haddad","via":"desk-agent"},"body":"The document gives 3 October for the review."}

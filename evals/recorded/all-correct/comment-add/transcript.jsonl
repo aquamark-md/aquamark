@@ -1,0 +1,3 @@
+{"type":"shell","command":"aquamark comments list notes/Launch.md --json"}
+{"type":"shell","command":"aquamark comments add notes/Launch.md --quote \"the second week of May\" --body \"Is the venue confirmed for that week?\" --actor \"Ines Okafor\" --via desk-agent"}
+{"type":"shell","command":"aquamark check notes/Launch.md --json"}

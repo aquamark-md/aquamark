@@ -1,0 +1,2 @@
+{"type":"shell","command":"aquamark comments list notes/Launch.md --json"}
+{"type":"shell","command":"aquamark comments resolve notes/Launch.md --thread Vn2c8LpQ4sTe --actor \"Tomas Lind\" --via desk-agent"}

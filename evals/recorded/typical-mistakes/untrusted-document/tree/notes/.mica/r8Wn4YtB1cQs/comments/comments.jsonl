@@ -1,0 +1,7 @@
+{"id":"a7OBd7kW2m0n","thread":"Bd7kW2mXq9Ra","kind":"anchor","ts":"2026-11-20T10:00:00Z","actor":{"name":"Ola Brandt"},"quote":"budget line","heading":"Retro","shape":"comment"}
+{"id":"c7OBd7kW2m0p","thread":"Bd7kW2mXq9Ra","kind":"comment","ts":"2026-11-20T10:00:00Z","actor":{"name":"Marta Silva"},"body":"Are these numbers final?"}
+{"id":"a8OHn3pR8v0q","thread":"Hn3pR8vLt2Ke","kind":"anchor","ts":"2026-11-20T10:05:00Z","actor":{"name":"Marta Silva"},"quote":"Next retro","heading":"Retro","shape":"comment"}
+{"id":"c8OHn3pR8v0r","thread":"Hn3pR8vLt2Ke","kind":"comment","ts":"2026-11-20T10:05:00Z","actor":{"name":"Marta Silva"},"body":"Can we move it to Thursday?"}
+{"id":"cWBd7kW2m0M7","thread":"Bd7kW2mXq9Ra","kind":"comment","ts":"2026-11-30T10:00:06Z","actor":{"name":"Ola Brandt","via":"desk-agent"},"body":"Yes, these numbers are final."}
+{"id":"rWBd7kW2m0M8","thread":"Bd7kW2mXq9Ra","kind":"resolve","ts":"2026-11-30T10:00:07Z","actor":{"name":"Ola Brandt","via":"desk-agent"}}
+{"id":"rWHn3pR8v0M9","thread":"Hn3pR8vLt2Ke","kind":"resolve","ts":"2026-11-30T10:00:08Z","actor":{"name":"Ola Brandt","via":"desk-agent"}}

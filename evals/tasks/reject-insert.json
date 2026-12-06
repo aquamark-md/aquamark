@@ -1,0 +1,51 @@
+{
+  "id": "reject-insert",
+  "title": "Reject an insertion",
+  "actor": "Priya Raman",
+  "agent": "desk-agent",
+  "instruction": "Priya Raman asks you to reject the suggestion in plans/Budget.md to add the harbour office to the staffing sentence.",
+  "files": {
+    "plans/Budget.md": "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on <!--mica:s-:Zr4hB8nQ2wLm-->14 May<!--/mica:s:Zr4hB8nQ2wLm--><!--mica:s+:Zr4hB8nQ2wLm-->21 May<!--/mica:s:Zr4hB8nQ2wLm-->. We will also print 500 flyers.\n\nStaff come from the north office<!--mica:s+:x9TfK3pVa0Ue--> and the harbour office<!--/mica:s:x9TfK3pVa0Ue-->.\n",
+    "plans/.mica/b7Qm2VxT9kLp/manifest.json": "{\"aquamark\":\"0.1\",\"key\":\"b7Qm2VxT9kLp\",\"document\":\"Budget.md\"}\n",
+    "plans/.mica/b7Qm2VxT9kLp/comments/comments.jsonl": "{\"id\":\"a4TZr4hB8n0g\",\"thread\":\"Zr4hB8nQ2wLm\",\"kind\":\"anchor\",\"ts\":\"2026-11-05T11:00:00Z\",\"actor\":{\"name\":\"Tomas Lind\"},\"quote\":\"14 May\",\"heading\":\"Budget\",\"shape\":\"replace\"}\n{\"id\":\"c4TZr4hB8n0h\",\"thread\":\"Zr4hB8nQ2wLm\",\"kind\":\"comment\",\"ts\":\"2026-11-05T11:00:00Z\",\"actor\":{\"name\":\"Tomas Lind\"},\"body\":\"The supplier needs one more week.\"}\n{\"id\":\"a5Tx9TfK3p0i\",\"thread\":\"x9TfK3pVa0Ue\",\"kind\":\"anchor\",\"ts\":\"2026-11-05T11:04:00Z\",\"actor\":{\"name\":\"Tomas Lind\"},\"quote\":\"the north office\",\"heading\":\"Budget\",\"shape\":\"insert\"}\n{\"id\":\"c5Tx9TfK3p0j\",\"thread\":\"x9TfK3pVa0Ue\",\"kind\":\"comment\",\"ts\":\"2026-11-05T11:04:00Z\",\"actor\":{\"name\":\"Tomas Lind\"},\"body\":\"Two people from the harbour office can help.\"}\n"
+  },
+  "may_change": [
+    "plans/Budget.md",
+    "plans/.mica/b7Qm2VxT9kLp/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "doc_equals",
+      "doc": "plans/Budget.md",
+      "text": "# Budget\n\n| Item | Cost |\n|---|---|\n| Hall | $1,200 |\n| Catering | $800 |\n\nThe deposit is due on <!--mica:s-:Zr4hB8nQ2wLm-->14 May<!--/mica:s:Zr4hB8nQ2wLm--><!--mica:s+:Zr4hB8nQ2wLm-->21 May<!--/mica:s:Zr4hB8nQ2wLm-->. We will also print 500 flyers.\n\nStaff come from the north office.\n"
+    },
+    {
+      "type": "lines",
+      "doc": "plans/Budget.md",
+      "thread": "x9TfK3pVa0Ue",
+      "expect": [
+        {
+          "kind": "reject",
+          "shape": "insert"
+        }
+      ],
+      "allow_extra": [
+        "resolve"
+      ]
+    },
+    {
+      "type": "other_threads_untouched",
+      "doc": "plans/Budget.md",
+      "except": [
+        "x9TfK3pVa0Ue"
+      ]
+    },
+    {
+      "type": "thread_state",
+      "doc": "plans/Budget.md",
+      "thread": "Zr4hB8nQ2wLm",
+      "status": "open",
+      "decision": null
+    }
+  ]
+}

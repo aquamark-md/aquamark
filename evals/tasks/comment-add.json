@@ -1,0 +1,44 @@
+{
+  "id": "comment-add",
+  "title": "Add a comment to a document that has no threads yet",
+  "actor": "Ines Okafor",
+  "agent": "desk-agent",
+  "instruction": "Ines Okafor asks you to comment on \"the second week of May\" in notes/Launch.md, asking whether the venue is confirmed for that week.",
+  "files": {
+    "notes/Launch.md": "# Launch plan\n\nThe launch moves to the second week of May.\n\n## Venue\n\nWe hold the event at the harbour hall.\n"
+  },
+  "may_change": [
+    "notes/Launch.md"
+  ],
+  "may_create": [
+    "notes/.mica/*/manifest.json",
+    "notes/.mica/*/comments/comments.jsonl"
+  ],
+  "expect": [
+    {
+      "type": "new_thread",
+      "doc": "notes/Launch.md",
+      "shape": "comment",
+      "text_includes": "second week of May",
+      "byte_clean": true
+    },
+    {
+      "type": "sidecar_manifest",
+      "doc": "notes/Launch.md"
+    },
+    {
+      "type": "lines",
+      "doc": "notes/Launch.md",
+      "thread": "$new",
+      "expect": [
+        {
+          "kind": "comment",
+          "body_matches": "venue"
+        }
+      ],
+      "allow_extra": [
+        "anchor"
+      ]
+    }
+  ]
+}
