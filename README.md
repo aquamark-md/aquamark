@@ -36,17 +36,51 @@ AquaMark shows the document's text and nothing else.
 Read the full specification in [spec/spec.md](spec/spec.md), or the one-page
 version for software agents in [spec/ai-spec.md](spec/ai-spec.md).
 
-## An example
+## Install
 
-Nothing is published to a package registry yet, so build from source (Node 22
-or newer, pnpm):
+Version 0.1.0 of each package is on the npm registry. They need Node 22 or
+newer.
+
+The command, `aquamark`:
 
 ```sh
-pnpm install && pnpm build
-aquamark() { node "$PWD/packages/cli/bin/aquamark" "$@"; }
+npm install --global @aquamark/cli
+aquamark --version
+
+# Or run it once without installing:
+npx --yes @aquamark/cli check .
 ```
 
-Then, in a folder of Markdown files:
+The MCP server, `@aquamark/mcp`, speaks MCP over stdio. A host starts it as a
+local command and talks to it on its standard input and output. For example,
+in a host's JSON configuration:
+
+```json
+{
+  "mcpServers": {
+    "aquamark": {
+      "command": "npx",
+      "args": ["--yes", "@aquamark/mcp"]
+    }
+  }
+}
+```
+
+The library, `@aquamark/core`, with no runtime dependencies:
+
+```sh
+npm install @aquamark/core
+```
+
+```js
+import { markers } from "@aquamark/core";
+
+markers.strip(text); // the document without its markers
+```
+
+## An example
+
+In a folder of Markdown files:
 
 ```sh
 # Ines asks a question about a sentence. The command prints the thread token.
@@ -163,7 +197,6 @@ server.
   for example with a crontab line that checks every 15 minutes:
   `*/15 * * * * cd $HOME/notes && aquamark recipes run . --actor "Ines Okafor" -- $HOME/bin/update-agent`.
   See [packages/cli/README.md](packages/cli/README.md#running-recipes).
-- **Not published.** No package is on a registry yet.
 
 ## Known limitations
 
@@ -222,11 +255,20 @@ server.
 
 ## Development
 
+To work on the tools, build them from source (Node 22 or newer, pnpm):
+
 ```sh
 pnpm install
 pnpm build
 pnpm lint && pnpm typecheck && pnpm test
 pnpm conformance
+```
+
+To run the command you just built instead of the published one, from the
+repository's root:
+
+```sh
+aquamark() { node "$PWD/packages/cli/bin/aquamark" "$@"; }
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
