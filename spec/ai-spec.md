@@ -39,14 +39,15 @@ comment is not a marker. The three suggestion shapes are:
 
 A comment is one `c` pair around its text; a point comment is a `c` pair with
 nothing between. Accept and reject do nothing to a comment. A marker without a
-partner is an orphan: leave it in place. A renderer that knows nothing of
-AquaMark hides markers, so a pending replacement shows old and new text
-together; say so before anyone publishes.
+partner is an orphan: leave it in place. A close marker whose token is never
+opened in the document is plain text, not a marker. A renderer that knows
+nothing of AquaMark hides markers, so a pending replacement shows old and new
+text together; say so before anyone publishes.
 
 **Never edit inside or across markers by hand**, and never place one:
 
 - inside a table's structure (its pipes or delimiter row); inside one cell is fine;
-- inside an inline code span or a fenced code block's content (wrap the whole block instead);
+- inside an inline code span or a fenced code block's content (wrap the whole block instead; a `math` fence's content is the exception);
 - so that it cuts a link, image, URL or HTML comment: suggest replacing the whole token;
 - inside another person's suggestion: suggestions never nest.
 

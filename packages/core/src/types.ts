@@ -474,7 +474,12 @@ export interface LinkRef {
    * alias; for an id link the destination; otherwise null.
    */
   key: string | null;
-  /** What names the document: a decoded path, a wiki name or an id. Null for other kinds. */
+  /**
+   * What names the document: a path, a wiki name or an id. Null for other
+   * kinds. A path here is percent-decoded, so it can be matched against file
+   * names. Spec 10.4 reports a path's target as written (not percent-decoded,
+   * a leading `./` dropped); `links.writtenPath(key)` gives that form.
+   */
   target: string | null;
   /** The fragment as written after `#` (wiki headings as written, not slugged), or null. */
   fragment: string | null;

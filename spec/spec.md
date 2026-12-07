@@ -49,8 +49,9 @@ A marker is an HTML comment of exactly this form, with no spaces:
 ### 4.2 Pairing
 
 - Markers pair by a stack per family (`c` or `s`) and token: a close marker pairs with the nearest unpaired open marker of the same family and token.
-- A marker with no partner is an **orphan**. A reader MUST leave an orphan in the text and SHOULD show it, so a person can remove it.
+- A marker with no partner is an **orphan**. A reader MUST leave an orphan in the text, except through `strip` and `remove` (4.4), and SHOULD show it, so a person can remove it.
 - An open marker spelled `s` with no sign is an orphan. A `c` open never pairs with an `s` close.
+- A close marker counts only if the document holds an open marker with the same token, of any spelling. Otherwise it is plain text: not a marker, not an orphan, and no operation removes it.
 
 ### 4.3 Shapes
 
@@ -70,11 +71,11 @@ Every Reader implements these as pure functions of the document text:
 
 | Operation | Result |
 |---|---|
-| `strip` | Every paired marker removed; all text between markers kept |
+| `strip` | Every marker removed, orphans included; all text between markers kept |
 | `shape(token)` | `insert`, `delete` or `replace` with the texts, or none for a comment |
 | `accept(token)` | Insertion: markers removed, text kept. Deletion: markers and text removed. Replacement: both. |
 | `reject(token)` | The reverse of accept |
-| `remove(token)` | That token's markers removed, text kept |
+| `remove(token)` | That token's markers removed, its orphans included; text kept |
 
 `accept` and `reject` do nothing for a comment anchor.
 
@@ -86,10 +87,10 @@ HTML comments vanish, so a comment is invisible, a pending insertion shows its n
 
 A Writer MUST place markers so the document renders the same without them:
 
-1. Never inside the structure of a table (its pipes and delimiter row). Inside one cell is fine.
+1. Never inside the structure of a table (its pipes and delimiter row). Inside one cell is fine. A comment range that starts in a table stays within one cell's content, trimmed of white space: the cell it starts in, or the next cell if it starts on a pipe. A range that starts before a table and ends inside it ends before the table instead, with trailing white space trimmed.
 2. Never inside an inline code span. A range that would cut one grows to cover the whole span.
-3. A fenced code block may be wrapped whole. A marker is never written inside its content.
-4. An end that falls inside inline math moves to the edge of the span. An end inside display math moves inside its content.
+3. A fenced code block may be wrapped whole. A marker is never written inside its content: a comment range there is left as it is, and a Writer refuses it with `inside_code_block`. A `math` fence is display math and follows rule 4.
+4. An end that falls inside inline math moves to the edge of the span. In display math and a `math` fence, each end that falls anywhere in the block, delimiters included, moves to the edge of the whole content: the start to just past the opening `$$` (for a fence, the start of its first content line), the end to the end of the last content line (or to the closing `$$`, if content shares its line).
 5. **A suggestion never cuts a token.** If an edit would split a link, image, wiki link, autolink, URL, inline code span or HTML comment, the suggestion replaces the whole token: one `s-` around the old token, one `s+` around the new, one thread.
 6. Suggestions do not nest. A Writer MUST refuse an edit that would put a suggestion inside another person's suggestion.
 
@@ -219,11 +220,11 @@ Above the `---` line, only these keys:
 | Key | Values |
 |---|---|
 | `every` | `day`, `weekday`, one or more of `mon tue wed thu fri sat sun`, or `month-day N` with N from 1 to 28 |
-| `by` | One `HH:MM`; a list of up to 24 times at least an hour apart; `hourly`; or `hourly HH:00-HH:00` |
+| `by` | One `HH:MM`; a comma-separated list of up to 24 times at least an hour apart; `hourly`; or `hourly HH:00-HH:00`. An hour may have one digit, `hourly` may be written `Hourly`, and the dash may have spaces round it. A repeated time counts once. |
 | `timezone` | Optional. An IANA zone name |
 | `scope` | Optional. `doc` (default) or `folder` |
 | `changes` | Optional. `edit` (default) or `suggest` |
-| `notify` | Optional. Up to 10 entries, each `me` or an email address |
+| `notify` | Optional. Up to 10 comma-separated entries, each `me` (or `Me`) or an email address. Addresses are lower-cased, and a repeated entry counts once. |
 
 Below it, the instructions in plain words: at most 4,000 characters.
 
@@ -274,15 +275,28 @@ A heading's fragment is the GitHub-style slug of its text, with `-1`, `-2` appen
 
 A fenced code block's fragment is `code-N`, where N counts the fenced code blocks from 1 since the nearest heading above it, joined to that heading's fragment with `/`, as in `install/code-2`. A code block above every heading is plain `code-N`.
 
+### 10.4 Key and target
+
+A tool that reports a link gives its **target**, what names the document, and its **key**, the text that identifies the link:
+
+| Form | Key | Target |
+|---|---|---|
+| Relative link | The destination as written, angle brackets and fragment included | The path as written: no angle brackets or fragment, a leading `./` dropped, not percent-decoded |
+| Wiki link | `[[name#heading]]` as written, without the alias | The name |
+| Host id link | None, except when the host finds the document but not the section: then the whole destination | The id |
+| Any other | None | None |
+
 ## 11. Rendering profile
 
 A reader MAY draw the following. A reader that does not draw a fence shows its source as code.
 
 - GitHub Flavored Markdown, plus footnotes and `<details><summary>`.
-- A table cell that starts with `[ ]` or `[x]` is a checkbox.
-- A callout is a block quote whose first line is exactly `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`.
-- Math is LaTeX: `$x^2$` inline; `$$` on lines of their own, or a `math` fence, for display. `\(…\)` and `\[…\]` are not math. `\$` is a literal dollar.
-- Fences with these info strings are drawn: `mermaid` (diagram), `vega-lite` (chart, with inline `data.values` only: no URL, no image), `wirelith` (wireframe).
+- A table cell, header rows included, whose content starts with `[ ]`, `[x]` or `[X]` followed by the end of the cell, a space or a tab, is a checkbox.
+- A callout is a block quote whose first line is `[!NOTE]`, `[!TIP]`, `[!IMPORTANT]`, `[!WARNING]` or `[!CAUTION]`, in any case, with nothing after it but spaces.
+- Math is LaTeX: `$x^2$` inline; `$$`, or a `math` fence, for display. `\(…\)` and `\[…\]` are not math. `\$` is a literal dollar.
+  - Display math runs from `$$` to `$$`, and content may share a line with either, as in `$$x = 1$$`. It interrupts a paragraph only when its opening `$$` is a whole line, or when the whole block is one line.
+  - Inline math opens with a `$` not followed by white space and closes with a `$` not preceded by white space and not followed by a digit, so `$5 and $10` is not math. `$$` is never inline. The search for a closer stops at a code span, raw HTML, an autolink or a link destination, and passes over markers.
+- Fences with these info strings are drawn: `mermaid` (diagram), `vega-lite` (chart, with inline data only: see 12.5), `wirelith` (wireframe).
 - A line holding only `\pagebreak` breaks the page in print and exports.
 
 ## 12. Security
@@ -291,7 +305,7 @@ A reader MAY draw the following. A reader that does not draw a fence shows its s
 2. **Nothing runs by being present.** A recipe needs approval (9.2). A comment addressed to an agent is a request a person's own tool may choose to act on; it is never an instruction to any agent that merely reads the document.
 3. **Stay in the tree.** No link, manifest or asset path resolves above the root. A `document` name containing a path separator is invalid.
 4. **Check sizes first** (7.5), and treat a malformed line as absent.
-5. **Charts fetch nothing.** A `vega-lite` fence with a URL or image is not drawn.
+5. **Charts fetch nothing and stay small.** A `vega-lite` fence is not drawn when its source is over 100 KB, is not valid JSON, or is not a JSON object; or when it holds, anywhere, a `url` key, an image mark, an `href` channel, a `bind`, a width or height over 2,000, a `sequence` of more than 5,000 rows or with no end, or more than 5,000 rows of inline data across `data.values` and `datasets`.
 6. **Do not leak content into logs.** Report file names, line counts and error classes, not text.
 
 ## 13. Conformance
