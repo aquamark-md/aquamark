@@ -8,15 +8,23 @@
     "node": ">=22"
   },
   "bin": {
-    "aquamark": "./dist/index.js"
+    "aquamark": "./bin/aquamark"
+  },
+  "exports": {
+    "./ops": {
+      "types": "./dist/ops/index.d.ts",
+      "default": "./dist/ops/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
+    "bin",
     "dist",
     "!dist/**/*.map"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "node scripts/generate-meta.mjs && tsc -p tsconfig.json",
+    "typecheck": "node scripts/generate-meta.mjs && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json"
   },
   "dependencies": {
     "@aquamark/core": "workspace:*"
