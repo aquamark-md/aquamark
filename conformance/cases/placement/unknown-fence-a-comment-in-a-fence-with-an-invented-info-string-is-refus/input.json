@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Setup notes.\n\n```base\nfilter: open\n```\n\n```quillwork\nstep one\n```\n\nDone.\n",
+  "select": "step one",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "unknown fence a comment in a fence with an invented info string is refused"
+}

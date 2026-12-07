@@ -418,6 +418,30 @@ describe("refusals", () => {
     expect(fs.readdirSync(path.join(t.root, "notes")).sort()).toEqual(["Draft.md", "Launch.md"]);
   });
 
+  it("refuses to write a marker into a file whose name ends in .mdx, and still lists and checks it", async () => {
+    const marked = "Ship it <!--mica:c:Marked0001-->soon<!--/mica:c:Marked0001-->.\n";
+    const t = sandbox({ "notes/Page.mdx": LAUNCH, "notes/Marked.MDX": marked });
+    const s = await connect(t.root, t.config);
+    const attempts: [string, Record<string, unknown>][] = [
+      ["comment_add", { doc: "notes/Page.mdx", quote: "two hundred", body: "Sure?" }],
+      ["suggestion_add", { doc: "notes/Page.mdx", quote: "two hundred", with: "three hundred" }],
+      ["repair", { doc: "notes/Marked.MDX" }],
+    ];
+    for (const [tool, args] of attempts) {
+      const r = await call(s, tool, { ...args, actor: "Ines Okafor" });
+      expect(r.isError).toBe(true);
+      expect(errorCode(r)).toBe("unsupported_document");
+    }
+    expect(t.read("notes/Page.mdx")).toBe(LAUNCH);
+    expect(t.read("notes/Marked.MDX")).toBe(marked);
+
+    const list = await call(s, "comments_list", { doc: "notes/Marked.MDX" });
+    expect(list.isError).toBe(false);
+    const check = await call(s, "check", { paths: ["notes"] });
+    expect(check.isError).toBe(false);
+    expect((check.data.problems as { code: string }[]).map((p) => p.code)).toEqual(["unsupported_document", "unsupported_document"]);
+  });
+
   it("refuses unknown arguments, so a misspelt option is not ignored", async () => {
     const t = sandbox({ "notes/Launch.md": LAUNCH });
     const s = await connect(t.root, t.config);

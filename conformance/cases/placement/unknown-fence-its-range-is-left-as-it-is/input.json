@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "Setup notes.\n\n```base\nfilter: open\n```\n\n```quillwork\nstep one\n```\n\nDone.\n",
+  "select": "filter",
+  "point": false,
+  "name": "unknown fence its range is left as it is"
+}

@@ -4,7 +4,7 @@
  * spec 5, rules 7 and 8), and change nothing else.
  */
 import { placement } from "@aquamark/core";
-import { readDocument, toActor, treePath, writeDocument, type ActorInput, type Workspace } from "./workspace.js";
+import { readDocument, refuseUnsupportedDocument, toActor, treePath, writeDocument, type ActorInput, type Workspace } from "./workspace.js";
 
 export interface RepairOptions {
   /** The document, relative to the root. */
@@ -26,12 +26,14 @@ export interface RepairResult {
  * Add a guard (`&#8288;`) before every marker of a document that needs one
  * and has none, whoever wrote it. Nothing else in the document changes and
  * no thread line is written. A document with no missing guard is left
- * untouched. Refuses without an actor, and with `stale_document` when the
+ * untouched. Refuses without an actor, with `unsupported_document` for a file
+ * whose name ends in `.mdx` (spec 3), and with `stale_document` when the
  * document changed after it was read (spec 8.5).
  */
 export async function repair(ws: Workspace, options: RepairOptions): Promise<RepairResult> {
   toActor(options.actor);
   const doc = treePath(options.doc);
+  refuseUnsupportedDocument(doc);
   const text = await readDocument(ws, doc);
   const fixed = placement.addMissingGuards(text);
   if (fixed.added > 0) await writeDocument(ws, doc, text, fixed.text);

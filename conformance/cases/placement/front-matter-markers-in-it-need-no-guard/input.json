@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "---\n<!--mica:c:Pr0tecTok3n-->title: Launch plan<!--/mica:c:Pr0tecTok3n-->\n---\n\nBody text.\n",
+  "name": "front matter markers in it need no guard"
+}

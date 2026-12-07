@@ -69,7 +69,7 @@ A marker's guard (spec 4.6) is part of the marker: `start` and an orphan's
 
 ### `placement` (spec 5)
 
-Input: `op` is `anchor` (comment anchors, rules 1 to 4) or `suggestion`
+Input: `op` is `anchor` (comment anchors, rules 1 to 4, 9 and 10) or `suggestion`
 (suggestion spans, rule 5); `doc`; `select`, a piece of text whose first
 occurrence in `doc` is the selection; `point`, when true the selection is the
 point at the start of `select`.
@@ -78,10 +78,11 @@ Answer: `{"text": "..."}`, the text the adjusted range covers; or, for an
 `anchor` point, `{"offset": n}`, the adjusted point.
 
 `op: "write-comment"` and `op: "write-suggestion"` write markers with the
-token `token` (rules 1 to 7): the selection is as above, and a suggestion
+token `token` (rules 1 to 10): the selection is as above, and a suggestion
 replaces it with `with` (an empty `with` is a deletion; a point with text is
 an insertion). Answer: `{"text": "..."}`, the whole new document, guards
-included; or `{"error": "<reason>"}` for a refusal.
+included; or `{"error": "<reason>"}` for a refusal: a reason of spec 5,
+such as `inside_code_block`, `inside_front_matter` or `table_structure`.
 
 `op: "guards"`, `doc` (rules 7 and 8). Answer: `unguarded`, the 1-based line
 of each marker that needs a guard and has none, in document order;

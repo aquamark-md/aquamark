@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Keep a < b and c > d in the note.\n",
+  "select": "b and c",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag a less than sign before a space is not a tag"
+}

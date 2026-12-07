@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "Ship it <Badge label=\"new\" /> today.\n",
+  "select": "it <Badge label=\"new\" /> today",
+  "point": false,
+  "with": "it today",
+  "token": "Pr0tecTok3n",
+  "name": "tag a suggestion replacing text that includes a whole tag"
+}

@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "Intro.\n\n<!--mica:c:Pr0tecTok3n--><Callout type=\"tip\"><!--/mica:c:Pr0tecTok3n-->\n\nRead this first.\n",
+  "name": "tag guards are not needed before a tag alone on its line"
+}

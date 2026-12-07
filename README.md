@@ -155,6 +155,9 @@ server.
 - **Renderers that do not pass raw HTML through** either show every marker
   as text or, if they leave raw HTML out, drop the text of a line a marker
   opens.
+- **Markdown only.** Markers are HTML comments, which files whose names end
+  in `.mdx` do not accept. The tools refuse to write markers into such a
+  file, and `check` reports any marker found in one.
 
 ## Development
 

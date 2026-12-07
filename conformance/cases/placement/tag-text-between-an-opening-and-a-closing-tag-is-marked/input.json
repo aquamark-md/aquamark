@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Read <Callout type=\"tip\" title=\"Note\">this first</Callout> before May.\n",
+  "select": "this first",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag text between an opening and a closing tag is marked"
+}

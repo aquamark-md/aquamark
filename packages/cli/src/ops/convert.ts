@@ -18,6 +18,7 @@ import {
   lookupSidecar,
   mintThreadToken,
   readDocument,
+  refuseUnsupportedDocument,
   rollbackDocument,
   toActor,
   treePath,
@@ -453,8 +454,9 @@ export async function convertToCritic(
  * its sidecar gets the threads.
  *
  * Each thread gets an `anchor` line and one `comment` line per comment
- * block. Refuses `critic_nesting`, `critic_malformed`, a placement reason, or
- * `body_too_long`.
+ * block. Refuses `critic_nesting`, `critic_malformed`, a placement reason,
+ * `body_too_long`, or `unsupported_document` when the document written would
+ * be a file whose name ends in `.mdx` (spec 3).
  */
 export async function convertFromCritic(
   ws: Workspace,
@@ -463,6 +465,7 @@ export async function convertFromCritic(
   const actor: Actor = toActor(options.actor);
   const doc = treePath(options.doc);
   const output = options.output === undefined ? doc : treePath(options.output);
+  refuseUnsupportedDocument(output);
   const text = await readDocument(ws, doc);
   if (output !== doc) await refuseExisting(ws, output);
   const existing = output === doc ? await lookupSidecar(ws, doc) : null;

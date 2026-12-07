@@ -53,8 +53,17 @@ aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--v
   breaks are dropped. A body holds at most 4,000 characters (spec 7.5).
 - **Placement.** Markers go where spec 5 allows: a comment never splits a
   table's structure or a code span, and a suggestion that would cut a link,
-  URL, code span or HTML comment takes the whole token. A suggestion inside
+  URL, code span, HTML comment or tag takes the whole token. A suggestion inside
   another suggestion is refused.
+- **Other tools' syntax.** No marker goes in front matter (a first line `---`
+  up to the next `---` line): a comment that starts there starts at the body,
+  and anything else there is refused with `inside_front_matter`. No marker
+  goes inside a tag such as `<Callout type="tip">`: a comment grows to the
+  whole tag. A fenced code block is never changed, whatever its info string.
+- **Markdown only.** Writing a marker into a file whose name ends in `.mdx`,
+  in any case (`comments add`, `suggest add`, `repair`, and `convert --from`
+  into such a file), is refused with `unsupported_document` before anything
+  is written. Listing, reading, replies, accept, reject and `check` still work.
 - **Guards.** A marker stays where the selection starts and ends, even at the
   start of a line. When a marker the command writes begins a line's content
   (only indentation, block-quote markers and a list marker before it) and
@@ -217,6 +226,7 @@ machine-readable class (a parse reason, a chart violation), never content.
 | `broken_link`, `ambiguous_link`, `outside_link` | document | A link that does not resolve (spec 10.2) |
 | `unknown_section` | document | A link to a heading or code block that does not exist |
 | `chart_policy` | document | A `vega-lite` fence breaks the chart policy; `detail` is the violation |
+| `unsupported_document` | document | A marker in a file whose name ends in `.mdx` (spec 3); one per marker, and nothing else in that file is checked |
 
 Warnings are listed apart from problems and never make `check` fail: the
 file is valid, but a tool should fix it. Without `--json`, a warning's line
@@ -228,9 +238,9 @@ standard error counts problems and warnings.
 | `unguarded_marker` | document | A marker that begins a line's content, with text after it on that line, has no guard (spec 4.6, spec 5 rule 7). `repair` adds it. |
 
 Host id links (`mica://doc/...`) need a host and are not problems; nor are
-unsupported link forms. Folders are walked for `.md` files, skipping hidden
-folders (the sidecar folder among them) and `node_modules`; every sidecar in a
-visited folder is checked.
+unsupported link forms. Folders are walked for `.md` and `.mdx` files,
+skipping hidden folders (the sidecar folder among them) and `node_modules`;
+every sidecar in a visited folder is checked.
 
 ### `repair`
 

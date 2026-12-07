@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Pick <Tabs.Item label=\"Setup\">one</Tabs.Item> now.\n",
+  "select": "Setup",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag a dotted component name is a tag"
+}

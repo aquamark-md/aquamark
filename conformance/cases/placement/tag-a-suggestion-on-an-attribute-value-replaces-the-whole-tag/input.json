@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "Read <Callout type=\"tip\" title=\"Note\">this first</Callout> before May.\n",
+  "select": "tip",
+  "point": false,
+  "with": "warning",
+  "token": "Pr0tecTok3n",
+  "name": "tag a suggestion on an attribute value replaces the whole tag"
+}

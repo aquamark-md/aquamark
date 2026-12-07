@@ -196,6 +196,9 @@ because it adds guards to other people's markers too.
   `<!--mica:...-->` markers or the `&#8288;` guard just before one, and do
   not change text between them, except through the tools. Never rewrite, reorder or delete existing lines of
   `comments.jsonl`.
+- **Markdown only.** Do not comment or suggest in a file whose name ends in
+  `.mdx`: the tools refuse with `unsupported_document`. Front matter and the
+  inside of tags are off limits too; the tools refuse or move the range.
 - **Change nothing else.** Touch only the document and sidecar the person
   named. Do not reformat the document.
 - **Use `--json`** when you read, and act on the parsed result rather than on

@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Intro.\n\n<Callout type=\"tip\">\n\nRead this first.\n\n</Callout>\n",
+  "select": "tip",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag alone on its line after a blank line gets no guard"
+}

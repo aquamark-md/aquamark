@@ -107,6 +107,24 @@ export function joinPath(...parts: string[]): string {
   return parts.filter((s) => s !== "").join("/");
 }
 
+/**
+ * True for a file the format does not apply to (spec 3): one whose name ends
+ * in `.mdx`, in any letter case. Its syntax does not accept HTML comments.
+ */
+export function isUnsupportedDocument(p: string): boolean {
+  return /\.mdx$/i.test(p);
+}
+
+/**
+ * Refuse, before anything is read or written, to write a marker or a guard
+ * into a file the format does not apply to (spec 3): `unsupported_document`.
+ */
+export function refuseUnsupportedDocument(doc: string): void {
+  if (isUnsupportedDocument(doc)) {
+    throw new AquaMarkError("unsupported_document", `${doc} is not a Markdown document; no marker is written into it`);
+  }
+}
+
 /** Read a document. Throws `not_found` when it does not exist or is a folder. */
 export async function readDocument(ws: Workspace, doc: string): Promise<string> {
   if (await ws.store.isDirectory(doc)) throw new AquaMarkError("not_a_file", `${doc} is a folder`);

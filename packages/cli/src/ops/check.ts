@@ -17,7 +17,7 @@ import {
 } from "@aquamark/core";
 import { lineOf } from "./text.js";
 import { walkPaths } from "./walk.js";
-import { dirOf, joinPath, readDocument, type Workspace } from "./workspace.js";
+import { dirOf, isUnsupportedDocument, joinPath, readDocument, type Workspace } from "./workspace.js";
 
 /**
  * Problem codes `check` reports:
@@ -38,6 +38,7 @@ import { dirOf, joinPath, readDocument, type Workspace } from "./workspace.js";
  * | `broken_link`, `ambiguous_link`, `outside_link` | document | A link that does not resolve (spec 10.2) |
  * | `unknown_section` | document | A link to a section the target does not have |
  * | `chart_policy` | document | A `vega-lite` fence breaks the chart policy (spec 11, 12.5); `detail` is the violation |
+ * | `unsupported_document` | document | A marker in a file whose name ends in `.mdx`, which the format does not apply to (spec 3); one per marker |
  *
  * Host id links (`needs_host`) and unsupported link forms are not problems.
  *
@@ -63,7 +64,8 @@ export type ProblemCode =
   | "ambiguous_link"
   | "outside_link"
   | "unknown_section"
-  | "chart_policy";
+  | "chart_policy"
+  | "unsupported_document";
 
 /** Warning codes `check` reports (see above). */
 export type WarningCode = "unguarded_marker";
@@ -164,6 +166,11 @@ async function checkDocument(
   const add = (offset: number | null, code: ProblemCode, detail: string | null = null): void => {
     problems.push({ file: doc, line: offset === null ? null : lineOf(text, offset), code, detail });
   };
+  if (isUnsupportedDocument(doc)) {
+    // Not a Markdown document (spec 3): every marker in it is an error, and nothing else is checked.
+    for (const h of markers.markerHits(text)) add(h.start, "unsupported_document");
+    return;
+  }
 
   for (const o of markers.scan(text).orphans) add(o.start, "orphan_marker");
   for (const at of placement.unguardedMarkers(text)) warnings.push({ file: doc, line: lineOf(text, at), code: "unguarded_marker", detail: null });
@@ -219,12 +226,17 @@ async function checkDocument(
  * for `.md` files (hidden folders and `node_modules` skipped), and every
  * sidecar in a visited folder's `.mica` is checked too.
  *
+ * Files whose names end in `.mdx` are walked too, but the format does not
+ * apply to them (spec 3): each marker found in one is a problem,
+ * `unsupported_document`, and nothing else in it is checked. They count in
+ * `documents`.
+ *
  * The result is clean when `problems` is empty. `warnings` lists what a
  * tool should fix but does not make a file invalid: markers that need a
  * guard (spec 4.6).
  */
 export async function check(ws: Workspace, options: { paths: string[] }): Promise<CheckResult> {
-  const walk = await walkPaths(ws, options.paths);
+  const walk = await walkPaths(ws, options.paths, { unsupported: true });
   const problems: Problem[] = [];
   const warnings: CheckWarning[] = [];
   let cached: Promise<Tree> | null = null;

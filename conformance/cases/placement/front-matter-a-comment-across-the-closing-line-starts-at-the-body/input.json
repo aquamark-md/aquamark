@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "---\ntitle: Launch plan\nowner: Ines Varga\n---\n\nThe launch is in May.\n",
+  "select": "Ines Varga\n---\n\nThe launch",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter a comment across the closing line starts at the body"
+}

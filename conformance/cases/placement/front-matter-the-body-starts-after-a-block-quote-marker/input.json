@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "---\ntitle: Launch plan\n---\n\n> Quoted launch notes.\n",
+  "select": "plan\n---\n\n> Quoted",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter the body starts after a block quote marker"
+}

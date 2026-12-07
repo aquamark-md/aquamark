@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "---\ntitle: Launch plan\nowner: Ines Varga\n---\n\nThe launch is in May.\n",
+  "select": "---",
+  "point": true,
+  "token": "Pr0tecTok3n",
+  "name": "front matter a point comment at the start of the document is refused"
+}

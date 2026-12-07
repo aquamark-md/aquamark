@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 /**
- * The block and inline structure placement needs: lines, fenced code blocks,
- * tables and their cells, inline code spans, links and the other tokens of
- * spec 5.5, and math. It is a small, lenient scanner, not a Markdown parser:
+ * The block and inline structure placement needs: front matter, lines, fenced
+ * code blocks, tables and their cells, inline code spans, links, tags and the
+ * other tokens of spec 5.5, and math. It is a small, lenient scanner, not a Markdown parser:
  * it finds what spec 5 names and nothing else.
  */
 import type { MathSpan } from "../types.js";
@@ -55,7 +55,7 @@ export interface Table {
   rows: Row[];
 }
 
-export type InlineKind = "code" | "comment" | "marker" | "autolink" | "link" | "image" | "wiki" | "url";
+export type InlineKind = "code" | "comment" | "marker" | "autolink" | "tag" | "link" | "image" | "wiki" | "url";
 
 export interface InlineToken {
   kind: InlineKind;
@@ -262,6 +262,23 @@ export function findTables(text: string, lines: Line[], skip: (lineIndex: number
 }
 
 const ESCAPABLE = /[!-/:-@[-`{-~]/;
+
+// Tags (spec 5, rule 10): raw HTML open, self-closing and closing tags as the
+// base syntax defines them, except that a name may also hold dots. White space
+// inside a tag may hold one line ending; a blank line ends the inline block
+// the scan runs in, so a tag never crosses one.
+const TAG_WS1 = String.raw`(?:[ \t]+(?:\r?\n[ \t]*)?|\r?\n[ \t]*)`;
+const TAG_WS0 = `(?:${TAG_WS1})?`;
+const TAG_NAME = "[A-Za-z][A-Za-z0-9.-]*";
+const TAG_ATTRIBUTE = `${TAG_WS1}[A-Za-z_:][A-Za-z0-9_.:-]*(?:${TAG_WS0}=${TAG_WS0}(?:[^\\s"'=<>\`]+|'[^']*'|"[^"]*"))?`;
+const OPEN_TAG = new RegExp(`^<${TAG_NAME}(?:${TAG_ATTRIBUTE})*${TAG_WS0}/?>`);
+const CLOSING_TAG = new RegExp(`^</${TAG_NAME}${TAG_WS0}>`);
+
+/** The length of the tag that starts `s`, or 0 when `s` does not start with one. */
+export function tagLength(s: string): number {
+  return (OPEN_TAG.exec(s) ?? CLOSING_TAG.exec(s))?.[0].length ?? 0;
+}
+
 const AUTOLINK = /^<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/;
 const EMAIL_AUTOLINK = /^<[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*>/;
 const BARE_URL_START = /^(?:https?:\/\/|www\.)/i;
@@ -345,7 +362,7 @@ function bareUrlEnd(text: string, at: number, to: number): number {
 
 /**
  * Inline tokens in `[from, to)`, left to right, the first to start winning.
- * With `links` false only code spans, comments and autolinks are found, and
+ * With `links` false only code spans, comments, autolinks and tags are found, and
  * scanning goes on inside link labels.
  */
 export function inlineTokens(text: string, from: number, to: number, links: boolean): InlineToken[] {
@@ -402,6 +419,12 @@ export function inlineTokens(text: string, from: number, to: number, links: bool
         i += auto[0].length;
         continue;
       }
+      const tag = tagLength(rest);
+      if (tag > 0) {
+        out.push({ kind: "tag", start: i, end: i + tag });
+        i += tag;
+        continue;
+      }
       i++;
       continue;
     }
@@ -452,9 +475,55 @@ export function markerRanges(text: string): { start: number; end: number }[] {
   return [...text.matchAll(MARKER_ANY)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
 }
 
+/** Front matter (spec 5, rule 9). */
+export interface FrontMatter {
+  /** End of the closing `---` line, line ending excluded. Every offset up to here is in front matter. */
+  end: number;
+  /** Where the line after the closing line starts. */
+  next: number;
+  /** The body's start: where the content of the first line after the closing line that holds more than white space begins. */
+  bodyStart: number;
+}
+
+/** What stands before a line's content: indentation, block quote and list markers, a heading's `#` signs. */
+const CONTENT_PREFIX = /^[ \t]*(?:(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$))[ \t]*)*(?:#{1,6}(?:[ \t]+|$))?/;
+
+/**
+ * The document's front matter: its first line, after a byte order mark if
+ * there is one, is exactly `---`, and a later line is exactly `---`. Null
+ * when there is none.
+ */
+export function findFrontMatter(text: string, lines: Line[]): FrontMatter | null {
+  const first = lines[0];
+  if (!first || lines.length < 2) return null;
+  const opening = text.slice(first.start, first.end);
+  if (opening !== "---" && opening !== "\ufeff---") return null;
+  for (let i = 1; i < lines.length; i++) {
+    const ln = lines[i] as Line;
+    if (text.slice(ln.start, ln.end) !== "---") continue;
+    let bodyStart = text.length;
+    for (let j = i + 1; j < lines.length; j++) {
+      const b = lines[j] as Line;
+      const body = text.slice(b.start, b.end);
+      if (!/\S/.test(body)) continue;
+      bodyStart = b.start + (CONTENT_PREFIX.exec(body)?.[0].length ?? 0);
+      break;
+    }
+    return { end: ln.end, next: ln.next, bodyStart };
+  }
+  return null;
+}
+
+/** True when a marker at `p` would stand in front matter. */
+export function inFrontMatter(fm: FrontMatter | null, p: number): boolean {
+  return fm !== null && (p <= fm.end || p < fm.next);
+}
+
 /** The structure of one document, computed once. */
 export interface Structure {
   text: string;
+  /** The document's front matter, or null. */
+  frontMatter: FrontMatter | null;
   lines: Line[];
   fences: Fence[];
   tables: Table[];
@@ -467,17 +536,22 @@ const THEMATIC = /^[ \t>]*(?:[-*_][ \t]*){3,}$/;
 
 export function analyse(text: string): Structure {
   const lines = splitLines(text);
-  const fences = findFences(text, lines);
-  const inFence = new Array<boolean>(lines.length).fill(false);
+  const frontMatter = findFrontMatter(text, lines);
+  // Front matter is data, not Markdown: no fence, table or inline token is found in it.
+  const bodyFrom = frontMatter ? lines.findIndex((ln) => ln.start >= frontMatter.next) : 0;
+  const firstBody = bodyFrom < 0 ? lines.length : bodyFrom;
+  const fences = findFences(text, lines.slice(firstBody));
+  const notMarkdown = new Array<boolean>(lines.length).fill(false);
+  for (let i = 0; i < firstBody; i++) notMarkdown[i] = true;
   {
     let f = 0;
     lines.forEach((ln, i) => {
       while (f < fences.length && (fences[f] as Fence).end < ln.start) f++;
       const fence = fences[f];
-      if (fence && ln.start >= fence.start && ln.start <= fence.end) inFence[i] = true;
+      if (fence && ln.start >= fence.start && ln.start <= fence.end) notMarkdown[i] = true;
     });
   }
-  const tables = findTables(text, lines, (i) => inFence[i] === true);
+  const tables = findTables(text, lines, (i) => notMarkdown[i] === true);
   const tableRowStarts = new Set<number>();
   for (const t of tables) for (const r of t.rows) tableRowStarts.add(r.start);
 
@@ -489,7 +563,7 @@ export function analyse(text: string): Structure {
   };
   lines.forEach((ln, i) => {
     const body = text.slice(ln.start, ln.end);
-    if (inFence[i] || tableRowStarts.has(ln.start) || isContainerPrefix(body) || THEMATIC.test(body)) {
+    if (notMarkdown[i] || tableRowStarts.has(ln.start) || isContainerPrefix(body) || THEMATIC.test(body)) {
       flush();
       return;
     }
@@ -509,7 +583,7 @@ export function analyse(text: string): Structure {
     }
   }
   inlineBlocks.sort((a, b) => a.start - b.start);
-  return { text, lines, fences, tables, inlineBlocks };
+  return { text, frontMatter, lines, fences, tables, inlineBlocks };
 }
 
 /** Inline tokens of the whole document, in its inline blocks only. */
@@ -543,7 +617,7 @@ export function mathRegions(s: Structure): MathRegion[] {
   // A span needs two dollars; without them there is nothing to ask for.
   const spans: MathSpan[] = dollarCount(text) >= 2 ? mathSpans(text) : [];
   for (const sp of spans) {
-    if (s.fences.some((f) => sp.start >= f.start && sp.start <= f.end)) continue;
+    if (s.fences.some((f) => sp.start >= f.start && sp.start <= f.end) || inFrontMatter(s.frontMatter, sp.start)) continue;
     if (sp.kind === "inline") {
       out.push({ kind: "inline", start: sp.start, end: sp.end, contentStart: sp.contentStart, contentEnd: sp.contentEnd, extentStart: sp.start });
       continue;

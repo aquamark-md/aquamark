@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "See <Badge label=\"new\" /> beside the title.\n",
+  "select": "new",
+  "point": false,
+  "with": "beta",
+  "token": "Pr0tecTok3n",
+  "name": "tag a suggestion in a self closing tag replaces the whole tag"
+}

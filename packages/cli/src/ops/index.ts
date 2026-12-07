@@ -25,6 +25,7 @@
 export {
   UsageError,
   MAX_ACTOR_LENGTH,
+  isUnsupportedDocument,
   openWorkspace,
   toActor,
   type ActorInput,
@@ -113,5 +114,5 @@ export {
   type ToCriticText,
 } from "./convert.js";
 export { findQuote } from "./text.js";
-export { walkPaths, type Walk } from "./walk.js";
+export { walkPaths, type Walk, type WalkOptions } from "./walk.js";
 export { PACKAGE_VERSION, PROGRAM_NAME } from "../meta.generated.js";

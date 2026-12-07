@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 /** Expanding the paths a command was given into documents and folders. */
 import { AquaMarkError, threads } from "@aquamark/core";
-import { UsageError, joinPath, treePath, type Workspace } from "./workspace.js";
+import { UsageError, isUnsupportedDocument, joinPath, treePath, type Workspace } from "./workspace.js";
 
 /** What a list of paths covers. */
 export interface Walk {
@@ -21,13 +21,23 @@ function skipFolder(name: string): boolean {
   return name.startsWith(".") || name === "node_modules";
 }
 
+/** Options for `walkPaths`. */
+export interface WalkOptions {
+  /**
+   * Also collect files whose names end in `.mdx`, which the format does not
+   * apply to (spec 3), so a check can report markers found in them.
+   */
+  unsupported?: boolean;
+}
+
 /**
  * Expand files and folders, relative to the root, into the documents under
  * them. A folder is walked recursively for `.md` files, skipping hidden
- * folders (so `.mica`) and `node_modules`. A file named directly counts
- * whatever its extension. Throws `not_found` for a path that does not exist.
+ * folders (so `.mica`) and `node_modules`, and also for `.mdx` files when
+ * `options.unsupported` is set. A file named directly counts whatever its
+ * extension. Throws `not_found` for a path that does not exist.
  */
-export async function walkPaths(ws: Workspace, paths: string[]): Promise<Walk> {
+export async function walkPaths(ws: Workspace, paths: string[], options: WalkOptions = {}): Promise<Walk> {
   const docs: string[] = [];
   const folders: string[] = [];
   const seenDocs = new Set<string>();
@@ -53,7 +63,7 @@ export async function walkPaths(ws: Workspace, paths: string[]): Promise<Walk> {
       const p = joinPath(dir, name);
       if (await ws.store.isDirectory(p)) {
         if (!skipFolder(name)) await visit(p);
-      } else if (isMarkdown(name)) {
+      } else if (isMarkdown(name) || (options.unsupported === true && isUnsupportedDocument(name))) {
         addDoc(p);
       }
     }

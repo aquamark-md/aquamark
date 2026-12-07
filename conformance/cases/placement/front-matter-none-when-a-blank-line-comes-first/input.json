@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "\n---\ntitle: Launch plan\n---\n\nBody text.\n",
+  "select": "Launch plan",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter none when a blank line comes first"
+}

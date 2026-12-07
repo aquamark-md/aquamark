@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "---\ntitle: Launch plan\n---\n\nThe launch is in May.\n\n---\n\nOwners sign off in June.\n",
+  "select": "May.\n\n---\n\nOwners",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter a range across a later thematic break is placed as usual"
+}

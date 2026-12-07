@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "---\ntitle: Launch plan\nowner: Ines Varga\n---\n\nThe launch is in May.\n",
+  "select": "Varga\n---\n\n",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter a comment that ends at the body s start is refused"
+}

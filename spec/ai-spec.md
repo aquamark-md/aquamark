@@ -47,9 +47,13 @@ text together; say so before anyone publishes.
 **Never edit inside or across markers by hand**, and never place one:
 
 - inside a table's structure (its pipes or delimiter row); inside one cell is fine;
-- inside an inline code span or a fenced code block's content (wrap the whole block instead; a `math` fence's content is the exception);
-- so that it cuts a link, image, URL or HTML comment: suggest replacing the whole token;
+- inside an inline code span or a fenced code block's content, whatever its info string (wrap the whole block instead; a `math` fence's content is the exception);
+- so that it cuts a link, image, URL, HTML comment or tag: suggest replacing the whole token;
+- inside a tag such as `<Callout type="tip">`, attribute values included: take the whole tag; text between an opening and a closing tag is fine;
+- in front matter, the block between a first line `---` and the next `---` line: a comment that starts there starts at the body instead, and anything else there is refused (`inside_front_matter`);
 - inside another person's suggestion: suggestions never nest.
+
+Never write a marker into a file whose name ends in `.mdx`: the format applies to Markdown only, and the tools refuse (`unsupported_document`).
 
 If you cannot place a marker under these rules, refuse and say why.
 

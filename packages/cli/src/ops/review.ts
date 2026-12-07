@@ -24,6 +24,7 @@ import {
   mintThreadToken,
   nowOf,
   readDocument,
+  refuseUnsupportedDocument,
   rollbackDocument,
   toActor,
   treePath,
@@ -379,12 +380,15 @@ export async function listComments(ws: Workspace, options: ListCommentsOptions):
  * Comment on the `occurrence`-th appearance of `quote`: wrap it in comment
  * markers (spec 5 decides where exactly), then append an `anchor` line and a
  * `comment` line. The document is re-read before it is written (spec 8.5).
+ * Refuses `unsupported_document` for a file whose name ends in `.mdx`
+ * (spec 3), before anything is read or written.
  * Returns the new thread's token.
  */
 export async function addComment(ws: Workspace, options: AddCommentOptions): Promise<WriteResult> {
   const actor = toActor(options.actor);
   const body = checkBody(options.body, true) as string;
   const doc = treePath(options.doc);
+  refuseUnsupportedDocument(doc);
   const text = await readDocument(ws, doc);
   const range = findQuote(text, options.quote, options.occurrence ?? 1);
   const sidecar = await lookupSidecar(ws, doc);
@@ -544,12 +548,14 @@ export function reopenThread(ws: Workspace, options: ThreadOptions): Promise<Wri
  * `comment` line when `body` is given. Returns the new thread's token.
  *
  * The `anchor` line's `quote` is the text between the new markers: the old
- * text of a replacement or deletion, the new text of an insertion.
+ * text of a replacement or deletion, the new text of an insertion. Refuses
+ * `unsupported_document` for a file whose name ends in `.mdx` (spec 3).
  */
 export async function addSuggestion(ws: Workspace, options: AddSuggestionOptions): Promise<WriteResult> {
   const actor = toActor(options.actor);
   const body = checkBody(options.body, false);
   const doc = treePath(options.doc);
+  refuseUnsupportedDocument(doc);
   const occurrence = options.occurrence ?? 1;
   const hasQuote = options.quote !== undefined;
   const hasWith = options.with !== undefined;

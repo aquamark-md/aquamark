@@ -93,6 +93,10 @@ list of files or folders (`"."` for the whole tree).
   make a file invalid. `repair` adds the guards that the warning
   `unguarded_marker` reports, changes nothing else, and returns counts only.
   Its description tells the agent to use it only when the person asks.
+- `comment_add`, `suggestion_add`, `repair` and a `convert` from CriticMarkup
+  refuse to write markers into a file whose name ends in `.mdx`, with
+  `unsupported_document`; `check` reports each marker found in one as a
+  problem of that code.
 - `comment_claim` (spec 8.4, experimental) appends a claim on the comment
   `comment` (an id from `comments_list`), reads the file back and returns
   `holder: true` when the caller's claim is the earliest live one; the agent

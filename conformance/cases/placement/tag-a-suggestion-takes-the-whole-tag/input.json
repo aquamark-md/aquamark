@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Read <Callout type=\"tip\" title=\"Note\">this first</Callout> before May.\n",
+  "select": "title",
+  "point": false,
+  "name": "tag a suggestion takes the whole tag"
+}

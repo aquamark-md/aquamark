@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "---\ntitle: Launch plan\n...\n\nBody text.\n",
+  "select": "Body",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter three dots do not close it"
+}

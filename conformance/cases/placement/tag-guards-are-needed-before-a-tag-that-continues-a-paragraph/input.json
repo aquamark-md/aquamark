@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "Intro.\n<!--mica:c:Pr0tecTok3n--><Callout type=\"tip\"><!--/mica:c:Pr0tecTok3n-->\nRead this first.\n",
+  "name": "tag guards are needed before a tag that continues a paragraph"
+}

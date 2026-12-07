@@ -114,6 +114,11 @@ warning such as unguarded_marker means a marker that opens a line has no
 guard. repair adds every missing guard to a document, changes nothing else,
 and says how many it added.
 
+Markers go only into Markdown: a write that would put one into a file whose
+name ends in .mdx is refused with unsupported_document, and check reports
+each marker found in such a file. No marker goes in front matter or inside a
+tag.
+
 comments claim (experimental, spec 8.4) appends an agent's claim on a
 comment, reads the file back and prints the claim's id and "holder" when the
 claim is the earliest live one, so the agent may answer, or "not_holder" when

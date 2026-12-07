@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Setup notes.\n\n```base\nfilter: open\n```\n\n```quillwork\nstep one\n```\n\nDone.\n",
+  "select": "notes.\n\n```base\nfilter: open\n```\n\n```quillwork\nstep one\n```\n\nDone",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "unknown fence both fences may be wrapped whole"
+}

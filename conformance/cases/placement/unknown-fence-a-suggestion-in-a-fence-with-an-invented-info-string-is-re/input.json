@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "Setup notes.\n\n```base\nfilter: open\n```\n\n```quillwork\nstep one\n```\n\nDone.\n",
+  "select": "step",
+  "point": false,
+  "with": "stage",
+  "token": "Pr0tecTok3n",
+  "name": "unknown fence a suggestion in a fence with an invented info string is refused"
+}

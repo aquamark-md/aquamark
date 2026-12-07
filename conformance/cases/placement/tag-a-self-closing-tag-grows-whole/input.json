@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "See <Badge label=\"new\" /> beside the title.\n",
+  "select": "new",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag a self closing tag grows whole"
+}

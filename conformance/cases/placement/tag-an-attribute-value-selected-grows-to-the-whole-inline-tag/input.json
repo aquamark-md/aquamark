@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Read <Callout type=\"tip\" title=\"Note\">this first</Callout> before May.\n",
+  "select": "tip",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag an attribute value selected grows to the whole inline tag"
+}

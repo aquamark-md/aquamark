@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "﻿---\ntitle: Launch plan\n---\n\nBody text.\n",
+  "select": "Launch plan",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter a byte order mark before the opening line does not prevent it"
+}

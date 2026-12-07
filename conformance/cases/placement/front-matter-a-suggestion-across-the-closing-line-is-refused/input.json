@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "---\ntitle: Launch plan\nowner: Ines Varga\n---\n\nThe launch is in May.\n",
+  "select": "Varga\n---\n\nThe",
+  "point": false,
+  "with": "The",
+  "token": "Pr0tecTok3n",
+  "name": "front matter a suggestion across the closing line is refused"
+}

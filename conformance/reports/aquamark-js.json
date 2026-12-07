@@ -43,8 +43,8 @@
       "unsupported": 0
     },
     "placement": {
-      "cases": 103,
-      "pass": 103,
+      "cases": 147,
+      "pass": 147,
       "fail": 0,
       "xfail": 0,
       "xpass": 0,
@@ -108,8 +108,8 @@
     }
   },
   "total": {
-    "cases": 740,
-    "pass": 740,
+    "cases": 784,
+    "pass": 784,
     "fail": 0,
     "xfail": 0,
     "xpass": 0,

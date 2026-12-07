@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "Docs at <https://example.com/guide> today.\n",
+  "select": "guide",
+  "point": false,
+  "name": "tag an autolink is still an autolink"
+}

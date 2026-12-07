@@ -12,11 +12,13 @@ import { GUARD, closeMarker, hasMarkerShape, isToken, markerHits, openMarker, sc
 import {
   analyse,
   documentTokens,
+  inFrontMatter,
   inlineTokens,
   isContainerPrefix,
   lineStartOf,
   markerRanges,
   mathRegions,
+  tagLength,
   type Cell,
   type InlineToken,
   type MathRegion,
@@ -126,6 +128,15 @@ function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
   let { start, end } = snapOutOfMarkers(doc, clampRange(doc, range));
   const point = start === end;
 
+  // Rule 9: a range from front matter into the body starts at the body's
+  // start. Any other range in front matter is left as it is; addComment
+  // refuses it.
+  const fm = s.frontMatter;
+  if (fm && inFrontMatter(fm, start)) {
+    if (point || end <= fm.bodyStart) return { start, end };
+    start = fm.bodyStart;
+  }
+
   // Rule 1: tables.
   const tStart = tableAt(s.tables, start);
   if (tStart) {
@@ -181,19 +192,23 @@ function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
 }
 
 /**
- * Adjust a selection for a comment anchor (spec 5, rules 1 to 4):
+ * Adjust a selection for a comment anchor (spec 5, rules 1 to 4, 9 and 10):
  *
+ * - a range that starts in front matter and ends after the body's start
+ *   starts at the body's start; any other range there is returned unchanged,
+ *   and `addComment` refuses it;
  * - never inside a table's structure: a range that crosses cells shrinks to
  *   the cell it starts in, and a range from outside a table ends before it;
  * - a range that would cut an inline code span grows to cover the whole span;
  * - an end inside inline math moves to the edge of the span; an end inside
  *   display math moves inside its content;
- * - a point inside a code span or inline math moves before its opening
+ * - a range that would cut a tag grows to cover the whole tag;
+ * - a point inside a code span, inline math or a tag moves before its opening
  *   delimiter.
  *
  * A point (`start === end`) stays a point.
  *
- * Beyond the four rules, a range never cuts an HTML comment, an autolink, a
+ * Beyond these rules, a range never cuts an HTML comment, an autolink, a
  * wiki link, an image, a bare URL or a link's destination: it grows over
  * them as over a code span, because a marker inside one would change what it
  * renders. A link's label is ordinary text. A range inside a fenced code
@@ -233,8 +248,8 @@ function suggestionRangeIn(s: Structure, math: MathRegion[], range: Range): Span
 
 /**
  * Widen a selection for a suggestion so it never cuts a token (spec 5.5): a
- * link, image, wiki link, autolink, bare URL, inline code span or HTML
- * comment that the range touches is taken whole. A point inside a token
+ * link, image, wiki link, autolink, bare URL, inline code span, HTML comment
+ * or tag that the range touches is taken whole. A point inside a token
  * widens to the whole token; a point at a token's first character stays a
  * point. Markers are not tokens. Inline math counts as a token too, so a
  * suggestion never cuts a formula.
@@ -346,9 +361,40 @@ function textFollows(text: string, p: number, spans: Span[]): boolean {
   return /\S/.test(text.slice(at, lineEnd));
 }
 
-/** True when a marker at `at` (ending at `end`) begins its line's content and document text follows it. */
+const QUOTE_ONLY_PREFIX = /^[ \t]*(?:>[ \t]*)*/;
+
+/**
+ * True when the line holding `at`, markers and guards aside, is one tag, whole
+ * on that line, after nothing but indentation and block quote markers, and
+ * the line before is blank, holds only block quote markers, or does not
+ * exist. The base syntax reads such a line as raw HTML with or without a
+ * marker at its start, so the marker needs no guard (spec 5, rule 7).
+ */
+function loneTagLine(text: string, at: number, spans: Span[]): boolean {
+  const ls = lineStartOf(text, at);
+  const le = lineEndAt(text, at);
+  let line = "";
+  let from = ls;
+  for (const m of spans) {
+    if (m.end <= from || m.start >= le) continue;
+    line += text.slice(from, Math.max(from, m.start));
+    from = Math.max(from, m.end);
+  }
+  line += text.slice(from, le);
+  const rest = line.slice(QUOTE_ONLY_PREFIX.exec(line)?.[0].length ?? 0);
+  const tag = tagLength(rest);
+  if (tag === 0 || /\S/.test(rest.slice(tag))) return false;
+  if (ls === 0) return true;
+  const prev = text.slice(lineStartOf(text, ls - 1), ls - 1).replace(/\r$/, "");
+  return /^[ \t]*$/.test(prev) || BLANK_QUOTE_LINE.test(prev);
+}
+
+/**
+ * True when a marker at `at` (ending at `end`) begins its line's content and
+ * document text follows it, unless that text is a tag alone on its line.
+ */
 function needsGuard(text: string, at: number, end: number, spans: Span[]): boolean {
-  return atLineContentStart(text, at) && textFollows(text, end, spans);
+  return atLineContentStart(text, at) && textFollows(text, end, spans) && !loneTagLine(text, at, spans);
 }
 
 /**
@@ -365,6 +411,13 @@ function withGuards(s: Structure, math: MathRegion[], placed: PlacedEdit, writte
   // A guard goes before its marker, so it moves only what lies after the marker's start.
   const shift = (q: number): number => q + GUARD.length * need.filter((w) => w.at < q).length;
   return { text, range: { start: shift(placed.range.start), end: shift(placed.range.end) }, token: placed.token };
+}
+
+/** Spec 5, rule 9: no marker in front matter. */
+function refuseFrontMatter(s: Structure, start: number): void {
+  if (inFrontMatter(s.frontMatter, start)) {
+    throw new AquaMarkError("inside_front_matter", "a marker would land in the document's front matter");
+  }
 }
 
 function refuseCodeBlocks(s: Structure, positions: number[]): void {
@@ -392,12 +445,16 @@ function refuseCodeBlocks(s: Structure, positions: number[]): void {
  *   `out_of_bounds` for a bad range, `inside_code_block` when an end lies in
  *   a fenced code block (a `math` fence's content excepted, as the cases
  *   record), `table_structure` when a marker would have to open a table row.
+ * @throws AquaMarkError `inside_front_matter` when the range starts in front
+ *   matter and does not reach past the body's start (spec 5, rule 9).
  */
 export function addComment(doc: string, range: Range, token: string): PlacedEdit {
   checkInputs(doc, range, token);
   const s = analyse(doc);
   const math = mathRegions(s);
-  const r = settleComment(s, math, anchorRangeIn(s, math, range));
+  const anchored = anchorRangeIn(s, math, range);
+  refuseFrontMatter(s, anchored.start);
+  const r = settleComment(s, math, anchored);
   refuseCodeBlocks(s, [r.start, r.end]);
   const open = openMarker("c", token);
   const close = closeMarker("c", token);
@@ -460,6 +517,8 @@ function refuseTables(s: Structure, w: Span, inserted: string): void {
  *   suggestion (spec 5.6), or another refusal under spec 5: `out_of_bounds`,
  *   `empty_range` when there is nothing to change, `inside_code_block`, and
  *   `table_structure` when the suggestion would cross or break a table.
+ * @throws AquaMarkError `inside_front_matter` when the range starts in front
+ *   matter (spec 5, rule 9).
  */
 export function addSuggestion(doc: string, range: Range, replacement: string, token: string): PlacedEdit {
   checkInputs(doc, range, token);
@@ -473,6 +532,8 @@ export function addSuggestion(doc: string, range: Range, replacement: string, to
   const s = analyse(doc);
   const math = mathRegions(s);
   const r = snapOutOfMarkers(doc, range);
+  // Spec 5, rule 9: a suggestion that starts in front matter is refused, never moved.
+  refuseFrontMatter(s, r.start);
   const w = suggestionRangeIn(s, math, r);
 
   for (const reg of suggestionRegions(doc)) {
@@ -519,7 +580,8 @@ export function addSuggestion(doc: string, range: Range, replacement: string, to
  * begins its line's content with document text after it on that line. Gives
  * the offset of each marker's first character, in document order. Markers in
  * a fenced code block or in display math are left out: their text is shown
- * literally. A close marker whose token is never opened is not a marker
+ * literally. So are markers in front matter, which is not Markdown, and a
+ * marker before a tag alone on its line. A close marker whose token is never opened is not a marker
  * (spec 4.2) and is left out too.
  */
 export function unguardedMarkers(doc: string): number[] {
@@ -528,7 +590,8 @@ export function unguardedMarkers(doc: string): number[] {
   if (hits.length === 0) return [];
   const s = analyse(doc);
   const math = mathRegions(s);
-  const literal = (p: number): boolean => s.fences.some((f) => f.start <= p && p <= f.end) || inLiteral(s, math, p);
+  const literal = (p: number): boolean =>
+    s.fences.some((f) => f.start <= p && p <= f.end) || inLiteral(s, math, p) || inFrontMatter(s.frontMatter, p);
   const spans = hits.map((h) => ({ start: h.start, end: h.end }));
   return hits.filter((h) => h.guard === 0 && needsGuard(doc, h.start, h.end, spans) && !literal(h.start)).map((h) => h.start);
 }

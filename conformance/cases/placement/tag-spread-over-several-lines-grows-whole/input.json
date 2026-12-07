@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "<Callout\n  type=\"tip\"\n  title=\"Note\">\nRead this first.\n</Callout>\n",
+  "select": "Note",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag spread over several lines grows whole"
+}

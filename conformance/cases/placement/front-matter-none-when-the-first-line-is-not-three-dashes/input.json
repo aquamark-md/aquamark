@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Launch notes\n---\n\ntitle: Launch plan\n\n---\n",
+  "select": "Launch plan",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "front matter none when the first line is not three dashes"
+}

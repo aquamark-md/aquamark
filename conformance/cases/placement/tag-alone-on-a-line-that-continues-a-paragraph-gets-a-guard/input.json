@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Intro.\n<Callout type=\"tip\">\nRead this first.\n</Callout>\n",
+  "select": "tip",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag alone on a line that continues a paragraph gets a guard"
+}
