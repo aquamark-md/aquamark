@@ -1,0 +1,52 @@
+{
+  "name": "@aquamark/desk",
+  "version": "0.0.0",
+  "description": "A small web app for reviewing a folder of AquaMark documents: comments, suggestions, problems and recipes, in the browser, with files kept on the user's machine.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aquamark-md/aquamark.git",
+    "directory": "packages/desk"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map",
+    "!dist/hosted",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && vite build --config vite.config.ts --mode hosted",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+  },
+  "dependencies": {
+    "@aquamark/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@aquamark/codemirror": "workspace:*",
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "jsdom": "31.0.1",
+    "marked": "18.2.1",
+    "playwright-core": "1.65.1",
+    "vite": "8.3.8"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
