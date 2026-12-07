@@ -137,6 +137,50 @@ describe("deleting", () => {
   });
 });
 
+describe("edits read back from the page", () => {
+  // When the browser edits on its own (no key bindings, composition,
+  // spellcheck, mobile keyboards), hidden markers are missing from the page,
+  // so the change the editor reads back can span them.
+  it("a native Backspace at a line start that begins with a guarded comment joins the lines and keeps the comment", () => {
+    const doc = `Para.\n\n&#8288;${c(T, "Late")} ship.`;
+    const closeEnd = doc.indexOf(" ship");
+    const start = make(doc).update({ selection: { anchor: 7 } }).state;
+    for (const event of ["input.type", "delete.backward"]) {
+      const s = user(start, event, { changes: { from: 6, to: closeEnd, insert: "Late" }, selection: { anchor: 6 } });
+      expect(text(s)).toBe(`Para.\n&#8288;${c(T, "Late")} ship.`);
+    }
+  });
+
+  it("a composition that replaces one letter changes only that letter", () => {
+    const start = make(DOC).update({ selection: { anchor: 32 } }).state;
+    const s = user(start, "input.type.compose", { changes: { from: 0, to: 72, insert: "One twX three four." } });
+    expect(text(s)).toBe(`One ${c(T, "twX three")} four.`);
+  });
+
+  it("a spellcheck replacement of the first word of a comment keeps the open marker", () => {
+    const start = make(DOC).update({ selection: { anchor: 33 } }).state;
+    const s = user(start, "input.type", { changes: { from: 4, to: 33, insert: "too" } });
+    expect(text(s)).toBe(`One ${c(T, "too three")} four.`);
+  });
+
+  it("a native Delete that removes only a hidden marker deletes the next character instead", () => {
+    const start = make(DOC).update({ selection: { anchor: 4 } }).state;
+    const s = user(start, "delete.forward", { changes: { from: 4, to: 30 } });
+    expect(text(s)).toBe(`One ${c(T, "wo three")} four.`);
+  });
+
+  it("typing over a selection that covers a whole pair still removes it", () => {
+    const start = make(DOC).update({ selection: { anchor: 0, head: 72 } }).state;
+    const s = user(start, "input.type", { changes: { from: 0, to: 72, insert: "X" } });
+    expect(text(s)).toBe("X");
+  });
+
+  it("paste is not reduced: a pasted replacement of a whole pair removes it", () => {
+    const s = user(make(DOC), "input.paste", { changes: { from: 4, to: 66, insert: "two three" } });
+    expect(text(s)).toBe("One two three four.");
+  });
+});
+
 describe("cut and paste", () => {
   it("cut keeps half a pair in place, and markers never reach the clipboard or come back", () => {
     let s = make(DOC);

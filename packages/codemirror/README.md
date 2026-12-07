@@ -171,12 +171,18 @@ this package's commands, and transactions from the host or a remote peer
 without a user event pass untouched, so undo and redo restore the exact
 bytes.
 
-Rules 1, 2 and 6 see Backspace and Delete as `delete.backward` and
-`delete.forward` transactions, which CodeMirror's standard key bindings
-(`defaultKeymap`, or `basicSetup`) send. Without them the browser deletes
-on its own and the editor reads the change back from the page, which can
-arrive as one `input.type` change spanning a whole pair; rule 3 then removes
-it. Hosts should keep the standard deletion bindings.
+When the browser edits on its own instead of through a command (input
+methods, spellcheck, mobile keyboards, or a host without CodeMirror's
+standard key bindings), the change the editor reads back from the page can
+span hidden markers the keystroke never meant to touch. Such a change
+(`input.type`, a composition, or a native `delete.backward` or
+`delete.forward`) that no selection covered is first reduced to what it does
+to the visible text, so the markers in it stay where they are. Typing over a
+selection, paste and drop are not reduced.
+
+Hosts should still keep the standard deletion and cursor bindings
+(`defaultKeymap`, or `basicSetup`): without them, a native Backspace or Delete
+next to a hidden marker can do nothing, and arrow keys can stop at one.
 
 ## Theme
 

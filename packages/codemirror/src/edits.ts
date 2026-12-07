@@ -7,6 +7,11 @@
  * module makes sure no edit made by a person leaves half a marker or half a
  * pair:
  *
+ * 0. A change the editor may have read back from the page (typing,
+ *    composition, spellcheck, native Backspace or Delete) that touches a
+ *    hidden marker, where no selection covered it, is first reduced to what
+ *    it does to the visible text. The browser does not see hidden markers, so
+ *    such a change can span them by accident.
  * 1. A change that cuts into a paired marker, its guard included, widens to
  *    cover the whole marker. A point insertion inside one moves to its edge:
  *    the end of an open marker or the start of a close marker, so the text
@@ -187,6 +192,77 @@ function stepDelete(state: EditorState, hidden: readonly MarkerSpan[], pos: numb
   return { from, to: at, insert: "" };
 }
 
+/**
+ * Edits that may have been read back from the page rather than made by a
+ * command: typing, composition (IME), spellcheck and native Backspace or
+ * Delete. When the browser edits on its own, the editor compares the page
+ * with the document, and hidden markers are missing from the page, so one
+ * keystroke can arrive as a change that spans markers it never meant to
+ * touch. Paste, drop and completion insert known text and are not included.
+ */
+function isReadBack(tr: Transaction): boolean {
+  if (tr.isUserEvent("delete.backward") || tr.isUserEvent("delete.forward")) return true;
+  if (!tr.isUserEvent("input")) return false;
+  return !tr.isUserEvent("input.paste") && !tr.isUserEvent("input.drop") && !tr.isUserEvent("input.complete");
+}
+
+/** True when `p` deletes any part of a hidden marker. */
+function touchesHidden(p: Piece, hidden: readonly MarkerSpan[]): boolean {
+  return hidden.some((m) => m.from < p.to && p.from < m.to);
+}
+
+/** True when a non-empty range of the selection before the edit overlaps `p`: the person chose what to replace. */
+function selected(state: EditorState, p: Piece): boolean {
+  return state.selection.ranges.some((r) => !r.empty && r.from < p.to && p.from < r.to);
+}
+
+/** True when `code` is the first half of a surrogate pair. */
+function highSurrogate(code: number): boolean {
+  return code >= 0xd800 && code <= 0xdbff;
+}
+
+/**
+ * Rule 0: reduce a read-back change to what it does to the visible text.
+ * The part of the document the change covers, hidden markers left out, is
+ * compared with the text the change inserts; only the characters that differ
+ * are replaced, at their own positions, so hidden markers in the covered part
+ * are not touched. Insertion with nothing deleted goes where the cursor was,
+ * when the cursor is at that place in the visible text.
+ */
+function visibleChange(state: EditorState, hidden: readonly MarkerSpan[], p: Piece): Piece {
+  const at: number[] = [];
+  let pos = p.from;
+  for (const m of hidden) {
+    if (m.to <= pos) continue;
+    if (m.from >= p.to) break;
+    for (; pos < m.from; pos++) at.push(pos);
+    pos = Math.max(pos, m.to);
+  }
+  for (; pos < p.to; pos++) at.push(pos);
+  const doc = state.doc.sliceString(p.from, p.to);
+  const before = at.map((i) => doc[i - p.from]).join("");
+  const lb = state.lineBreak;
+  const after = lb === "\n" ? p.insert : p.insert.split(lb).join("\n");
+  let start = 0;
+  const max = Math.min(before.length, after.length);
+  while (start < max && before[start] === after[start]) start++;
+  if (start > 0 && highSurrogate(before.charCodeAt(start - 1))) start--;
+  let end = 0;
+  while (end < max - start && before[before.length - 1 - end] === after[after.length - 1 - end]) end++;
+  if (end > 0 && highSurrogate(before.charCodeAt(before.length - end - 1))) end--;
+  const insertNl = after.slice(start, after.length - end);
+  const insert = lb === "\n" ? insertNl : insertNl.split("\n").join(lb);
+  const lastKept = before.length - end;
+  if (start < lastKept) {
+    return { from: at[start] as number, to: (at[lastKept - 1] as number) + 1, insert };
+  }
+  const lo = start > 0 ? (at[start - 1] as number) + 1 : p.from;
+  const hi = start < at.length ? (at[start] as number) : p.to;
+  const head = state.selection.main.head;
+  const point = head >= lo && head <= hi ? head : lo;
+  return { from: point, to: point, insert };
+}
+
 /** Apply the edit rule to one transaction. Returns the transaction itself when nothing needs to change. */
 export function applyEditRule(tr: Transaction): Transaction | TransactionSpec | readonly TransactionSpec[] {
   if (!ruleApplies(tr)) return tr;
@@ -198,11 +274,17 @@ export function applyEditRule(tr: Transaction): Transaction | TransactionSpec | 
   let changed = false;
   const original: Piece[] = [];
   const landed: { from: number; to: number }[] = [];
+  const readBack = isReadBack(tr);
   tr.changes.iterChanges((fromA, toA, fromB, toB, inserted) => {
     const text = inserted.sliceString(0, inserted.length, state.lineBreak);
     const insert = stripInput ? dropMarkers(text) : text;
     if (insert !== text) changed = true;
-    original.push({ from: fromA, to: toA, insert });
+    let piece: Piece = { from: fromA, to: toA, insert };
+    if (readBack && touchesHidden(piece, index.hidden) && !selected(state, piece)) {
+      piece = visibleChange(state, index.hidden, piece);
+      if (piece.from !== fromA || piece.to !== toA || piece.insert !== insert) changed = true;
+    }
+    original.push(piece);
     landed.push({ from: fromB, to: toB });
   });
 

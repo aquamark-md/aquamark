@@ -101,8 +101,9 @@ jobs:
         run: |
           set -euo pipefail
           shopt -s nullglob
-          # Dependencies first: core, then the command, then the server.
-          names=(core cli mcp)
+          # Dependencies first: core, then the editor extension, the
+          # command and the server.
+          names=(core codemirror cli mcp)
           # Check every archive before publishing any, so a missing or
           # doubled archive stops the release before anything is published.
           for name in "${names[@]}"; do
