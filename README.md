@@ -79,6 +79,24 @@ import { markers } from "@aquamark/core";
 markers.strip(text); // the document without its markers
 ```
 
+## The review app
+
+`@aquamark/desk` is a small web app for reviewing a folder of documents:
+comment, suggest changes, decide on them, resolve threads, check links and
+look at recipes, all written to plain files in the format. Run it on your own
+computer (Node 22 or newer):
+
+```sh
+npx --yes @aquamark/desk path/to/folder
+```
+
+It serves the app on 127.0.0.1 only, through a printed address that works
+once. Until the package is published, build the repository and run
+`node packages/desk/bin/aquamark-desk path/to/folder` instead. A hosted
+version that runs entirely in the browser, with nothing uploaded, is coming
+at https://aquamark.ink/app/. See [packages/desk](packages/desk) for what the
+app does, what it touches on disk and how it is secured.
+
 ## An example
 
 In a folder of Markdown files:

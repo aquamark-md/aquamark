@@ -26,8 +26,13 @@ export function canOpenFolder(): boolean {
   return typeof (globalThis as DirectoryPicker).showDirectoryPicker === "function";
 }
 
+/**
+ * The sample needs the browser's own storage with files it can write. Some
+ * browsers offer the storage but no way to write a file there from a page.
+ */
 export function canUseSample(): boolean {
-  return typeof globalThis.navigator?.storage?.getDirectory === "function";
+  const handle = (globalThis as { FileSystemFileHandle?: { prototype: object } }).FileSystemFileHandle;
+  return typeof globalThis.navigator?.storage?.getDirectory === "function" && handle !== undefined && "createWritable" in handle.prototype;
 }
 
 function hostFor(dir: FileSystemDirectoryHandle, folderName: string, leave: () => void): Host {
