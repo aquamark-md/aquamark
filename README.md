@@ -64,6 +64,35 @@ aquamark suggest accept Launch.md --thread <token> --actor "Ines Okafor"
 
 # Validate a whole folder, for example in CI: exit 0 clean, 1 problems, 2 usage.
 aquamark check .
+
+# Add the guards that an older or hand-written file lacks; check warns about each.
+aquamark repair Notes.md --actor "Ines Okafor"
+```
+
+Before an agent answers a comment, it claims it, so that two agents do not
+both answer. The comment's id is in `comments list --json`:
+
+```sh
+# Prints the claim's id and "holder", or "not_holder" when an earlier claim holds.
+aquamark comments claim Launch.md --comment <comment id> \
+  --actor "Tomas Reyes" --via "planning-helper"
+
+# Gives the comment back without answering it.
+aquamark comments release Launch.md --claim <claim id> \
+  --actor "Tomas Reyes" --via "planning-helper"
+```
+
+A `mica-recipe` block runs only after a person approves its exact text, and
+only through a program you supply:
+
+```sh
+aquamark recipes approve Launch.md --actor "Ines Okafor"
+
+# Lists the approved recipes that are due now, and changes nothing.
+aquamark recipes due .
+
+# Runs each due recipe with the program, then checks and, if needed, undoes it.
+aquamark recipes run . --actor "Ines Okafor" -- ./update-agent
 ```
 
 Every write needs `--actor`; `--via` names the agent writing for that person.
@@ -89,13 +118,19 @@ server.
 - **Markers** (spec 4): parsing, pairing, orphans, guards, and strip, shape,
   accept, reject and remove as pure functions.
 - **Placement** (spec 5): comment anchors and suggestions that respect tables,
-  code spans, code fences, math and whole tokens, or refuse with a reason, and
-  a guard before a marker that opens a line.
+  code spans, code fences, math, front matter, HTML and component tags and
+  whole tokens, or refuse with a reason, and a guard before a marker that opens
+  a line.
 - **Threads and sidecars** (spec 6 to 8): folding, every line kind, the
   bounds, sidecar lookup including re-linking by token and the ambiguous case,
-  append with read-back, conflict-copy merge, claims.
-- **Recipes** (spec 9): parsing and validation, the approval hash, what a run
-  may do, and removal for print and export. Approvals are kept under the
+  append with read-back, conflict-copy merge, claims in which the earliest
+  live claim holds a comment.
+- **Recipes** (spec 9): parsing and validation, time zone names checked
+  against a pinned list (release 2026f of the IANA Time Zone Database), the
+  approval hash, when a recipe is due, what a run may do, and removal for
+  print and export. `recipes run` runs each due recipe with a program you
+  supply, then checks the tree root against the limits of spec 9.3 and undoes
+  a run that broke one. Approvals, run records and locks are kept under the
   user's config directory, never in the tree.
 - **Links** (spec 10): every form, resolution inside a tree, heading and code
   block fragments. Host id links report `needs_host`.
@@ -115,25 +150,25 @@ server.
 
 ## What does not work yet
 
-- **The recipe runner is not a sandbox.** `aquamark recipes run` runs each
-  due, approved recipe with a program you supply, then checks the files in the
-  tree root against the limits of spec 9.3 and undoes a run that broke one. It
-  verifies and reverts inside the root only: it cannot see what the program
-  does outside the root. Call it from the operating system's scheduler, for
-  example with a crontab line that checks every 15 minutes:
+- **Claims are experimental** (spec 8.4). On storage that syncs between
+  machines they are best effort: two agents on two machines can each read
+  back only their own claim, and both answer.
+- **Nothing starts the runner.** It decides what is due when it is started,
+  so something must start it. Call it from the operating system's scheduler,
+  for example with a crontab line that checks every 15 minutes:
   `*/15 * * * * cd $HOME/notes && aquamark recipes run . --actor "Ines Okafor" -- $HOME/bin/update-agent`.
   See [packages/cli/README.md](packages/cli/README.md#running-recipes).
-- **Claims are experimental** (spec 8.4). The command and the server write
-  and release them, and the earliest live claim holds a comment, but on
-  storage that syncs between machines they are best effort.
-- **Time zones** in recipes are checked against the Zone and Link names of
-  the IANA Time Zone Database, release 2026f, shipped with the core library,
-  so a recipe is valid or invalid the same way on every machine. A runtime
-  whose own time zone data cannot compute times in a valid zone makes no
-  recipe invalid; a run of it is skipped with `zone_unsupported` (spec 9.3).
 - **Not published.** No package is on a registry yet.
 
 ## Known limitations
+
+- **The recipe runner is not a sandbox.** It verifies and reverts inside the
+  tree root only: it cannot see what the program does outside the root, such
+  as other folders, the network or other processes. Give the program only the
+  access you would give it without the runner.
+- **A runtime's own time zone data may lag the pinned list.** A recipe whose
+  zone is on the list but that the runtime cannot compute stays valid; a run
+  of it is skipped with `zone_unsupported` (spec 9.3).
 
 - **A marker at the start of a line needs a guard.** In the base syntax an
   HTML comment that opens a line starts an HTML block, so a renderer that does
@@ -142,11 +177,15 @@ server.
   guard, `&#8288;`, before such a marker (spec 4.6), and the line renders as
   usual. Files written before the guard, or by hand, may lack it: `check`
   reports each such marker as an `unguarded_marker` warning, and
-  `aquamark repair <doc>` adds the missing guards.
+  `aquamark repair <doc>` adds the missing guards. The guard renders as
+  nothing but is still a character, so text copied from the rendered page
+  holds it. A marker alone on its line inside a paragraph gets no guard, and
+  still splits that paragraph in such a renderer.
 - **Formatters can make the split permanent.** The Markdown formatters
   tested keep every marker byte for byte, but each of them adds a blank
   line next to a line that an unguarded marker opens, so the paragraph
-  stays split after the suggestion is accepted or rejected.
+  stays split after the suggestion is accepted or rejected. They add none
+  next to a guarded marker.
 - **Some editors damage markers.** Of the rich-text editors tested, one
   escapes every marker when it saves (`&#60;!--mica:...`) and another drops
   them all when it loads, leaving a pending replacement's old and new text
