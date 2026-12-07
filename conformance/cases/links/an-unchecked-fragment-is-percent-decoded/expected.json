@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "logo.png#big%20view",
+  "target": "logo.png",
+  "result": {
+    "file_id": "x_logo",
+    "fragment": "big view"
+  }
+}

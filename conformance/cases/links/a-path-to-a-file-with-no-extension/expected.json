@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "../LICENSE",
+  "target": "../LICENSE",
+  "result": {
+    "file_id": "x_license",
+    "fragment": null
+  }
+}

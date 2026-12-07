@@ -219,6 +219,39 @@ describe("resolveLink", () => {
     expect(resolveLink(only("[h](../Home.md#Setup-Steps)"), inAlpha)).toMatchObject({ status: "resolved", fragment: "setup-steps" });
   });
 
+  it("resolves a path to a file that is not a Markdown document, without checking its fragment", () => {
+    const withFiles: Tree = {
+      ...tree,
+      files: [
+        { id: "x_mdx", name: "Intro.mdx", folder: "f_a" },
+        { id: "x_png", name: "Chart One.png", folder: "f_b" },
+        { id: "x_bare", name: "Note", folder: "f_a" },
+        { id: "x_up1", name: "Logo.svg", folder: "root" },
+        { id: "x_up2", name: "logo.svg", folder: "root" },
+      ],
+    };
+    const ctx: ResolveContext = { tree: withFiles, sourceFolder: "f_a" };
+    expect(resolveLink(only("[i](Intro.mdx)"), ctx)).toEqual({ status: "resolved", docId: "x_mdx", fragment: null });
+    expect(resolveLink(only("[i](Intro.mdx#anything)"), ctx)).toEqual({ status: "resolved", docId: "x_mdx", fragment: "anything" });
+    expect(resolveLink(only("[i](intro.MDX#a%20b)"), ctx)).toEqual({ status: "resolved", docId: "x_mdx", fragment: "a b" });
+    expect(resolveLink(only("[c](beta/Chart%20One.png#)"), ctx)).toEqual({ status: "resolved", docId: "x_png", fragment: null });
+    expect(resolveLink(only("[c](<beta/Chart One.png>)"), ctx)).toEqual({ status: "resolved", docId: "x_png", fragment: null });
+    // The extension is part of the name: `Note` names the bare file, not `Note.md`.
+    expect(resolveLink(only("[n](Note)"), ctx)).toEqual({ status: "resolved", docId: "x_bare", fragment: null });
+    expect(resolveLink(only("[n](Note.md)"), ctx)).toEqual({ status: "resolved", docId: "d_note", fragment: null });
+    // An exact match wins; two case-insensitive matches are ambiguous.
+    expect(resolveLink(only("[l](../logo.svg)"), ctx)).toEqual({ status: "resolved", docId: "x_up2", fragment: null });
+    expect(resolveLink(only("[l](../LOGO.svg)"), ctx)).toEqual({ status: "ambiguous" });
+    expect(resolveLink(only("[m](Missing.png)"), ctx)).toEqual({ status: "broken" });
+    expect(resolveLink(only("[o](../../Intro.mdx)"), ctx)).toEqual({ status: "outside" });
+    // Fragments on Markdown documents are still checked.
+    expect(resolveLink(only("[h](../Home.md#nowhere)"), ctx)).toEqual({ status: "section_unknown", docId: "d_home", fragment: null });
+    // Wiki links name Markdown documents only.
+    expect(resolveLink(only("[[Intro.mdx]]"), ctx)).toEqual({ status: "broken" });
+    expect(resolveLink(only("[[Intro]]"), ctx)).toEqual({ status: "broken" });
+    expect(resolveLink(only("[[Note]]"), ctx)).toEqual({ status: "resolved", docId: "d_note", fragment: null });
+  });
+
   it("matches wiki names anywhere, with an optional folder path", () => {
     expect(resolveLink(only("[[deep#Title]]"), inAlpha)).toEqual({ status: "resolved", docId: "d_deep", fragment: "title" });
     expect(resolveLink(only("[[alpha/beta/Deep]]"), inAlpha)).toMatchObject({ docId: "d_deep" });
@@ -243,7 +276,7 @@ describe("treeFromStore", () => {
     "notes/deeper/Ideas.md": "# Ideas\n",
   });
 
-  it("lists folders and documents with ids equal to paths, skipping sidecars", async () => {
+  it("lists folders, documents and other files with ids equal to paths, skipping sidecars", async () => {
     const t = await treeFromStore(store);
     expect(t).toEqual({
       root: "",
@@ -256,7 +289,35 @@ describe("treeFromStore", () => {
         { id: "notes/Plan.md", name: "Plan.md", folder: "notes" },
         { id: "notes/deeper/Ideas.md", name: "Ideas.md", folder: "notes/deeper" },
       ],
+      files: [{ id: "notes/image.png", name: "image.png", folder: "notes" }],
     });
+  });
+
+  it("lists files that are not Markdown documents by name and never reads one, even with content", async () => {
+    const files = {
+      "Guide.md": "# Guide\n",
+      "Upper.MD": "# Upper\n",
+      "Page.mdx": "# Page\n",
+      "LICENSE": "terms",
+      "Other.markdown": "# Other\n",
+      "img/logo.png": "binary",
+    };
+    const inner = testStore(files);
+    const read: string[] = [];
+    const spy: FileStore = { ...inner, readText: async (path) => (read.push(path), inner.readText(path)) };
+    const t = await treeFromStore(spy, "", true);
+    expect(read.sort()).toEqual(["Guide.md", "Upper.MD"]);
+    expect(t.docs.map((d) => d.id)).toEqual(["Guide.md", "Upper.MD"]);
+    expect(t.files).toEqual([
+      { id: "LICENSE", name: "LICENSE", folder: "" },
+      { id: "Other.markdown", name: "Other.markdown", folder: "" },
+      { id: "Page.mdx", name: "Page.mdx", folder: "" },
+      { id: "img/logo.png", name: "logo.png", folder: "img" },
+    ]);
+    const link = (md: string) => resolveLink(only(md), { tree: t, sourceFolder: "" });
+    expect(link("[p](Page.mdx#page)")).toEqual({ status: "resolved", docId: "Page.mdx", fragment: "page" });
+    expect(link("[l](img/logo.png)")).toEqual({ status: "resolved", docId: "img/logo.png", fragment: null });
+    expect(link("[g](Guide.md#nowhere)")).toEqual({ status: "section_unknown", docId: "Guide.md", fragment: null });
   });
 
   it("reads content on request, from a sub-root, and resolves against the result", async () => {

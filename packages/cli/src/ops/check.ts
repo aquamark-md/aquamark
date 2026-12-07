@@ -41,6 +41,9 @@ import { dirOf, isUnsupportedDocument, joinPath, readDocument, type Workspace } 
  * | `unsupported_document` | document | A marker in a file whose name ends in `.mdx`, which the format does not apply to (spec 3); one per marker |
  *
  * Host id links (`needs_host`) and unsupported link forms are not problems.
+ * A relative link resolves to any file under the root, whatever its name ends
+ * in; its section is checked only when the target is a Markdown document
+ * (spec 10.2, 10.3).
  *
  * Warnings are reported apart from problems and never make a check fail:
  *
@@ -225,6 +228,10 @@ async function checkDocument(
  * their thread files, the recipe block, links and charts. Folders are walked
  * for `.md` files (hidden folders and `node_modules` skipped), and every
  * sidecar in a visited folder's `.mica` is checked too.
+ *
+ * Links resolve against every file under the root, listed by name. A file
+ * that is not a Markdown document is never read to resolve a link (spec
+ * 10.2); only Markdown documents are read, to check sections.
  *
  * Files whose names end in `.mdx` are walked too, but the format does not
  * apply to them (spec 3): each marker found in one is a problem,

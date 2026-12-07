@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "Other.markdown#nowhere",
+  "target": "Other.markdown",
+  "result": {
+    "file_id": "x_other",
+    "fragment": "nowhere"
+  }
+}

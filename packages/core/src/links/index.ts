@@ -12,6 +12,7 @@ import {
   type Section,
   type Tree,
   type TreeDoc,
+  type TreeFile,
 } from "../types.js";
 import { normalizeLabel, scanBlocks } from "./blocks.js";
 import { closingBracket, codeSpanAt, destinationAt, isEscapable, paragraphEnd, renderInlineText, unescape } from "./inline.js";
@@ -21,6 +22,14 @@ export const HOST_LINK_PREFIX = "mica://doc/";
 
 /** The name of the sidecar folders a tree leaves out (spec 6). */
 const SIDECAR_FOLDER = ".mica";
+
+/**
+ * True for the name of a Markdown document (spec 10.2): it ends in `.md`, in
+ * any letter case. A name ending in `.mdx` is not one (spec 3).
+ */
+function isMarkdownName(name: string): boolean {
+  return /\.md$/i.test(name);
+}
 
 // ---------------------------------------------------------------------------
 // Finding links
@@ -434,16 +443,19 @@ function resolvePath(link: LinkRef, context: ResolveContext): LinkResolution {
     folder = choice.item.id;
   }
 
-  // A path must name a document, with its `.md`; a folder is broken.
-  if (!/\.md$/i.test(last)) return { status: "broken" };
-  const docs = tree.docs.filter((d) => d.folder === folder);
+  // A path names a file, whatever its name ends in (spec 10.2); a folder is broken.
+  const entries: (TreeDoc | TreeFile)[] = [...tree.docs, ...(tree.files ?? [])].filter((d) => d.folder === folder);
   const choice = chooseByName(
-    docs,
+    entries,
     (d) => d.name === last,
     (d) => d.name.toLowerCase() === last.toLowerCase(),
   );
   if (choice.status !== "one") return { status: choice.status === "none" ? "broken" : "ambiguous" };
-  return withFragment(choice.item, parts.fragment, false);
+  const target = choice.item;
+  if (isMarkdownName(target.name)) return withFragment(target, parts.fragment, false);
+  // Not a Markdown document: its fragment is not checked (spec 10.3).
+  const fragment = parts.fragment === null || parts.fragment === "" ? null : percentDecode(parts.fragment);
+  return { status: "resolved", docId: target.id, fragment };
 }
 
 /** The names of the folders that hold a document, from the root down. */
@@ -489,13 +501,17 @@ function resolveWiki(link: LinkRef, context: ResolveContext): LinkResolution {
  * outside, unsupported, or `needs_host` for a host id link with no host.
  * External and same-document links are reported as such, not checked.
  *
- * Paths are relative to the linking document's folder, percent-decoded, and
- * `.md` is required. An exact name match beats a case-insensitive one;
- * several matches are ambiguous. Wiki names match document names anywhere in
- * the tree, case-insensitively, with `.md` optional.
+ * Paths are relative to the linking document's folder and percent-decoded.
+ * A path names a file, whatever its name ends in: a document in `tree.docs`
+ * or a file in `tree.files`, and the extension is part of the name. An exact
+ * name match beats a case-insensitive one; several matches are ambiguous.
+ * Wiki names match document names in `tree.docs` anywhere in the tree,
+ * case-insensitively, with `.md` optional, and never a file in `tree.files`.
  *
- * When the target's content is known, its fragment is checked against the
- * target's sections; a fragment that names none is `section_unknown`.
+ * When the target is a Markdown document whose content is known, its
+ * fragment is checked against the target's sections; a fragment that names
+ * none is `section_unknown`. On any other file the fragment is not checked
+ * (spec 10.3): it is returned percent-decoded.
  */
 export function resolveLink(link: LinkRef, context: ResolveContext): LinkResolution {
   switch (link.kind) {
@@ -526,9 +542,11 @@ export function resolveLink(link: LinkRef, context: ResolveContext): LinkResolut
 // ---------------------------------------------------------------------------
 
 /**
- * Build a `Tree` from a store: every folder and `.md` document under `root`,
- * with ids equal to their paths. Sidecar folders are skipped. Document content
- * is read only when `withContent` is true.
+ * Build a `Tree` from a store: every folder, `.md` document and other file
+ * under `root`, with ids equal to their paths. Sidecar folders are skipped.
+ * Files that are not Markdown documents go in `files`, by name only: they are
+ * never read (spec 10.2). Document content is read only when `withContent`
+ * is true, and only for Markdown documents.
  *
  * The tree's root id is `root` itself (the empty string for the store's
  * root). Entries are taken in name order. Throws `not_a_folder` when `root`
@@ -536,7 +554,8 @@ export function resolveLink(link: LinkRef, context: ResolveContext): LinkResolut
  */
 export async function treeFromStore(store: FileStore, root?: string, withContent?: boolean): Promise<Tree> {
   const rootId = (root ?? "").replace(/^\/+|\/+$/g, "");
-  const tree: Tree = { root: rootId, folders: [], docs: [] };
+  const files: TreeFile[] = [];
+  const tree: Tree = { root: rootId, folders: [], docs: [], files };
   const top = await store.list(rootId);
   if (top === null) throw new AquaMarkError("not_a_folder", "The tree root is not a folder");
 
@@ -548,13 +567,15 @@ export async function treeFromStore(store: FileStore, root?: string, withContent
         tree.folders.push({ id: path, name, parent: dir });
         const inner = await store.list(path);
         if (inner) await walk(path, inner);
-      } else if (/\.md$/i.test(name)) {
+      } else if (isMarkdownName(name)) {
         const doc: TreeDoc = { id: path, name, folder: dir };
         if (withContent) {
           const content = await store.readText(path);
           if (content !== null) doc.content = content;
         }
         tree.docs.push(doc);
+      } else {
+        files.push({ id: path, name, folder: dir });
       }
     }
   };

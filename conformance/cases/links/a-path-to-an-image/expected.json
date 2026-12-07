@@ -1,0 +1,9 @@
+{
+  "kind": "path",
+  "key": "logo.png",
+  "target": "logo.png",
+  "result": {
+    "file_id": "x_logo",
+    "fragment": null
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "area": "links",
+  "op": "resolve",
+  "markdown": "[p](../Plan)",
+  "tree": {
+    "root": "root",
+    "folders": [
+      {
+        "id": "f_notes",
+        "name": "notes",
+        "parent": "root"
+      },
+      {
+        "id": "f_sub",
+        "name": "sub",
+        "parent": "f_notes"
+      },
+      {
+        "id": "f_x",
+        "name": "x",
+        "parent": "root"
+      },
+      {
+        "id": "f_space",
+        "name": "Team Docs",
+        "parent": "root"
+      }
+    ],
+    "docs": [
+      {
+        "id": "d_src",
+        "name": "src.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_01",
+        "name": "01.md",
+        "folder": "f_notes",
+        "content": "# Intro\n\nOne.\n"
+      },
+      {
+        "id": "d_mydoc",
+        "name": "My Doc.md",
+        "folder": "f_notes",
+        "content": "# A B\n"
+      },
+      {
+        "id": "d_risk",
+        "name": "Risk Register.md",
+        "folder": "f_notes",
+        "content": "# Risks\n\n```\na\n```\n\n# Risks\n\n```\nb\n```\n\n```\nc\n```\n\n## Mitigations\n"
+      },
+      {
+        "id": "d_case",
+        "name": "Case.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_twin1",
+        "name": "Twin.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_twin2",
+        "name": "twin.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_dup1",
+        "name": "Dup.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_dup2",
+        "name": "Dup.md",
+        "folder": "f_notes"
+      },
+      {
+        "id": "d_subx",
+        "name": "x.md",
+        "folder": "f_sub"
+      },
+      {
+        "id": "d_rep2",
+        "name": "Report.md",
+        "folder": "f_sub"
+      },
+      {
+        "id": "d_xy",
+        "name": "y.md",
+        "folder": "f_x"
+      },
+      {
+        "id": "d_rep1",
+        "name": "Report.md",
+        "folder": "f_x"
+      },
+      {
+        "id": "d_guide",
+        "name": "Guide.md",
+        "folder": "f_space"
+      },
+      {
+        "id": "d_plan",
+        "name": "Plan.md",
+        "folder": "root",
+        "content": "# Plan\n\n## Goals\n\n## Next Steps\n"
+      },
+      {
+        "id": "d_upper",
+        "name": "Upper.MD",
+        "folder": "f_notes",
+        "content": "# Top\n"
+      }
+    ],
+    "files": [
+      {
+        "id": "x_guide_mdx",
+        "name": "Guide.mdx",
+        "folder": "f_notes"
+      },
+      {
+        "id": "x_logo",
+        "name": "logo.png",
+        "folder": "f_notes"
+      },
+      {
+        "id": "x_other",
+        "name": "Other.markdown",
+        "folder": "f_notes"
+      },
+      {
+        "id": "x_chart",
+        "name": "Team Chart.png",
+        "folder": "f_sub"
+      },
+      {
+        "id": "x_license",
+        "name": "LICENSE",
+        "folder": "root"
+      },
+      {
+        "id": "x_plan_bare",
+        "name": "Plan",
+        "folder": "root"
+      }
+    ]
+  },
+  "source": {
+    "id": "d_src",
+    "folder": "f_notes"
+  },
+  "name": "a path without md names the file with no extension"
+}

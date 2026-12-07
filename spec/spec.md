@@ -334,7 +334,17 @@ Each link resolves to one of: **resolved**; **section unknown** (the document ex
 
 Unsupported in 0.1: HTML anchor elements, reference-style links, and schemes other than `http`, `https` and `mica`.
 
+In this format, a **Markdown document** is a file whose name ends in `.md`, in any letter case. A file whose name ends in `.mdx` is not one (section 3), and neither is any other file.
+
+A relative link names a file by its path from the linking document's folder, or from the root when the path starts with `/`. It is resolved when that file exists under the root, whatever its name ends in: a Markdown document, an `.mdx` file, an image and a file with no extension alike. A path that names a folder, or nothing, is broken. The extension is part of the name: `../Plan` does not name `../Plan.md`.
+
+A wiki link names a Markdown document only, with `.md` optional. A file that is not a Markdown document never matches one.
+
+A tool resolves a link to a file that is not a Markdown document by the file's name alone. It SHOULD NOT read such a file to resolve a link.
+
 ### 10.3 Fragments
+
+A fragment is checked only when the link's target is a Markdown document. On any other file it is not checked: the link is resolved to that file, and the fragment, percent-decoded, is passed on unchecked.
 
 A heading's fragment is the GitHub-style slug of its text, with `-1`, `-2` appended to repeats in document order.
 

@@ -11,8 +11,8 @@
       "unsupported": 0
     },
     "links": {
-      "cases": 52,
-      "pass": 52,
+      "cases": 68,
+      "pass": 68,
       "fail": 0,
       "xfail": 0,
       "xpass": 0,
@@ -108,8 +108,8 @@
     }
   },
   "total": {
-    "cases": 784,
-    "pass": 784,
+    "cases": 800,
+    "pass": 800,
     "fail": 0,
     "xfail": 0,
     "xpass": 0,

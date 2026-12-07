@@ -1,0 +1,8 @@
+{
+  "kind": "wiki",
+  "key": "[[logo.png]]",
+  "target": "logo.png",
+  "result": {
+    "status": "broken"
+  }
+}

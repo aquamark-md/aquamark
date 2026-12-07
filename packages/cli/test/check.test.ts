@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 import { afterEach, describe, expect, it } from "vitest";
-import type * as ops from "../src/ops/index.js";
+import type { FileStore } from "@aquamark/core";
+import * as ops from "../src/ops/index.js";
 import { run, sandbox, spawnCli, type Sandbox } from "./helpers.js";
 
 let sb: Sandbox;
@@ -141,5 +142,48 @@ describe("check", () => {
     expect(missing.code).toBe(1);
     expect(missing.stderr).toContain("[not_found]");
     expect((await spawnCli(sb, ["check", "docs"])).code).toBe(0);
+  });
+});
+
+describe("check: links to files that are not Markdown documents", () => {
+  const TREE = {
+    "docs/Home.md":
+      "# Home\n\n[a](Page.mdx) [b](Page.mdx#intro) [c](img/logo.png) [d](img/logo.png#top) [e](../LICENSE) [f](../LICENSE#terms) [g](data.bin#x)\n\n" +
+      "[m](img/missing.png) [[Page.mdx]] [n](Plan.md#nowhere) [p](Plan.md#goals)\n",
+    "docs/Plan.md": "# Plan\n\n## Goals\n",
+    "docs/Page.mdx": "# Intro\n",
+    "docs/img/logo.png": "\u0089PNG binary",
+    "docs/data.bin": "binary",
+    LICENSE: "terms",
+  };
+  const OTHER = ["docs/Page.mdx", "docs/img/logo.png", "docs/data.bin", "LICENSE"];
+
+  it("resolves them whatever their names end in, without checking their fragments", async () => {
+    sb = sandbox(TREE);
+    const r = await run(sb, ["check", "docs/Home.md", "--json"]);
+    expect(r.code).toBe(1);
+    const result = JSON.parse(r.stdout) as ops.CheckResult;
+    // Only line 5 has problems: a missing image, a wiki link (Markdown documents only) and a missing section.
+    expect(result.problems.map((p) => [p.file, p.line, p.code])).toEqual([
+      ["docs/Home.md", 5, "broken_link"],
+      ["docs/Home.md", 5, "broken_link"],
+      ["docs/Home.md", 5, "unknown_section"],
+    ]);
+  });
+
+  it("finds them by name and never reads one", async () => {
+    sb = sandbox(TREE);
+    const ws = await ops.openWorkspace(sb.root, { configDir: sb.config });
+    const read: string[] = [];
+    const store: FileStore = { ...ws.store, readText: (path) => (read.push(path), ws.store.readText(path)) };
+    const result = await ops.check({ ...ws, store }, { paths: ["docs/Home.md"] });
+    expect(result.problems).toHaveLength(3);
+    expect(read).toContain("docs/Plan.md");
+    expect(read.filter((p) => OTHER.includes(p))).toEqual([]);
+
+    // Walking a folder reads an .mdx file only to report markers in it (spec 3), never for a link.
+    read.length = 0;
+    await ops.check({ ...ws, store }, { paths: ["docs"] });
+    expect(read.filter((p) => OTHER.includes(p))).toEqual(["docs/Page.mdx"]);
   });
 });

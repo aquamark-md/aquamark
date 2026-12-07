@@ -1,0 +1,8 @@
+{
+  "kind": "path",
+  "key": "missing.png",
+  "target": "missing.png",
+  "result": {
+    "status": "broken"
+  }
+}

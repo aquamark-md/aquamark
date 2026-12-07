@@ -238,9 +238,13 @@ standard error counts problems and warnings.
 | `unguarded_marker` | document | A marker that begins a line's content, with text after it on that line, has no guard (spec 4.6, spec 5 rule 7). `repair` adds it. |
 
 Host id links (`mica://doc/...`) need a host and are not problems; nor are
-unsupported link forms. Folders are walked for `.md` and `.mdx` files,
-skipping hidden folders (the sidecar folder among them) and `node_modules`;
-every sidecar in a visited folder is checked.
+unsupported link forms. A relative link resolves to any file under the root,
+whatever its name ends in, such as an `.mdx` file, an image or a file with no
+extension; its section is checked only when the target is a Markdown document
+(spec 10.2, 10.3). Those other files are found by name and never read for a
+link. Folders are walked for `.md` and `.mdx` files, skipping hidden folders
+(the sidecar folder among them) and `node_modules`; every sidecar in a
+visited folder is checked.
 
 ### `repair`
 

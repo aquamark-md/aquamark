@@ -99,12 +99,17 @@ by id, some with `content`), `source` (the linking document's id and folder),
 and `host`: when it is `"tree"`, host id links resolve against the tree's ids;
 when absent, there is no host.
 
+A tree may also hold `files`: files that are not Markdown documents, each with
+an `id`, a `name` and a `folder` and never with `content`. A relative link
+resolves to one by name (spec 10.2). When `files` is absent, the tree has
+none.
+
 Answer: `kind` (`path`, `wiki`, `same_doc`, `id`, `external`, `unsupported`),
 `key`, `target`, and `result`, one of:
 
 | Result | Meaning |
 |---|---|
-| `{"file_id", "fragment"}` | Resolved; `fragment` is the slug, or null for the top |
+| `{"file_id", "fragment"}` | Resolved; `fragment` is the slug, or null for the top. For a file that is not a Markdown document, the fragment percent-decoded and unchecked |
 | `{"file_id", "fragment": null, "section": "unknown"}` | The document exists; the fragment does not |
 | `{"status": "broken"}`, `{"status": "ambiguous"}`, `{"status": "outside"}` | As spec 10.2 |
 | `{"status": "needs_host"}` | A host id link with no host |
