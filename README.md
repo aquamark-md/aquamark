@@ -38,8 +38,9 @@ version for software agents in [spec/ai-spec.md](spec/ai-spec.md).
 
 ## Install
 
-Version 0.1.0 of each package is on the npm registry. They need Node 22 or
-newer.
+The packages are on the npm registry: `@aquamark/core`, `@aquamark/cli`,
+`@aquamark/mcp` and `@aquamark/codemirror`, an editor extension. They need
+Node 22 or newer.
 
 The command, `aquamark`:
 

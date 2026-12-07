@@ -1,6 +1,6 @@
 {
   "name": "@aquamark/core",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Markers, threads, recipes, links and the rendering profile of the AquaMark format, as pure functions.",
   "license": "MIT",
   "repository": {

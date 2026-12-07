@@ -1,6 +1,6 @@
 {
   "name": "@aquamark/codemirror",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "An editor extension that makes a Markdown source editor aware of AquaMark markers: hidden markers, styled anchors and suggestions, safe edits, and commands built on @aquamark/core.",
   "license": "MIT",
   "repository": {
