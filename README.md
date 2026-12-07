@@ -33,24 +33,107 @@ text operation. A `mica-recipe` fence declares a scheduled update that runs
 only once a person approves its exact text. Any renderer that knows nothing of
 AquaMark shows the document's text and nothing else.
 
-Read the full specification in [spec/spec.md](spec/spec.md).
+Read the full specification in [spec/spec.md](spec/spec.md), or the one-page
+version for software agents in [spec/ai-spec.md](spec/ai-spec.md).
+
+## An example
+
+Nothing is published to a package registry yet, so build from source (Node 22
+or newer, pnpm):
+
+```sh
+pnpm install && pnpm build
+aquamark() { node "$PWD/packages/cli/bin/aquamark" "$@"; }
+```
+
+Then, in a folder of Markdown files:
+
+```sh
+# Ines asks a question about a sentence. The command prints the thread token.
+aquamark comments add Launch.md --quote "the second week of May" \
+  --body "Does this still hold?" --actor "Ines Okafor"
+
+# An agent answers on Tomas's behalf, in another process, at another time.
+aquamark comments reply Launch.md --thread <token> \
+  --body "Yes, the venue confirmed it." --actor "Tomas Reyes" --via "planning-helper"
+
+# Ines resolves the thread, then suggests a change and accepts it.
+aquamark comments resolve Launch.md --thread <token> --actor "Ines Okafor"
+aquamark suggest add Launch.md --quote "ten teams" --with "twelve teams" --actor "Ines Okafor"
+aquamark suggest accept Launch.md --thread <token> --actor "Ines Okafor"
+
+# Validate a whole folder, for example in CI: exit 0 clean, 1 problems, 2 usage.
+aquamark check .
+```
+
+Every write needs `--actor`; `--via` names the agent writing for that person.
+See [packages/cli/README.md](packages/cli/README.md) for every command and its
+JSON output, and [packages/mcp/README.md](packages/mcp/README.md) for the
+server.
 
 ## What is here
 
 | Path | What it is |
 |---|---|
 | [spec/spec.md](spec/spec.md) | The specification, version 0.1 |
+| [spec/ai-spec.md](spec/ai-spec.md), [llms.txt](llms.txt) | The format on one page, for software agents |
 | [packages/core](packages/core) | `@aquamark/core`: the format as pure functions, with no runtime dependencies |
-| [packages/cli](packages/cli) | `@aquamark/cli`: the `aquamark` command |
+| [packages/cli](packages/cli) | `@aquamark/cli`: the `aquamark` command, and its operations as a library |
 | [packages/mcp](packages/mcp) | `@aquamark/mcp`: a local MCP server over stdio |
-| [conformance](conformance) | Cases and a runner that tests any implementation through a command |
+| [skills/aquamark](skills/aquamark/SKILL.md) | A skill file that teaches an agent to review through the command or the server |
+| [evals](evals) | An offline learnability eval: tasks, a scorer and recorded runs |
+| [conformance](conformance) | Cases and a runner that test any implementation through a command |
+
+## What works
+
+- **Markers** (spec 4): parsing, pairing, orphans, and strip, shape, accept,
+  reject and remove as pure functions.
+- **Placement** (spec 5): comment anchors and suggestions that respect tables,
+  code spans, code fences, math and whole tokens, or refuse with a reason.
+- **Threads and sidecars** (spec 6 to 8): folding, every line kind, the
+  bounds, sidecar lookup including re-linking by token and the ambiguous case,
+  append with read-back, conflict-copy merge, claims.
+- **Recipes** (spec 9): parsing and validation, the approval hash, what a run
+  may do, and removal for print and export. Approvals are kept under the
+  user's config directory, never in the tree.
+- **Links** (spec 10): every form, resolution inside a tree, heading and code
+  block fragments. Host id links report `needs_host`.
+- **Rendering profile** (spec 11): fences, alerts, footnotes, checkbox cells,
+  math, the chart policy and table-break mending, as validation only.
+- **The command-line tool**: every command in its README, including
+  conversion to and from the critic syntax (`{++ ++}`, `{-- --}`,
+  `{~~ ~> ~~}`, `{>> <<}`, `{== ==}`) with a documented list of what each
+  direction loses.
+- **The MCP server**: the same operations as tools over stdio, plus the agent
+  spec as a resource and a prompt.
+- **Conformance**: the reference implementation passes every case except two;
+  see [the report](conformance/reports/aquamark-js.md).
+- **Independence**: CI installs only the packed packages in a clean container
+  with no network, runs a full review through them, and checks that they hold
+  no host-specific code.
+
+## What does not work yet
+
+- **Nothing runs recipes.** The format declares them and the tools check and
+  approve them; a runner that acts on a schedule is out of scope for 0.1.
+- **Two seed placement cases** select text their document does not contain;
+  they are listed as expected failures, not edited.
+- **Placement edge cases.** An insertion can put a marker at the start of a
+  paragraph's continuation line, and a comment on the very first characters
+  of a document leaves its marker opening the line; either can change how the
+  document renders. Tables inside block quotes are not detected.
+- **No claim command.** The tools respect claims (spec 8.4, experimental),
+  but neither the command nor the server writes one.
+- **Time zones** in recipes are checked against the runtime's own time zone
+  data, so a rare zone may be accepted by one runtime and refused by another.
+- **Not published.** No package is on a registry yet.
 
 ## Development
 
 ```sh
 pnpm install
 pnpm build
-pnpm test
+pnpm lint && pnpm typecheck && pnpm test
 pnpm conformance
 ```
 

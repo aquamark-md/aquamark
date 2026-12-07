@@ -59,3 +59,35 @@ jobs:
           PR_BODY: ${{ github.event.pull_request.body }}
           RANGE: ${{ github.event_name == 'pull_request' && format('{0}..{1}', github.event.pull_request.base.sha, github.event.pull_request.head.sha) || format('{0}..{1}', github.event.before, github.sha) }}
         run: node scripts/check-denylist.mjs "$RANGE"
+
+  independence:
+    # With only the built packages, in a clean container with no network,
+    # run a whole review through the installed command and search the
+    # packages for host-specific code.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+
+      - name: Install pnpm
+        run: npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
+
+      - name: Build and pack
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          mkdir -p "$RUNNER_TEMP/packs"
+          pnpm -r --filter @aquamark/core --filter @aquamark/cli exec pnpm pack --pack-destination "$RUNNER_TEMP/packs"
+
+      - name: Review in a clean container
+        run: >-
+          docker run --rm --network none
+          -v "$RUNNER_TEMP/packs:/packs:ro"
+          -v "$PWD/scripts/independence/run.mjs:/test/run.mjs:ro"
+          node:22-slim node /test/run.mjs /packs

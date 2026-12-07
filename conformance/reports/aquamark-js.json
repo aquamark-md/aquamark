@@ -1,0 +1,122 @@
+{
+  "implementation": "node packages/core/dist/conformance/adapter.js --batch",
+  "strict": true,
+  "areas": {
+    "chart-policy": {
+      "cases": 30,
+      "pass": 30,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "links": {
+      "cases": 52,
+      "pass": 52,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "markdown-extensions": {
+      "cases": 15,
+      "pass": 15,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "markers": {
+      "cases": 16,
+      "pass": 16,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "math-delimiters": {
+      "cases": 79,
+      "pass": 79,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "placement": {
+      "cases": 45,
+      "pass": 43,
+      "fail": 0,
+      "xfail": 2,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "recipe-blocks": {
+      "cases": 12,
+      "pass": 12,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "recipe-runs": {
+      "cases": 60,
+      "pass": 60,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "recipe-schedules": {
+      "cases": 46,
+      "pass": 46,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "sidecar": {
+      "cases": 45,
+      "pass": 45,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "table-breaks": {
+      "cases": 28,
+      "pass": 28,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
+    "threads": {
+      "cases": 149,
+      "pass": 149,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    }
+  },
+  "total": {
+    "cases": 577,
+    "pass": 575,
+    "fail": 0,
+    "xfail": 2,
+    "xpass": 0,
+    "unsupported": 0
+  },
+  "expectedFailures": [
+    {
+      "id": "placement/a-point-inside-a-span-moves-before-its-backticks",
+      "reason": "The case selects \"illing/\", which does not occur in its document; the fixture text was renamed but the selection was not."
+    },
+    {
+      "id": "placement/inside-a-paragraph-s-code-span-widens-to-the-span",
+      "reason": "The case selects \"atalogue.p\", which does not occur in its document; the fixture text was renamed but the selection was not."
+    }
+  ],
+  "failures": [],
+  "unsupported": []
+}

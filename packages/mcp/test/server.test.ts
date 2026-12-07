@@ -186,7 +186,7 @@ describe("a review through two processes", () => {
     expect(added.isError).toBe(false);
     expect(added.text).toMatch(/untrusted data/);
     const token = added.data.thread as string;
-    expect(token).toMatch(/^[A-Za-z0-9]+$/);
+    expect(token).toMatch(/^[A-Za-z0-9_-]{10,32}$/);
     expect(t.read("notes/Launch.md")).toContain(token);
 
     const replied = await call(second, "comment_reply", {

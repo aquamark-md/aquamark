@@ -11,7 +11,7 @@
     "lint": "eslint . && node scripts/check-headers.mjs && node scripts/check-names.mjs",
     "typecheck": "pnpm -r run typecheck",
     "test": "vitest run",
-    "conformance": "node conformance/run.mjs --impl \"node packages/core/dist/conformance/adapter.js --batch\" --batch --xfail packages/core/src --report conformance/reports/$(cat NAME)-js",
+    "conformance": "node conformance/run.mjs --impl \"node packages/core/dist/conformance/adapter.js --batch\" --batch --strict --xfail packages/core/src --report conformance/reports/$(cat NAME)-js",
     "changeset": "changeset"
   },
   "devDependencies": {
