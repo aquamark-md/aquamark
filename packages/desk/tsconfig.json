@@ -3,8 +3,17 @@
   "compilerOptions": {
     "rootDir": "src",
     "outDir": "dist",
-    "lib": ["ES2023"],
-    "types": ["node"]
+    "lib": [
+      "ES2023"
+    ],
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src/index.ts", "src/shared", "src/storage/types.ts"]
+  "include": [
+    "src/index.ts",
+    "src/shared",
+    "src/storage/types.ts",
+    "src/server"
+  ]
 }

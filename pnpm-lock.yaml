@@ -260,6 +260,9 @@ importers:
 
   packages/desk:
     dependencies:
+      '@aquamark/cli':
+        specifier: workspace:*
+        version: link:../cli
       '@aquamark/core':
         specifier: workspace:*
         version: link:../core

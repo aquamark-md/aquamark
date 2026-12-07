@@ -12,6 +12,9 @@
   "engines": {
     "node": ">=22"
   },
+  "bin": {
+    "aquamark-desk": "./bin/aquamark-desk"
+  },
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
@@ -21,17 +24,19 @@
     }
   },
   "files": [
+    "bin",
     "dist",
     "!dist/**/*.map",
     "!dist/hosted",
     "THIRD-PARTY-NOTICES.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && vite build --config vite.config.ts --mode hosted",
+    "build": "tsc -p tsconfig.json && vite build --config vite.config.ts --mode server && vite build --config vite.config.ts --mode hosted",
     "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.app.json && tsc -p tsconfig.test.json",
     "test:e2e": "vitest run --config vitest.e2e.config.ts"
   },
   "dependencies": {
+    "@aquamark/cli": "workspace:*",
     "@aquamark/core": "workspace:*"
   },
   "devDependencies": {
