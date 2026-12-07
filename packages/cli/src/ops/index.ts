@@ -17,7 +17,8 @@
  * Every write takes an `actor` (`{name, via?}`) and refuses without a name.
  * Writes re-read the document just before writing it and refuse with
  * `stale_document` if it changed (spec 8.5), and append thread lines with
- * read-back (spec 8.2).
+ * read-back (spec 8.2). Conflict copies of `comments.jsonl` (spec 8.3) are
+ * read as one merged file, and a write first appends their missing lines.
  *
  * This surface is stable within 0.x minor versions of the package: functions
  * and result fields may be added, not renamed or removed.

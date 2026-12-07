@@ -235,8 +235,12 @@ function checkToken(token: unknown): string {
   return token;
 }
 
+/**
+ * A sidecar's threads as the merge of `comments.jsonl` and any conflict
+ * copies beside it (spec 8.3). Nothing is written.
+ */
 async function foldSidecar(ws: Workspace, sidecar: SidecarRef | null): Promise<FoldResult> {
-  return sidecar ? threads.readThreads(ws.store, sidecar) : threads.fold("");
+  return sidecar ? (await threads.readMergedThreads(ws.store, sidecar)).folded : threads.fold("");
 }
 
 /** The shape of a token's markers in `doc`, or null when it has none. */
@@ -289,11 +293,12 @@ function summarize(doc: string, scanned: MarkerScan, token: string, t: FoldedThr
 }
 
 /**
- * The environment of core's review actions for this workspace. Conflict
- * copies are not merged: the command reads `comments.jsonl` alone.
+ * The environment of core's review actions for this workspace. Before an
+ * action reads the threads, conflict copies beside `comments.jsonl` are merged
+ * into it by appending their missing lines (spec 8.3).
  */
 function reviewEnv(ws: Workspace): review.ReviewEnv {
-  return { store: ws.store, now: ws.now, random: ws.random, conflictCopies: "ignore" };
+  return { store: ws.store, now: ws.now, random: ws.random, conflictCopies: "merge" };
 }
 
 /** Read a document for an action: its tree path and text. */
@@ -309,8 +314,10 @@ async function target(ws: Workspace, docPath: string): Promise<review.DocumentTa
 /**
  * The threads of a document: by default the open ones, with `all` every one.
  * A token with markers in the document but no lines in the sidecar is a
- * thread too (open, with no comments). Throws `ambiguous_sidecar` and
- * `file_too_large` (spec 6.3, 7.5).
+ * thread too (open, with no comments). When a sync tool left conflict
+ * copies of `comments.jsonl`, the threads are those of the merge (spec 8.3);
+ * nothing is written. Throws `ambiguous_sidecar` and `file_too_large` (spec
+ * 6.3, 7.5).
  */
 export async function listComments(ws: Workspace, options: ListCommentsOptions): Promise<ListResult> {
   const doc = treePath(options.doc);
@@ -369,11 +376,15 @@ function agentActor(input: ActorInput): Actor {
   return actor;
 }
 
-/** Read a document's sidecar and fold it; the document must exist. */
+/**
+ * Read a document's sidecar before a write and fold it; the document must
+ * exist. Conflict copies are merged into `comments.jsonl` first (spec 8.3).
+ */
 async function loadSidecarThreads(ws: Workspace, docPath: string): Promise<{ doc: string; sidecar: SidecarRef | null; folded: FoldResult }> {
   const doc = treePath(docPath);
   await readDocument(ws, doc);
   const sidecar = await lookupSidecar(ws, doc);
+  if (sidecar) await threads.mergeConflictCopies(ws.store, sidecar);
   return { doc, sidecar, folded: await foldSidecar(ws, sidecar) };
 }
 
@@ -398,7 +409,7 @@ export async function claimComment(ws: Workspace, options: ClaimOptions): Promis
   const ids = await appendLines(ws, sidecar, thread.token, actor, [{ kind: "claim", of: options.comment, ttl_s: ttl }]);
   const claim = ids[0] as string;
   // Read back: the holder is decided by every claim in the file now, ours included.
-  const after = (await threads.readThreads(ws.store, sidecar)).threads.find((t) => t.token === thread.token);
+  const after = (await foldSidecar(ws, sidecar)).threads.find((t) => t.token === thread.token);
   const held = after ? threads.claimHolder(after, options.comment, nowOf(ws)) : null;
   return {
     doc,

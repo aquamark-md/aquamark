@@ -437,7 +437,8 @@ export async function convertToCritic(
   const doc = treePath(options.doc);
   const text = await readDocument(ws, doc);
   const sidecar = await lookupSidecar(ws, doc);
-  const folded = sidecar ? await threads.readThreads(ws.store, sidecar) : threads.fold("");
+  // The threads as the merge of comments.jsonl and any conflict copies (spec 8.3); nothing is written to the sidecar.
+  const folded = sidecar ? (await threads.readMergedThreads(ws.store, sidecar)).folded : threads.fold("");
   const result = toCritic(text, folded);
   if (output !== null) {
     await refuseExisting(ws, output);
@@ -469,7 +470,7 @@ export async function convertFromCritic(
   const text = await readDocument(ws, doc);
   if (output !== doc) await refuseExisting(ws, output);
   const existing = output === doc ? await lookupSidecar(ws, doc) : null;
-  const taken = existing ? (await threads.readThreads(ws.store, existing)).threads.map((t) => t.token) : [];
+  const taken = existing ? (await threads.readMergedThreads(ws.store, existing)).folded.threads.map((t) => t.token) : [];
   const converted = fromCritic(text, (current) => mintThreadToken(ws, current, taken));
   for (const t of converted.threads) {
     for (const body of t.comments) {
@@ -509,6 +510,8 @@ export async function convertFromCritic(
   }
   try {
     const sidecar = await threads.ensureSidecar(ws.store, output);
+    // Conflict copies' missing lines go in first, then the new threads (spec 8.3).
+    await threads.mergeConflictCopies(ws.store, sidecar);
     for (const p of plan) await appendLines(ws, sidecar, p.token, actor, p.lines);
     return { doc, output, sidecar: sidecar.dir, threads: converted.threads, unclosed: converted.unclosed };
   } catch (err) {

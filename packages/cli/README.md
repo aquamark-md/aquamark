@@ -83,6 +83,18 @@ aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--v
   lines; if the lines cannot be written, the document is put back.
 - **Append only.** Thread lines are appended and read back (spec 8.2). The
   sidecar and its manifest are created on first need.
+- **Conflict copies** (spec 8.3). A sync tool may leave copies of
+  `comments.jsonl` beside it, such as `comments (copy 2).jsonl`: any other
+  file in the sidecar's `comments/` folder whose name starts with `comments`
+  and ends in `.jsonl`. Reads (`comments list`, `convert --to criticmarkup`)
+  show the merge: the union of the lines by `id`, in `ts` order, with any
+  line whose `ts` is not a valid time after the rest. Nothing is written by
+  a read. The next write to the sidecar first appends to
+  `comments.jsonl`, byte for byte and in merge order, each line of a copy
+  whose `id` it does not hold, then its own lines. Existing lines never move,
+  so the file stays append-only though not sorted as a whole; lines without
+  an `id` or a valid `ts` are not carried over; the copies are left in place
+  for you to delete once every machine has synced.
 - **Thread lines written.** `comments add` writes an `anchor` line (the
   quote, the heading above it and the shape) and a `comment` line.
   `suggest add` writes an `anchor` line and, with `--body`, a `comment` line;
