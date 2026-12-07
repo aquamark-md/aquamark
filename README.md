@@ -116,15 +116,41 @@ server.
 
 - **Nothing runs recipes.** The format declares them and the tools check and
   approve them; a runner that acts on a schedule is out of scope for 0.1.
-- **Placement edge cases.** An insertion can put a marker at the start of a
-  paragraph's continuation line, and a comment on the very first characters
-  of a document leaves its marker opening the line; either can change how the
-  document renders.
+- **Markers at the start of a line**; see "Known limitations" below.
 - **No claim command.** The tools respect claims (spec 8.4, experimental),
   but neither the command nor the server writes one.
 - **Time zones** in recipes are checked against the runtime's own time zone
   data, so a rare zone may be accepted by one runtime and refused by another.
 - **Not published.** No package is on a registry yet.
+
+## Known limitations
+
+- **A marker at the start of a line changes how a renderer that does not
+  know AquaMark shows that line.** In the base syntax an HTML comment that
+  opens a line starts an HTML block, and since every marker closes on the same
+  line, the block is that one line. Its emphasis, links and code spans show as
+  literal characters, and the paragraph around it splits in two. Indenting the
+  marker by up to three spaces does not help. Markers inside a line, in a
+  heading's text or in a table cell are not affected.
+- **The tools write such a marker in two cases.** A suggestion whose text
+  starts a line (a paragraph's first or continuation line, a list item, a
+  quoted line) puts its first marker there, whatever its shape. A comment on
+  the very first characters of a document leaves its opening marker at the
+  start of line 1. Any other comment that would open a line has its opening
+  marker moved to the end of the previous line, so its anchor can begin on
+  that line, even in the previous paragraph or list item.
+- **Formatters can make the split permanent.** The Markdown formatters
+  tested keep every marker byte for byte, but each of them adds a blank
+  line next to a line that a marker opens, so the paragraph stays split
+  after the suggestion is accepted or rejected.
+- **Some editors damage markers.** Of the rich-text editors tested, one
+  escapes every marker when it saves (`&#60;!--mica:...`) and another drops
+  them all when it loads, leaving a pending replacement's old and new text
+  run together. Neither is reported as an error. Try an editor on a copy
+  before using it on documents under review.
+- **Renderers that do not pass raw HTML through** either show every marker
+  as text or, if they leave raw HTML out, drop the text of a line a marker
+  opens.
 
 ## Development
 
