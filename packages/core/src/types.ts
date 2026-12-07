@@ -513,11 +513,25 @@ export interface TreeDoc {
   content?: string;
 }
 
-/** A tree of folders and documents, as ids. */
+/**
+ * A file in a tree that is not a Markdown document (spec 10.2): an `.mdx`
+ * file, an image, a file with no extension. It is known by name only.
+ */
+export interface TreeFile {
+  id: string;
+  /** File name. */
+  name: string;
+  /** The containing folder's id, or the tree's root id. */
+  folder: string;
+}
+
+/** A tree of folders, documents and other files, as ids. */
 export interface Tree {
   root: string;
   folders: TreeFolder[];
   docs: TreeDoc[];
+  /** Files that are not Markdown documents, which a relative link may name. Absent means none. */
+  files?: TreeFile[];
 }
 
 /** Resolves host id links (`mica://doc/<id>`). Only a host can supply one. */
@@ -539,9 +553,15 @@ export type LinkStatus =
 
 export interface LinkResolution {
   status: LinkStatus;
-  /** The target document's id, for `resolved` and `section_unknown`. */
+  /**
+   * The target's id, for `resolved` and `section_unknown`: a document's, or
+   * for a relative link, the id of a file that is not a Markdown document.
+   */
   docId?: string;
-  /** The resolved fragment slug, or null for the top of the document. */
+  /**
+   * The resolved fragment slug, or null for the top of the document. On a
+   * file that is not a Markdown document, the fragment unchecked (spec 10.3).
+   */
   fragment?: string | null;
   /** The same-document fragment, for `same_doc`. */
   sameDoc?: string;
