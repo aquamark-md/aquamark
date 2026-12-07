@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Local MCP server over stdio exposing AquaMark review operations as tools, with the one-page agent spec as a resource and a prompt.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aquamark-md/aquamark.git",
+    "directory": "packages/mcp"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -31,5 +36,9 @@
     "@aquamark/core": "workspace:*",
     "@modelcontextprotocol/sdk": "1.32.2",
     "zod": "4.6.7"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }

@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Markers, threads, recipes, links and the rendering profile of the AquaMark format, as pure functions.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aquamark-md/aquamark.git",
+    "directory": "packages/core"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -46,11 +51,16 @@
   "files": [
     "dist",
     "!dist/**/*.map",
-    "!dist/conformance"
+    "!dist/conformance",
+    "!dist/*/conformance.*"
   ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
-  "sideEffects": false
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
 }

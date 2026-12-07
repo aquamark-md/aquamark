@@ -85,6 +85,12 @@ jobs:
           mkdir -p "$RUNNER_TEMP/packs"
           pnpm -r --filter @aquamark/core --filter @aquamark/cli exec pnpm pack --pack-destination "$RUNNER_TEMP/packs"
 
+      - name: Check what each package would publish
+        run: |
+          mkdir -p "$RUNNER_TEMP/all-packs"
+          pnpm -r --filter "./packages/*" exec pnpm pack --pack-destination "$RUNNER_TEMP/all-packs"
+          node scripts/check-pack.mjs "$RUNNER_TEMP/all-packs"
+
       - name: Review in a clean container
         run: >-
           docker run --rm --network none

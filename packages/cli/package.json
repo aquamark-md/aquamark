@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Command-line tool for AquaMark: check documents, comment, suggest, review and manage recipes using only files.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aquamark-md/aquamark.git",
+    "directory": "packages/cli"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -28,5 +33,9 @@
   },
   "dependencies": {
     "@aquamark/core": "workspace:*"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   }
 }
