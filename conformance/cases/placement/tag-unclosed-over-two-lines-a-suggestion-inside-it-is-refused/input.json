@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "<Callout type=\"tip\"\n  title=\"Note\n\nRead this first.\n",
+  "select": "tip",
+  "point": false,
+  "with": "warning",
+  "token": "Pr0tecTok3n",
+  "name": "tag unclosed over two lines a suggestion inside it is refused"
+}

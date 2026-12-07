@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Keep x <y, then z.\n",
+  "select": "then",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag a less-than sign before a word and a comma is not a tag"
+}

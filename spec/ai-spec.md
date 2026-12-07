@@ -49,7 +49,7 @@ text together; say so before anyone publishes.
 - inside a table's structure (its pipes or delimiter row); inside one cell is fine;
 - inside an inline code span or a fenced code block's content, whatever its info string (wrap the whole block instead; a `math` fence's content is the exception);
 - so that it cuts a link, image, URL, HTML comment or tag: suggest replacing the whole token;
-- inside a tag such as `<Callout type="tip">`, attribute values included: take the whole tag; text between an opening and a closing tag is fine;
+- inside a tag such as `<Callout type="tip">`, attribute values included: take the whole tag; text between an opening and a closing tag is fine. A tag may run over several lines; in a block quote, read each of its lines after the `>` markers, which are never part of it. A tag whose closing `>` is missing before its paragraph ends is unclosed: no marker from just after its `<` to the end of that paragraph (`inside_tag`);
 - in front matter, the block between a first line `---` and the next `---` line: a comment that starts there starts at the body instead, and anything else there is refused (`inside_front_matter`);
 - inside another person's suggestion: suggestions never nest.
 

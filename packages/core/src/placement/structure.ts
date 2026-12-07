@@ -55,7 +55,8 @@ export interface Table {
   rows: Row[];
 }
 
-export type InlineKind = "code" | "comment" | "marker" | "autolink" | "tag" | "link" | "image" | "wiki" | "url";
+/** `unclosed`: an unclosed tag (spec 5, rule 10), from its `<` to the end of its block. */
+export type InlineKind = "code" | "comment" | "marker" | "autolink" | "tag" | "unclosed" | "link" | "image" | "wiki" | "url";
 
 export interface InlineToken {
   kind: InlineKind;
@@ -264,19 +265,140 @@ export function findTables(text: string, lines: Line[], skip: (lineIndex: number
 const ESCAPABLE = /[!-/:-@[-`{-~]/;
 
 // Tags (spec 5, rule 10): raw HTML open, self-closing and closing tags as the
-// base syntax defines them, except that a name may also hold dots. White space
-// inside a tag may hold one line ending; a blank line ends the inline block
-// the scan runs in, so a tag never crosses one.
-const TAG_WS1 = String.raw`(?:[ \t]+(?:\r?\n[ \t]*)?|\r?\n[ \t]*)`;
-const TAG_WS0 = `(?:${TAG_WS1})?`;
-const TAG_NAME = "[A-Za-z][A-Za-z0-9.-]*";
-const TAG_ATTRIBUTE = `${TAG_WS1}[A-Za-z_:][A-Za-z0-9_.:-]*(?:${TAG_WS0}=${TAG_WS0}(?:[^\\s"'=<>\`]+|'[^']*'|"[^"]*"))?`;
-const OPEN_TAG = new RegExp(`^<${TAG_NAME}(?:${TAG_ATTRIBUTE})*${TAG_WS0}/?>`);
-const CLOSING_TAG = new RegExp(`^</${TAG_NAME}${TAG_WS0}>`);
+// base syntax defines them, except that a name may also hold dots. A run of
+// white space inside a tag may hold one line ending; a blank line ends the
+// inline block the scan runs in, so a tag never crosses one.
+
+const TAG_NAME_START = /[A-Za-z]/;
+const TAG_NAME_CHAR = /[A-Za-z0-9.-]/;
+const ATTRIBUTE_START = /[A-Za-z_:]/;
+const ATTRIBUTE_CHAR = /[A-Za-z0-9_.:-]/;
+const UNQUOTED_STOP = /[\s"'=<>`]/;
+
+/** The end of a tag, "open" when the text ends while it is still a tag's beginning, or null. */
+type TagScan = number | "open" | null;
+
+/** Skip one run of white space holding at most one line ending. */
+function tagSpace(s: string, p: number, end: number): { p: number; any: boolean } {
+  const from = p;
+  while (p < end && (s[p] === " " || s[p] === "\t")) p++;
+  if (p < end && s[p] === "\n") p++;
+  else if (p + 1 < end && s[p] === "\r" && s[p + 1] === "\n") p += 2;
+  else return { p, any: p > from };
+  while (p < end && (s[p] === " " || s[p] === "\t")) p++;
+  return { p, any: true };
+}
+
+/**
+ * Scan for a tag whose `<` is `s[at]`, reading no further than `end`. Gives
+ * the offset just past its `>`; "open" when `end` comes while the text so far
+ * is still the beginning of a tag (a `<` and a name at least); null when the
+ * text is not a tag.
+ */
+function scanTag(s: string, at: number, end: number): TagScan {
+  let p = at + 1;
+  const closing = s[p] === "/";
+  if (closing) p++;
+  if (p >= end || !TAG_NAME_START.test(s[p] as string)) return null;
+  while (p < end && TAG_NAME_CHAR.test(s[p] as string)) p++;
+  if (closing) {
+    const w = tagSpace(s, p, end);
+    if (w.p >= end) return "open";
+    return s[w.p] === ">" ? w.p + 1 : null;
+  }
+  for (;;) {
+    const w = tagSpace(s, p, end);
+    if (w.p >= end) return "open";
+    const ch = s[w.p] as string;
+    if (ch === ">") return w.p + 1;
+    if (ch === "/") {
+      if (w.p + 1 >= end) return "open";
+      return s[w.p + 1] === ">" ? w.p + 2 : null;
+    }
+    // An attribute: white space before it, a name, and an optional value.
+    if (!w.any || !ATTRIBUTE_START.test(ch)) return null;
+    p = w.p + 1;
+    while (p < end && ATTRIBUTE_CHAR.test(s[p] as string)) p++;
+    const eq = tagSpace(s, p, end);
+    if (eq.p >= end) return "open";
+    if (s[eq.p] !== "=") continue;
+    const v = tagSpace(s, eq.p + 1, end);
+    if (v.p >= end) return "open";
+    const q = s[v.p] as string;
+    if (q === '"' || q === "'") {
+      const close = s.indexOf(q, v.p + 1);
+      if (close < 0 || close >= end) return "open";
+      p = close + 1;
+      continue;
+    }
+    p = v.p;
+    while (p < end && !UNQUOTED_STOP.test(s[p] as string)) p++;
+    if (p === v.p) return null;
+  }
+}
 
 /** The length of the tag that starts `s`, or 0 when `s` does not start with one. */
 export function tagLength(s: string): number {
-  return (OPEN_TAG.exec(s) ?? CLOSING_TAG.exec(s))?.[0].length ?? 0;
+  if (s[0] !== "<") return 0;
+  const r = scanTag(s, 0, s.length);
+  return typeof r === "number" ? r : 0;
+}
+
+/**
+ * The text of `[from, to)` as a tag reads it (spec 5, rule 10): each line
+ * after the first without its block quote markers. `raw[k]` is the document
+ * offset of `s[k]`, and `raw[s.length]` is `to`. A line with more quote
+ * markers than the lines before it opens a nested block quote, which ends the
+ * paragraph: `walls` holds, for each such line, the offset in `s` where the
+ * line before it ends, and a tag never reads past one.
+ */
+interface TagView {
+  s: string;
+  raw: number[];
+  walls: number[];
+}
+
+function tagView(text: string, from: number, to: number): TagView {
+  const raw: number[] = [];
+  const walls: number[] = [];
+  let s = "";
+  const lineEnd = (p: number): number => {
+    const nl = text.indexOf("\n", p);
+    return nl < 0 || nl > to ? to : nl;
+  };
+  const firstLine = lineStartOf(text, from);
+  let depth = quoteDepth(QUOTE_PREFIX.exec(text.slice(firstLine, lineEnd(firstLine)))?.[0] ?? "");
+  let p = from;
+  while (p < to) {
+    const nl = lineEnd(p);
+    const contentEnd = nl > p && text[nl - 1] === "\r" ? nl - 1 : nl;
+    const stop = nl < to ? nl + 1 : to;
+    const wallAt = s.length + (contentEnd - p);
+    s += text.slice(p, stop);
+    for (let k = p; k < stop; k++) raw.push(k);
+    if (stop >= to) break;
+    const prefix = QUOTE_PREFIX.exec(text.slice(stop, lineEnd(stop)))?.[0] ?? "";
+    const d = quoteDepth(prefix);
+    if (d > depth) {
+      walls.push(wallAt);
+      depth = d;
+    }
+    p = stop + prefix.length;
+  }
+  raw.push(to);
+  return { s, raw, walls };
+}
+
+/** The index in `view.s` of document offset `p`, which the view holds. */
+function viewIndex(view: TagView, p: number): number {
+  let lo = 0;
+  let hi = view.s.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if ((view.raw[mid] as number) < p) lo = mid + 1;
+    else hi = mid;
+  }
+  return lo;
 }
 
 const AUTOLINK = /^<[A-Za-z][A-Za-z0-9+.-]{1,31}:[^\s<>]*>/;
@@ -363,10 +485,13 @@ function bareUrlEnd(text: string, at: number, to: number): number {
 /**
  * Inline tokens in `[from, to)`, left to right, the first to start winning.
  * With `links` false only code spans, comments, autolinks and tags are found, and
- * scanning goes on inside link labels.
+ * scanning goes on inside link labels. With `block` true, `[from, to)` is a
+ * whole inline block, so a tag still open at its end is an unclosed tag, found
+ * as one `unclosed` token up to the end of its block; otherwise it is text.
  */
-export function inlineTokens(text: string, from: number, to: number, links: boolean): InlineToken[] {
+export function inlineTokens(text: string, from: number, to: number, links: boolean, block = false): InlineToken[] {
   const out: InlineToken[] = [];
+  let view: TagView | null = null;
   let i = from;
   while (i < to) {
     const ch = text[i] as string;
@@ -419,11 +544,23 @@ export function inlineTokens(text: string, from: number, to: number, links: bool
         i += auto[0].length;
         continue;
       }
-      const tag = tagLength(rest);
-      if (tag > 0) {
-        out.push({ kind: "tag", start: i, end: i + tag });
-        i += tag;
-        continue;
+      if (TAG_NAME_START.test(text[i + 1] ?? "") || (text[i + 1] === "/" && TAG_NAME_START.test(text[i + 2] ?? ""))) {
+        view ??= tagView(text, from, to);
+        const k = viewIndex(view, i);
+        const end = view.walls.find((w) => w > k) ?? view.s.length;
+        const tag = scanTag(view.s, k, end);
+        if (typeof tag === "number") {
+          const e = (view.raw[tag - 1] as number) + 1;
+          out.push({ kind: "tag", start: i, end: e });
+          i = e;
+          continue;
+        }
+        if (tag === "open" && block) {
+          const e = view.raw[end] as number;
+          out.push({ kind: "unclosed", start: i, end: e });
+          i = e;
+          continue;
+        }
       }
       i++;
       continue;
@@ -589,7 +726,7 @@ export function analyse(text: string): Structure {
 /** Inline tokens of the whole document, in its inline blocks only. */
 export function documentTokens(s: Structure, links: boolean): InlineToken[] {
   const out: InlineToken[] = [];
-  for (const b of s.inlineBlocks) out.push(...inlineTokens(s.text, b.start, b.end, links));
+  for (const b of s.inlineBlocks) out.push(...inlineTokens(s.text, b.start, b.end, links, true));
   return out;
 }
 

@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Read <Callout type=\"tip\"\n> Ship on Friday.\n",
+  "select": "Ship",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag unclosed the quote that interrupts it is marked"
+}

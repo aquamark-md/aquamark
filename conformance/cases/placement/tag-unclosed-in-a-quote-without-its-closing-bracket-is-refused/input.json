@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> Read <Callout type=\"tip\" title=\"Note\"\n>\n> Then ship.\n",
+  "select": "Note",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag unclosed in a quote without its closing bracket is refused"
+}

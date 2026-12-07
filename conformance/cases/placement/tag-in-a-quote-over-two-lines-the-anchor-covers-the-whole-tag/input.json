@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "> <Callout type=\"tip\"\n> title=\"Note\">\n> Read this first.\n> </Callout>\n",
+  "select": "Note",
+  "point": false,
+  "name": "tag in a quote over two lines the anchor covers the whole tag"
+}

@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> > <Callout\n> >   type=\"tip\n\nRead this first.\n",
+  "select": "tip",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag unclosed in a nested quote is refused"
+}

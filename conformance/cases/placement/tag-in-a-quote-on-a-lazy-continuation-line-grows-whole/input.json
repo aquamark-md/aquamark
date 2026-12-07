@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> <Callout type=\"tip\"\ntitle=\"Note\">\n> Read this first.\n",
+  "select": "Note",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag in a quote on a lazy continuation line grows whole"
+}

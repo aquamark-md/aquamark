@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> See <Callout type=\"tip\"\n> title=\"Note\">this</Callout> first.\n",
+  "select": "this",
+  "point": false,
+  "token": "Pr0tecTok3n",
+  "name": "tag in a quote over two lines the text just after it is marked"
+}

@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "> <Callout type=\"tip\"\n> title=\"Note\n>\n> Read this first.\n",
+  "select": "tip",
+  "point": false,
+  "with": "warning",
+  "token": "Pr0tecTok3n",
+  "name": "tag unclosed in a quote a suggestion inside it is refused"
+}

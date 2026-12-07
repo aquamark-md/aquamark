@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "suggestion",
+  "doc": "> > <Callout type=\"tip\"\n> > title=\"Note\">\n> > Read this first.\n",
+  "select": "tip",
+  "point": false,
+  "name": "tag in a nested quote a suggestion takes the whole tag"
+}

@@ -58,8 +58,12 @@ aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--v
 - **Other tools' syntax.** No marker goes in front matter (a first line `---`
   up to the next `---` line): a comment that starts there starts at the body,
   and anything else there is refused with `inside_front_matter`. No marker
-  goes inside a tag such as `<Callout type="tip">`: a comment grows to the
-  whole tag. A fenced code block is never changed, whatever its info string.
+  goes inside a tag such as `<Callout type="tip">`, even one spread over the
+  lines of a block quote: a comment grows to the whole tag. When a tag's
+  closing `>` is missing before its paragraph ends, a comment or suggestion
+  with an end anywhere from just after its `<` to the end of that paragraph
+  is refused with `inside_tag`. A fenced code block is never changed,
+  whatever its info string.
 - **Markdown only.** Writing a marker into a file whose name ends in `.mdx`,
   in any case (`comments add`, `suggest add`, `repair`, and `convert --from`
   into such a file), is refused with `unsupported_document` before anything

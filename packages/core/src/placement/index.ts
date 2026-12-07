@@ -106,7 +106,8 @@ function anchorBarriers(s: Structure): [number, number, number, number][] {
   const out: [number, number, number, number][] = [];
   const visit = (tokens: InlineToken[]): void => {
     for (const t of tokens) {
-      if (t.kind === "marker") continue;
+      // An unclosed tag is no barrier: a marker there is refused, never moved.
+      if (t.kind === "marker" || t.kind === "unclosed") continue;
       if (t.kind === "link" && t.labelEnd !== undefined) {
         out.push([t.labelEnd, t.end, t.start, t.end]);
         visit(inlineTokens(s.text, t.start + 1, t.labelEnd, true));
@@ -213,7 +214,8 @@ function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
  * them as over a code span, because a marker inside one would change what it
  * renders. A link's label is ordinary text. A range inside a fenced code
  * block's content is returned unchanged (the conformance cases record this);
- * `addComment` refuses to write there.
+ * `addComment` refuses to write there. So is an end inside an unclosed tag
+ * (spec 5, rule 10), which `addComment` refuses with `inside_tag`.
  */
 export function anchorRange(doc: string, range: Range): Range {
   const s = analyse(doc);
@@ -224,7 +226,7 @@ function suggestionRangeIn(s: Structure, math: MathRegion[], range: Range): Span
   const doc = s.text;
   let { start, end } = snapOutOfMarkers(doc, clampRange(doc, range));
   const tokens: Span[] = [
-    ...documentTokens(s, true).filter((t) => t.kind !== "marker"),
+    ...documentTokens(s, true).filter((t) => t.kind !== "marker" && t.kind !== "unclosed"),
     ...math.filter((m) => m.kind === "inline"),
   ];
   for (let changed = true; changed; ) {
@@ -420,6 +422,19 @@ function refuseFrontMatter(s: Structure, start: number): void {
   }
 }
 
+/**
+ * Spec 5, rule 10: no marker from just after an unclosed tag's `<` to the end
+ * of its block, that end included.
+ */
+function refuseUnclosedTags(s: Structure, positions: number[]): void {
+  for (const t of documentTokens(s, true)) {
+    if (t.kind !== "unclosed") continue;
+    if (positions.some((p) => t.start < p && p <= t.end)) {
+      throw new AquaMarkError("inside_tag", "a marker would land inside a tag that is not closed");
+    }
+  }
+}
+
 function refuseCodeBlocks(s: Structure, positions: number[]): void {
   for (const f of s.fences) {
     for (const p of positions) {
@@ -446,7 +461,9 @@ function refuseCodeBlocks(s: Structure, positions: number[]): void {
  *   a fenced code block (a `math` fence's content excepted, as the cases
  *   record), `table_structure` when a marker would have to open a table row.
  * @throws AquaMarkError `inside_front_matter` when the range starts in front
- *   matter and does not reach past the body's start (spec 5, rule 9).
+ *   matter and does not reach past the body's start (spec 5, rule 9), and
+ *   `inside_tag` when an end, or the point, lies after an unclosed tag's `<`
+ *   and at or before the end of its block (spec 5, rule 10).
  */
 export function addComment(doc: string, range: Range, token: string): PlacedEdit {
   checkInputs(doc, range, token);
@@ -456,6 +473,7 @@ export function addComment(doc: string, range: Range, token: string): PlacedEdit
   refuseFrontMatter(s, anchored.start);
   const r = settleComment(s, math, anchored);
   refuseCodeBlocks(s, [r.start, r.end]);
+  refuseUnclosedTags(s, [r.start, r.end]);
   const open = openMarker("c", token);
   const close = closeMarker("c", token);
   const text = doc.slice(0, r.start) + open + doc.slice(r.start, r.end) + close + doc.slice(r.end);
@@ -518,7 +536,9 @@ function refuseTables(s: Structure, w: Span, inserted: string): void {
  *   `empty_range` when there is nothing to change, `inside_code_block`, and
  *   `table_structure` when the suggestion would cross or break a table.
  * @throws AquaMarkError `inside_front_matter` when the range starts in front
- *   matter (spec 5, rule 9).
+ *   matter (spec 5, rule 9), and `inside_tag` when an end of the widened
+ *   range lies after an unclosed tag's `<` and at or before the end of its
+ *   block (spec 5, rule 10).
  */
 export function addSuggestion(doc: string, range: Range, replacement: string, token: string): PlacedEdit {
   checkInputs(doc, range, token);
@@ -541,6 +561,7 @@ export function addSuggestion(doc: string, range: Range, replacement: string, to
     if (touches) throw new PlacementError("inside_suggestion", "the range touches a pending suggestion");
   }
   refuseCodeBlocks(s, [w.start, w.end]);
+  refuseUnclosedTags(s, [w.start, w.end]);
 
   const unmark = (t: string): string => t.replace(/(?:&#8288;|\u2060)?<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g, "");
   const deleted = doc.slice(w.start, w.end);
