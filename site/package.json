@@ -1,0 +1,20 @@
+{
+  "name": "@aquamark/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The AquaMark website: a landing page, the specification and the hosted review app, as static files.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@aquamark/core": "workspace:*",
+    "@aquamark/desk": "workspace:*",
+    "marked": "18.2.1"
+  }
+}

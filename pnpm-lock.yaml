@@ -311,6 +311,18 @@ importers:
         specifier: 2.4.0
         version: 2.4.0
 
+  site:
+    devDependencies:
+      '@aquamark/core':
+        specifier: workspace:*
+        version: link:../packages/core
+      '@aquamark/desk':
+        specifier: workspace:*
+        version: link:../packages/desk
+      marked:
+        specifier: 18.2.1
+        version: 18.2.1
+
 packages:
 
   '@cacheable/memory@2.2.0':
