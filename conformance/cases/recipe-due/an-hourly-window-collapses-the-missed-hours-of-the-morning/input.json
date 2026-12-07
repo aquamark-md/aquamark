@@ -1,0 +1,9 @@
+{
+  "area": "recipe-due",
+  "op": "due",
+  "recipe": "# Harbor status\n\n```mica-recipe\nevery: weekday\nby: hourly 09:00 - 17:00\n---\nRefresh the status table.\n```\n",
+  "approved": "2026-02-20T10:00:00Z",
+  "last_run": "2026-03-03T17:00:10Z",
+  "now": "2026-03-04T11:15:00Z",
+  "name": "an hourly window collapses the missed hours of the morning"
+}

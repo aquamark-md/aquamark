@@ -33,6 +33,8 @@ aquamark suggest reject <doc> --thread <token> --actor <name> [--via <agent>]
 aquamark recipes list <path>... [--json]
 aquamark recipes approve <doc> --actor <name>
 aquamark recipes status <doc> [--json]
+aquamark recipes due <path>... [--at <time>] [--json]
+aquamark recipes run <path>... --actor <name> [--via <agent>] [--timeout <seconds>] [--dry-run] -- <program> [arguments]
 aquamark convert <doc> --to criticmarkup [--output <file> --actor <name>]
 aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--via <agent>]
 ```
@@ -116,7 +118,7 @@ writes print the token and what happened, for example `q7Lw2RtY9pXa resolved`.
 | Code | Meaning |
 |---|---|
 | 0 | Success; for `check`, no problems (warnings alone do not fail) |
-| 1 | Problems found (`check`), or the operation was refused or failed |
+| 1 | Problems found (`check`), a recipe run failed (`recipes run`), or the operation was refused or failed |
 | 2 | Usage error: unknown command or option, missing actor, missing or contradictory options |
 
 Errors are one line on standard error, ending with a stable code in brackets,
@@ -280,8 +282,177 @@ Each line is `{"root": "<absolute tree root>", "document": "<path in the
 tree>", "hash": "...", "actor": {"name": "..."}, "ts": "..."}`, appended and
 read back. The command refuses when that directory is inside the tree
 (`config_in_tree`), when the block does not parse, and when `--via` is given:
-approval is a person's own act, never an agent's (`agent_approval`). Nothing
-in this package runs a recipe.
+approval is a person's own act, never an agent's (`agent_approval`).
+
+## Running recipes
+
+`recipes run` is a scheduler tick and a check on what a program did. It
+contains no model and decides nothing about the document: the work is done by
+the program you name after `--`, which can be any executable.
+
+**The runner verifies and reverts inside the tree root only. It is not a
+sandbox.** The program runs with your rights, and the runner cannot see what
+it does outside the root (other folders, the network, other programs), except
+that it checks its own approvals file. Run it on trees whose files no one else
+writes during a run: a change made by someone else during the run is judged as
+the program's, and undone if the run fails.
+
+### When a recipe is due
+
+`recipes due <path>...` lists the recipes under the paths that are due now, or
+at `--at <time>` (RFC 3339, such as `2026-12-07T09:00:00Z`), and changes
+nothing. The rule is spec 9.5: a recipe's scheduled times come from `every`,
+`by` and `timezone` (UTC without one); it is due when a scheduled time lies
+after its last run and at or before now, and a recipe that has never run is
+due at its first scheduled time after its approval. Missed times collapse into
+one run. A time the clocks jump over moves forward by the jump; a time the
+clocks pass twice is scheduled once, at its first occurrence.
+
+The last run is the latest `done`, `nothing_to_change` or `failed` run of the
+same block text; a skipped run never started, so it does not count. A failed
+run counts, so a failing recipe is tried again at its next scheduled time, not
+at every tick. The approval is the earliest one recorded for the block's
+current text. Changing the block makes it a new recipe: it needs approving
+again and has no runs.
+
+```json
+{"at": "2026-12-07T09:05:00.000Z", "recipes": [
+  {"doc": "ops/Standup.md", "line": 3, "status": "approved", "hash": "<sha-256 hex>", "due": true,
+   "for": "2026-12-07T09:00:00.000Z", "next": "2026-12-08T09:00:00.000Z",
+   "lastRun": "2026-12-06T09:00:04.120Z", "approved": "2026-12-01T10:12:00.000Z",
+   "reason": null, "scope": "doc", "changes": "edit"}]}
+```
+
+`for` is the scheduled time a run would be for; `next` the first scheduled
+time after now and the last run. `reason` says why a recipe cannot be due:
+`not_approved`, `changed`, `invalid` or `zone_unsupported` (the runtime cannot
+compute times in the recipe's zone). Without `--json`, only the due recipes are
+printed, one per line, and a count goes to standard error. The exit code is 0.
+
+### What a run does
+
+For each recipe under the paths that is approved, unchanged since approval and
+due, one at a time:
+
+1. **Lock.** It creates a lock file for the recipe in the config directory. If
+   another run holds it, the recipe is `skipped` with `locked`. Under the lock
+   it checks again that the recipe is due and its block still matches an
+   approval.
+2. **Copy.** It copies every file the run may touch into a new temporary
+   folder outside the tree: every file directly in the document's folder and,
+   for `scope: folder`, directly in each folder inside it, plus every file in
+   the `.mica` sidecar folders of those folders. Every other entry in the tree
+   is noted by its size, modification time and change time.
+3. **Start the program** directly, with no shell, in the tree root, with its
+   standard output and standard error discarded. Its environment is the
+   command's own plus:
+
+   | Variable | Value |
+   |---|---|
+   | `AQUAMARK_ROOT` | The tree root's absolute path |
+   | `AQUAMARK_DOCUMENT` | The document, relative to the root |
+   | `AQUAMARK_SCOPE` | `doc` or `folder` |
+   | `AQUAMARK_CHANGES` | `edit` or `suggest` |
+   | `AQUAMARK_MAX_CREATED` | `0` or `3` |
+   | `AQUAMARK_DUE` | The scheduled time the run is for |
+   | `AQUAMARK_ACTOR`, `AQUAMARK_VIA` | `--actor` and `--via`, for the program to put on the lines it writes |
+
+   On standard input it gets a fixed preamble that states the limits of spec
+   9.3, then the recipe's instructions.
+4. **Stop.** When the program exits, or after `--timeout` seconds (default
+   600, at most 86400), or when the command is interrupted, the runner stops
+   the program and its process group: it is asked to stop, and killed 2
+   seconds later. Anything left in its process group is killed when it exits.
+5. **Judge.** It reads the tree again and judges the run with core's
+   `judgeRun`: nothing changed outside the scope, and no file other than a
+   document (`.md`) and its sidecar; at most 3 documents created, and none
+   under `scope: doc`; nothing moved, renamed or deleted; no recipe block
+   created, changed or removed; comment files only appended to and manifests
+   never changed; and under `changes: suggest`, every changed document, with
+   the suggestions the run added rejected and the comment markers it added
+   removed, equal to what it was before. It also fails a run whose program
+   changed the approvals file, timed out, was interrupted, exited with an
+   error, or could not be started.
+6. **Undo or keep.** If anything failed, it puts back every copied file that
+   changed or went, deletes every file the program created, removes the empty
+   folders it created, puts back the approvals file, and records `failed` with
+   the class. A change to a file it did not copy cannot be put back; the entry
+   counts those in `unrestored`. Otherwise it records `done`, or
+   `nothing_to_change` when no file changed.
+7. It appends the run line, removes the lock and deletes the copy.
+
+Recipes that are not approved, changed since approval or invalid are reported
+as `skipped` with that reason, and not recorded: they are not the runner's to
+run. A recipe that is due but locked, or whose zone the runtime cannot compute
+with, is `skipped` and recorded. A recipe that is not due is reported with
+`outcome: null`.
+
+`--dry-run` reports what would run and changes nothing: it starts no program,
+takes no lock and records nothing. It still needs `--actor` and a program, so
+the same command line can be tried first.
+
+`--actor` names who started the runs and is recorded in each run line. It is
+not checked against what the program writes; the program gets it, and
+`--via`, in its environment. `notify` is reported in the `--json` output
+for the host to act on; the command contacts nobody, and the text output and
+the run lines give only a count.
+
+The exit code is 1 when any run failed, and 0 otherwise, including when
+nothing was due or a recipe was skipped.
+
+| Failure class | Meaning |
+|---|---|
+| `forbidden_action` | A file was deleted, moved or renamed |
+| `recipe_change` | A recipe block was created, changed or removed |
+| `outside_scope` | A file outside the scope, or a file that is not a document, was created or changed |
+| `sidecar_rewritten` | A comment file was changed other than by appending, or a manifest was changed |
+| `direct_edit_in_suggest_mode` | Under `changes: suggest`, a change not written as suggestions, or a created document |
+| `create_limit` | More than 3 documents created under `scope: folder` |
+| `approvals_changed` | The program changed the approvals file |
+| `timeout` | The program ran past `--timeout` |
+| `interrupted` | The command was stopped during the run |
+| `program_error` | The program exited with a non-zero status or a signal |
+| `not_started` | The program could not be started |
+
+When several limits are broken, the first in the table's order is reported,
+with the file that broke it in `path`.
+
+```json
+{"at": "...", "dryRun": false, "failed": 1, "runs": [
+  {"doc": "ops/Standup.md", "line": 3, "status": "approved", "due": true, "for": "...", "next": "...",
+   "outcome": "failed", "violation": "outside_scope", "path": "ops/Plan.md", "reason": null,
+   "start": "...", "end": "...", "changed": 1, "created": 0, "unrestored": 0,
+   "notify": ["me"], "exit": 0, "signal": null, "recorded": true, "...": "and the fields of recipes due"}]}
+```
+
+### State
+
+Beside `approvals.jsonl`, in the same config directory and never in the tree:
+
+- `runs.jsonl`, one line per run, appended:
+  `{"root", "document", "hash", "for", "start", "end", "outcome", "actor",
+  "changed", "created", "exit", "signal"}`, plus `"violation"` and `"path"` for
+  a failed run and `"reason"` for a skipped one. It holds file names, counts
+  and classes, never document text, instructions or addresses.
+- `locks/<sha-256 of root, document and block hash>.lock`, created
+  exclusively, holding `{"pid", "start", "expires"}`, where `expires` is the
+  start plus the timeout plus 60 seconds. A lock is stale once it has expired
+  and no process with its pid is running on this machine; a runner then
+  removes it and tries once more. A runner that crashed leaves its lock until
+  it expires.
+
+### From the operating system's scheduler
+
+The runner does not wait for anything: call it as often as the finest
+schedule you use. A crontab line that checks every 15 minutes:
+
+```text
+*/15 * * * * cd $HOME/notes && aquamark recipes run . --actor "Ines Okafor" --via update-agent -- $HOME/bin/update-agent
+```
+
+Any other scheduler works the same way: run that command in the tree root on
+an interval. The scheduler's own log gets only file names,
+outcomes and counts.
 
 ## Converting to and from CriticMarkup
 

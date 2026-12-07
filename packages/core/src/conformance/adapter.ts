@@ -25,6 +25,7 @@ const AREAS: Record<string, Handler> = {
   "recipe-blocks": recipes,
   "recipe-schedules": recipes,
   "recipe-runs": recipes,
+  "recipe-due": recipes,
   links,
   "markdown-extensions": render,
   "math-delimiters": render,

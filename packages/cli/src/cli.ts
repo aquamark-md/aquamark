@@ -44,11 +44,14 @@ const OPTIONS = {
   to: { type: "string" },
   from: { type: "string" },
   output: { type: "string" },
+  at: { type: "string" },
+  timeout: { type: "string" },
+  "dry-run": { type: "boolean" },
   version: { type: "boolean" },
   help: { type: "boolean", short: "h" },
 } as const;
 
-type Values = { [K in keyof typeof OPTIONS]?: (typeof OPTIONS)[K]["type"] extends "boolean" ? boolean : string };
+type Values = { -readonly [K in keyof typeof OPTIONS]?: (typeof OPTIONS)[K]["type"] extends "boolean" ? boolean : string };
 
 const CRITICMARKUP: ReadonlySet<string> = new Set(ops.CRITICMARKUP_NAMES);
 
@@ -59,6 +62,8 @@ interface Command {
   options: string[];
   /** `one` for a single document, `many` for one or more paths. */
   args: "one" | "many";
+  /** True when the command takes a program after a bare `--`. */
+  program?: boolean;
   run: (ctx: RunContext) => Promise<number>;
 }
 
@@ -71,6 +76,8 @@ interface RunContext {
   actor: ops.ActorInput;
   /** `--output`, relative to the root, when given. */
   output?: string;
+  /** The program and its arguments, after a bare `--`. */
+  program: string[];
 }
 
 const USAGE = `Usage: ${PROGRAM_NAME} <command> [options]
@@ -93,6 +100,8 @@ const USAGE = `Usage: ${PROGRAM_NAME} <command> [options]
   ${PROGRAM_NAME} recipes list <path>... [--json]
   ${PROGRAM_NAME} recipes approve <doc> --actor <name>
   ${PROGRAM_NAME} recipes status <doc> [--json]
+  ${PROGRAM_NAME} recipes due <path>... [--at <time>] [--json]
+  ${PROGRAM_NAME} recipes run <path>... --actor <name> [--via <agent>] [--timeout <seconds>] [--dry-run] -- <program> [arguments]
   ${PROGRAM_NAME} convert <doc> --to criticmarkup [--output <file> --actor <name>]
   ${PROGRAM_NAME} convert <doc> --from criticmarkup [--output <file>] --actor <name> [--via <agent>]
 
@@ -113,10 +122,20 @@ seconds, 1800 by default. comments release ends a claim; only the actor that
 made it may. Both need --via. A reply with --via is refused while another
 actor holds a claim on a comment of the thread.
 
+recipes due lists the approved recipes that are due (spec 9.5) and changes
+nothing. recipes run runs each due, approved recipe with the program, started
+directly with no shell in the root, and checks the tree when it ends: a run
+that broke a limit of spec 9.3 is undone and recorded as failed. The runner
+verifies and reverts inside the root only. It is not a sandbox, and it cannot
+see what the program does outside the root. Call it from the operating
+system's scheduler, for example every 15 minutes from a crontab line:
+  */15 * * * * cd /path/to/tree && ${PROGRAM_NAME} recipes run . --actor "Your Name" -- /path/to/program
+
 convert converts to or from CriticMarkup; "critic" is accepted as a short
 form of "criticmarkup".
 
-Exit codes: 0 success, 1 problems found or operation refused, 2 usage error.
+Exit codes: 0 success, 1 problems found, operation refused or a recipe run
+failed, 2 usage error.
 `;
 
 function plural(n: number, word: string): string {
@@ -338,6 +357,59 @@ const COMMANDS: Record<string, Command> = {
       return 0;
     },
   },
+  "recipes due": {
+    options: ["at"],
+    args: "many",
+    async run({ ws, values, paths, io }) {
+      const r = await ops.dueRecipes(ws, { paths, at: values.at === undefined ? undefined : timeArg(values.at) });
+      if (values.json) json(io, r);
+      else {
+        const due = r.recipes.filter((x) => x.due);
+        for (const x of due) io.stdout(`${x.doc}:${x.line}  due  ${x.for}\n`);
+        io.stderr(`${r.recipes.length} recipe${r.recipes.length === 1 ? "" : "s"}, ${due.length} due\n`);
+      }
+      return 0;
+    },
+  },
+  "recipes run": {
+    options: ["timeout", "dry-run"],
+    args: "many",
+    program: true,
+    async run(ctx) {
+      const controller = new AbortController();
+      const stop = (): void => controller.abort();
+      process.once("SIGINT", stop);
+      process.once("SIGTERM", stop);
+      let r: ops.RunResult;
+      try {
+        r = await ops.runRecipes(ctx.ws, {
+          paths: ctx.paths,
+          actor: ctx.actor,
+          program: ctx.program,
+          timeout: ops.parseTimeout(ctx.values.timeout),
+          dryRun: ctx.values["dry-run"] === true,
+          signal: controller.signal,
+          env: ctx.io.env,
+        });
+      } finally {
+        process.off("SIGINT", stop);
+        process.off("SIGTERM", stop);
+      }
+      if (ctx.values.json) json(ctx.io, r);
+      else {
+        for (const x of r.runs) {
+          if (x.outcome === null && !x.due) continue;
+          const word = x.outcome ?? "would run";
+          const why = x.violation ?? x.reason;
+          const notify = x.outcome !== null && x.outcome !== "skipped" && x.notify.length > 0 ? `  notify ${x.notify.length}` : "";
+          ctx.io.stdout(`${x.doc}:${x.line}  ${word}${why ? ` (${why})` : ""}${notify}\n`);
+        }
+        const ran = r.runs.filter((x) => x.outcome !== null && x.outcome !== "skipped").length;
+        ctx.io.stderr(`${r.runs.length} recipe${r.runs.length === 1 ? "" : "s"}, ${ran} run, ${r.failed} failed${r.dryRun ? " (dry run: nothing ran)" : ""}\n`);
+      }
+      return r.failed > 0 ? 1 : 0;
+    },
+  },
   convert: {
     options: ["to", "from", "output"],
     args: "one",
@@ -362,6 +434,13 @@ const COMMANDS: Record<string, Command> = {
     },
   },
 };
+
+/** An RFC 3339 time, with `Z` or an offset. */
+function timeArg(value: string): Date {
+  const t = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/i.test(value) ? Date.parse(value) : NaN;
+  if (Number.isNaN(t)) throw new ops.UsageError("usage", "--at takes an RFC 3339 time such as 2026-12-07T09:00:00Z");
+  return new Date(t);
+}
 
 /** `--output`, resolved like a positional path. */
 function outputPath(ctx: RunContext): string | undefined {
@@ -450,8 +529,12 @@ export function attachValues(argv: string[]): string[] {
 export async function main(argv: string[], partial: Partial<CliIo> = {}): Promise<number> {
   const io: CliIo = { ...defaultIo(), ...partial };
   let parsed: { values: Values; positionals: string[] };
+  // A bare `--` ends the options; for `recipes run`, what follows is the program.
+  const attached = attachValues(argv);
+  const dash = attached.indexOf("--");
+  const program = dash < 0 ? [] : attached.slice(dash + 1);
   try {
-    parsed = parseArgs({ args: attachValues(argv), options: OPTIONS, strict: true, allowPositionals: true }) as typeof parsed;
+    parsed = parseArgs({ args: dash < 0 ? attached : attached.slice(0, dash), options: OPTIONS, strict: true, allowPositionals: true }) as typeof parsed;
   } catch (err) {
     const code = typeof err === "object" && err !== null && "code" in err ? String((err as { code: unknown }).code) : "ERR_PARSE_ARGS";
     const option = err instanceof Error && code === "ERR_PARSE_ARGS_UNKNOWN_OPTION" ? /'(-{1,2}[A-Za-z][A-Za-z-]*)'/.exec(err.message)?.[1] : undefined;
@@ -481,6 +564,8 @@ export async function main(argv: string[], partial: Partial<CliIo> = {}): Promis
     const extra = Object.keys(values).filter((k) => !allowed.has(k));
     if (extra.length > 0) throw new ops.UsageError("usage", `${name} does not take --${extra.join(", --")}`);
     const args = positionals.slice(grouped ? 2 : 1);
+    if (!command.program) args.push(...program);
+    else if (program.length === 0) throw new ops.UsageError("usage", `${name} takes a program after --`);
     if (command.args === "one" && args.length !== 1) throw new ops.UsageError("usage", `${name} takes one document`);
     if (command.args === "many" && args.length === 0) throw new ops.UsageError("usage", `${name} takes at least one path`);
 
@@ -494,6 +579,7 @@ export async function main(argv: string[], partial: Partial<CliIo> = {}): Promis
       paths,
       io,
       actor: { name: values.actor ?? null, via: values.via ?? null },
+      program: command.program ? program : [],
     };
     if (values.output !== undefined) ctx.output = await toTree(ws.root, io.cwd, values.output);
     return await command.run(ctx);

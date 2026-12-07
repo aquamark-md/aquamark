@@ -101,12 +101,13 @@ export function configDir(options: ConfigEnv = {}): string {
   return path.join(options.home ?? os.homedir(), ".config", PROGRAM_NAME);
 }
 
-function approvalsPath(ws: Workspace): string {
+/** The approvals file of a workspace. */
+export function approvalsPath(ws: Workspace): string {
   return path.join(ws.configDir ?? configDir(), APPROVALS_FILE);
 }
 
 /** The real path of `p`, or of its nearest existing ancestor joined with the rest. */
-async function realish(p: string): Promise<string> {
+export async function realish(p: string): Promise<string> {
   const abs = path.resolve(p);
   const rest: string[] = [];
   let probe = abs;
@@ -122,7 +123,7 @@ async function realish(p: string): Promise<string> {
   }
 }
 
-function isInside(root: string, p: string): boolean {
+export function isInside(root: string, p: string): boolean {
   const rel = path.relative(root, p);
   return rel === "" || (!rel.startsWith("..") && !path.isAbsolute(rel));
 }
@@ -174,7 +175,8 @@ function summaryOf(s: ScheduleSummary): string {
   return `every ${s.every} by ${by}${zone}, scope ${s.scope}, changes ${s.changes}${notify}`;
 }
 
-function inspect(doc: string, text: string, approvals: ApprovalRecord[], root: string): RecipeInfo {
+/** A document's recipe and its status, from its text and the approvals. */
+export function inspect(doc: string, text: string, approvals: ApprovalRecord[], root: string): RecipeInfo {
   const block = recipes.findRecipe(text);
   if (!block) return { doc, status: "none", line: null, hash: null, reason: null, schedule: null, summary: null };
   const line = lineOf(text, block.start);

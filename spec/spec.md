@@ -252,7 +252,7 @@ Above the `---` line, only these keys:
 |---|---|
 | `every` | `day`, `weekday`, one or more of `mon tue wed thu fri sat sun`, or `month-day N` with N from 1 to 28 |
 | `by` | One `HH:MM`; a comma-separated list of up to 24 times at least an hour apart; `hourly`; or `hourly HH:00-HH:00`. An hour may have one digit, `hourly` may be written `Hourly`, and the dash may have spaces round it. A repeated time counts once. |
-| `timezone` | Optional. A Zone or Link name of the IANA Time Zone Database, such as `Europe/Paris`, `UTC` or the older `Asia/Calcutta`, written exactly as the database writes it, letter case included. An offset such as `+01:00` is not a name. |
+| `timezone` | Optional. A Zone or Link name of the IANA Time Zone Database, such as `Europe/Paris`, `UTC` or the older `Asia/Calcutta`, written exactly as the database writes it, letter case included. An offset such as `+01:00` is not a name. Without it, the times are in UTC (9.5). |
 | `scope` | Optional. `doc` (default) or `folder` |
 | `changes` | Optional. `edit` (default) or `suggest` |
 | `notify` | Optional. Up to 10 comma-separated entries, each `me` (or `Me`) or an email address. Addresses are lower-cased, and a repeated entry counts once. |
@@ -267,6 +267,7 @@ Whether a `timezone` is valid depends on the name alone. An implementation check
 - Approval is recorded against the SHA-256 of the block's exact text, from its opening fence line through its closing fence line, with line endings normalized to LF.
 - Any change to the block voids the approval.
 - A Runner keeps approvals outside the tree, where other writers of the tree cannot reach them.
+- A Runner keeps its record of runs (9.5) and its locks beside the approvals, outside the tree. They name the tree, the document and the block's hash, never document text or instructions.
 
 ### 9.3 What a run may do
 
@@ -278,11 +279,29 @@ Whether a `timezone` is valid depends on the name alone. An implementation check
 
 A run ends with one outcome: `done`, `nothing_to_change`, `skipped` or `failed`.
 
+A Runner that lets another program do the work checks the files when it ends, and reads the limits above this way: a comment file may only have lines appended to it; a manifest may be created, never changed; and under `changes: suggest`, each changed document, with the suggestions the run added rejected and the comment markers it added removed, must equal its text before the run. A run that broke a limit is undone: every file it changed is put back and every file it created is deleted, and it ends `failed`.
+
+Only one run of a recipe happens at a time. A Runner that finds a run of the same block already going ends its own `skipped`, with the reason `locked`.
+
 When the platform cannot compute times in the recipe's `timezone`, a Runner does not start the run: it ends `skipped`, with the reason `zone_unsupported`. The recipe stays valid, and its approval stands.
 
 ### 9.4 Print and export
 
 Print and every export leave out every `mica-recipe` block. Each block becomes one blank line, so the paragraphs around it never run together.
+
+### 9.5 When a recipe is due
+
+A recipe has **scheduled times**. Each is a date and a wall-clock time in the recipe's `timezone`, or in UTC when the block has none:
+
+- The dates: for `day`, every date; for `weekday`, Monday to Friday; for a list of days, those days of the week; for `month-day N`, the Nth of every month. Dates and days of the week are those of the zone.
+- The times on each date: for one `HH:MM` or a list, each time given; for `hourly`, every hour on the hour from 00:00 to 23:00; for `hourly HH:00-HH:00`, every hour on the hour from the first to the last, both included.
+- Where a wall-clock time does not occur on a date, because the clocks jumped forward past it, the scheduled time moves forward by the length of the jump: 02:30, on a day the clocks go from 02:00 to 03:00, is 03:30. Where a wall-clock time occurs twice, because the clocks went back, it is scheduled once, at its first occurrence. Scheduled times that fall on the same instant count as one.
+
+A recipe's **last run** is the start of the latest run recorded for the same tree, document and approval hash that ended `done`, `nothing_to_change` or `failed`. A `skipped` run never started, so it does not count: the scheduled time it missed stays owed. A failed run counts, so a recipe that fails is tried again at its next scheduled time, not at every check.
+
+A recipe is **due** when a scheduled time lies after its last run and at or before now. A recipe that has never run is due when a scheduled time lies after its approval, the earliest one recorded for the block's current text, and at or before now. The run is for the latest such time: missed times collapse into one run. Otherwise the recipe's next scheduled time is the first one after both now and its last run, or its approval if it has never run.
+
+Times are compared as instants. A change to the block gives it a new hash, with no runs and no approval until a person approves it again. A Runner decides what is due when it is started, by whatever schedules it; it need not start at the scheduled time itself. A Runner that cannot compute times in the recipe's `timezone` cannot tell whether it is due: it reports it `skipped` with `zone_unsupported` (9.3).
 
 ## 10. Links
 

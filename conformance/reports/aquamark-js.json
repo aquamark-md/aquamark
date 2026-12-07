@@ -58,6 +58,14 @@
       "xpass": 0,
       "unsupported": 0
     },
+    "recipe-due": {
+      "cases": 34,
+      "pass": 34,
+      "fail": 0,
+      "xfail": 0,
+      "xpass": 0,
+      "unsupported": 0
+    },
     "recipe-runs": {
       "cases": 60,
       "pass": 60,
@@ -100,8 +108,8 @@
     }
   },
   "total": {
-    "cases": 706,
-    "pass": 706,
+    "cases": 740,
+    "pass": 740,
     "fail": 0,
     "xfail": 0,
     "xpass": 0,

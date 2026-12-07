@@ -1,0 +1,9 @@
+{
+  "area": "recipe-due",
+  "op": "due",
+  "recipe": "# Harbor status\n\n```mica-recipe\nevery: mon\nby: 08:00\ntimezone: Asia/Tokyo\n---\nRefresh the status table.\n```\n",
+  "approved": "2026-02-20T10:00:00Z",
+  "last_run": "2026-03-01T23:00:10Z",
+  "now": "2026-03-08T23:00:00Z",
+  "name": "days of the week are those of the time zone"
+}

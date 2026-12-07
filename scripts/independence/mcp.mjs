@@ -47,6 +47,7 @@ const TOOLS = [
   "suggestion_reject",
   "recipes_list",
   "recipe_status",
+  "recipes_due",
   "convert",
 ];
 

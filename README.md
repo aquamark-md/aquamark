@@ -115,8 +115,14 @@ server.
 
 ## What does not work yet
 
-- **Nothing runs recipes.** The format declares them and the tools check and
-  approve them; a runner that acts on a schedule is out of scope for 0.1.
+- **The recipe runner is not a sandbox.** `aquamark recipes run` runs each
+  due, approved recipe with a program you supply, then checks the files in the
+  tree root against the limits of spec 9.3 and undoes a run that broke one. It
+  verifies and reverts inside the root only: it cannot see what the program
+  does outside the root. Call it from the operating system's scheduler, for
+  example with a crontab line that checks every 15 minutes:
+  `*/15 * * * * cd $HOME/notes && aquamark recipes run . --actor "Ines Okafor" -- $HOME/bin/update-agent`.
+  See [packages/cli/README.md](packages/cli/README.md#running-recipes).
 - **Claims are experimental** (spec 8.4). The command and the server write
   and release them, and the earliest live claim holds a comment, but on
   storage that syncs between machines they are best effort.

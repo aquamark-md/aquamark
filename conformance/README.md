@@ -123,6 +123,14 @@ recipe block removed for print and export, each becoming one blank line.
 The cases on `timezone` use names whose standing is the same in every
 release of the time zone database since 2020b.
 
+### `recipe-due` (spec 9.5)
+
+`op: "due"`, `recipe` (a document holding a recipe block), `approved`,
+`last_run` (or null) and `now`. Answer: `{"due", "for", "next"}`: whether a
+scheduled time lies after the last run (or the approval) and at or before now,
+the latest such time or null, and the next scheduled time. See
+`cases/recipe-due/README.md`.
+
 ### `markdown-extensions` (spec 11)
 
 `op: "extensions"`, `markdown`, `want` (a list of `alerts` and `footnotes`).
@@ -182,7 +190,7 @@ cases with `--strict` and publishing the report, for example by adding it to
 | Reader | `markers`, `threads` (fold), `sidecar` (lookup) |
 | Writer | Reader, plus `placement`, `threads` (append, merge) |
 | Reviewer | Writer, plus end-to-end review cases |
-| Runner | Reviewer, plus `recipe-blocks`, `recipe-schedules`, `recipe-runs` |
+| Runner | Reviewer, plus `recipe-blocks`, `recipe-schedules`, `recipe-runs`, `recipe-due` |
 
 `links`, `markdown-extensions`, `math-delimiters`, `chart-policy` and
 `table-breaks` test the link rules and rendering profile, which every level

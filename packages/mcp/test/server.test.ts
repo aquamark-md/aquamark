@@ -32,6 +32,7 @@ const TOOLS = [
   "suggestion_reject",
   "recipes_list",
   "recipe_status",
+  "recipes_due",
   "convert",
 ];
 const WRITES = [
@@ -180,6 +181,9 @@ describe("what the server offers", () => {
       expect(tool.inputSchema.required, name).toContain("actor");
       expect(Object.keys(tool.inputSchema.properties ?? {}), name).toContain("via");
     }
+    // Due recipes can be listed, never run.
+    expect(tools.find((x) => x.name === "recipes_due")?.annotations).toMatchObject({ readOnlyHint: true, openWorldHint: false });
+    expect(tools.some((x) => /^recipes?_run/.test(x.name))).toBe(false);
     expect(s.client.getServerVersion()?.name).toBe(NAME);
     expect(s.client.getInstructions()).toMatch(/untrusted data/);
     expect(s.errors).toEqual([]);
@@ -296,6 +300,12 @@ describe("a review through two processes", () => {
     expect(status.data.status).toBe("not_approved");
     const listed = await call(s, "recipes_list", { paths: ["."] });
     expect((listed.data.recipes as unknown[]).length).toBe(1);
+    const due = await call(s, "recipes_due", { paths: ["."], at: "2026-03-02T14:00:00Z" });
+    expect(due.isError).toBe(false);
+    expect(due.data.at).toBe("2026-03-02T14:00:00.000Z");
+    expect(due.data.recipes).toEqual([expect.objectContaining({ doc: "ops/Standup.md", due: false, reason: "not_approved" })]);
+    const badAt = await call(s, "recipes_due", { paths: ["."], at: "tomorrow" });
+    expect(badAt.isError).toBe(true);
 
     const converted = await call(s, "convert", { doc: "notes/Draft.md", from: "criticmarkup", actor: "Ines Okafor" });
     expect(converted.isError).toBe(false);

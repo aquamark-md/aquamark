@@ -1,0 +1,9 @@
+{
+  "area": "recipe-due",
+  "op": "due",
+  "recipe": "# Harbor status\n\n```mica-recipe\nevery: day\nby: 09:00\n---\nRefresh the status table.\n```\n",
+  "approved": "2026-03-02T09:30:00Z",
+  "last_run": null,
+  "now": "2026-03-02T23:00:00Z",
+  "name": "a scheduled time earlier on the day of approval does not count"
+}

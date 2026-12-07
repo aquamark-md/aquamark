@@ -38,6 +38,7 @@ aquamark comments list notes/Launch.md --json         # open threads
 aquamark comments list notes/Launch.md --all --json   # resolved ones too
 aquamark check notes/ --json                          # validate a file or folder
 aquamark recipes status ops/Standup.md --json         # approved | not_approved | changed | invalid | none
+aquamark recipes due ops/ --json                      # which approved recipes are due; changes nothing
 ```
 
 Each thread has a token. Every later command names the thread by that token
@@ -111,10 +112,10 @@ explicitly if the person knows you by another name.
 | `comment_add`, `comment_reply`, `comment_resolve`, `comment_reopen` | `aquamark comments add`, `reply`, `resolve`, `reopen` |
 | `comment_claim`, `comment_release` | `aquamark comments claim`, `release` |
 | `suggestion_add`, `suggestion_accept`, `suggestion_reject` | `aquamark suggest add`, `accept`, `reject` |
-| `recipes_list`, `recipe_status` | `aquamark recipes list`, `status` |
+| `recipes_list`, `recipe_status`, `recipes_due` | `aquamark recipes list`, `status`, `due` |
 | `convert` | `aquamark convert` |
 
-There is no tool to approve a recipe, on purpose.
+There is no tool to approve a recipe, or to run one, on purpose.
 
 ## Worked examples
 

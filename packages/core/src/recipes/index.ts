@@ -13,6 +13,19 @@ import type { Recipe, RecipeBlock, RecipeErrorReason, RecipeParse, RunAction, Ru
 export { MAX_INSTRUCTIONS, MAX_NOTIFY, MAX_TIMES, parseEvery, parseNotify } from "./parse.js";
 export { TIME_ZONE_NAMES, TIME_ZONE_RELEASE, ZONE_UNSUPPORTED, checkRunZone, isTimeZone, zoneSupported } from "./zones.js";
 export { MAX_CREATED } from "./run.js";
+export { dueAt, scheduledAfter, scheduledAtOrBefore, scheduledTimes, type DueInput, type DueResult, type Schedule } from "./schedule.js";
+export {
+  VIOLATION_ORDER,
+  isDocumentPath,
+  judgeRun,
+  sidecarOf,
+  withoutNewMarkers,
+  type JudgeInput,
+  type JudgedFile,
+  type OutsideChange,
+  type Verdict,
+  type Violation,
+} from "./judge.js";
 
 /** The info string of a recipe fence. */
 export const RECIPE_INFO = "mica-recipe";

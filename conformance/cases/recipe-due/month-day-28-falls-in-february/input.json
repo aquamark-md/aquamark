@@ -1,0 +1,9 @@
+{
+  "area": "recipe-due",
+  "op": "due",
+  "recipe": "# Harbor status\n\n```mica-recipe\nevery: month-day 28\nby: 12:00\n---\nRefresh the status table.\n```\n",
+  "approved": "2026-01-01T00:00:00Z",
+  "last_run": "2026-01-28T12:05:00Z",
+  "now": "2026-03-01T00:00:00Z",
+  "name": "month-day 28 falls in february"
+}

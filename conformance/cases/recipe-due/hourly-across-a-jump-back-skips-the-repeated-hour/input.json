@@ -1,0 +1,9 @@
+{
+  "area": "recipe-due",
+  "op": "due",
+  "recipe": "# Harbor status\n\n```mica-recipe\nevery: day\nby: hourly\ntimezone: America/New_York\n---\nRefresh the status table.\n```\n",
+  "approved": "2026-02-20T10:00:00Z",
+  "last_run": "2026-11-01T05:00:05Z",
+  "now": "2026-11-01T06:30:00Z",
+  "name": "hourly across a jump back skips the repeated hour"
+}

@@ -35,9 +35,9 @@ current directory). Every path a tool takes is relative to that root, in
 POSIX form (`notes/Launch.md`). An absolute path, a path that climbs above
 the root (`../x.md`) and a symbolic link that leads outside it are all refused
 with the code `outside`. Nothing outside the root is read or written, with one
-exception that does not come from a tool argument: `recipe_status` and
-`recipes_list` read the approvals file in the user's config directory, as the
-command does (see the [command's README](../cli/README.md#approvals)).
+exception that does not come from a tool argument: `recipe_status`,
+`recipes_list` and `recipes_due` read the approvals file, and `recipes_due`
+also the run records, in the user's config directory, as the command does (see the [command's README](../cli/README.md#approvals)).
 
 ## Untrusted data
 
@@ -81,6 +81,7 @@ list of files or folders (`"."` for the whole tree).
 | `suggestion_reject` | `aquamark suggest reject` | `doc`, `thread`, `actor`, `via`? |
 | `recipes_list` | `aquamark recipes list` | `paths` |
 | `recipe_status` | `aquamark recipes status` | `doc` |
+| `recipes_due` | `aquamark recipes due` | `paths`, `at`? (RFC 3339) |
 | `convert` | `aquamark convert` | `doc`, `to: "criticmarkup"` or `from: "criticmarkup"`, `output`?, `actor`, `via`? |
 
 - `quote`, `after` and `before` are raw document text, Markdown syntax
@@ -134,7 +135,7 @@ Writes from another process (a second server, or the command) are handled as
 the command handles them: a document that changed since it was read is
 refused with `stale_document`, and thread lines are appended and read back.
 
-## No approval tool
+## No approval tool, no run tool
 
 There is deliberately no tool to approve a recipe. A recipe block stays inert
 until a person approves its exact text, and that approval is the person's own
@@ -142,6 +143,10 @@ act (spec 9.2): it must not be something an agent can do on their behalf,
 whatever a document or a comment asks. `recipe_status` and `recipes_list`
 report whether a block is approved; to approve one, a person runs
 `aquamark recipes approve <doc> --actor <name>` themselves.
+
+Nor is there a tool to run a recipe. `recipes_due` lists which recipes are
+due (spec 9.5) and changes nothing; running them is `aquamark recipes run`,
+which a person sets up in the operating system's scheduler.
 
 ## Resource and prompt
 
