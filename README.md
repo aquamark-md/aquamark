@@ -118,8 +118,9 @@ server.
 - **Markers** (spec 4): parsing, pairing, orphans, guards, and strip, shape,
   accept, reject and remove as pure functions.
 - **Placement** (spec 5): comment anchors and suggestions that respect tables,
-  code spans, code fences, math, front matter, HTML and component tags and
-  whole tokens, or refuse with a reason, and a guard before a marker that opens
+  code spans, code fences, math, front matter, HTML and component tags (also
+  over several lines of a block quote; an unclosed tag is refused) and whole
+  tokens, or refuse with a reason, and a guard before a marker that opens
   a line. Markers stay after a line's opening syntax: a heading's `#`, a
   quote's `>`, a list marker or a task box.
 - **Threads and sidecars** (spec 6 to 8): folding, every line kind, the
@@ -134,7 +135,10 @@ server.
   a run that broke one. Approvals, run records and locks are kept under the
   user's config directory, never in the tree.
 - **Links** (spec 10): every form, resolution inside a tree, heading and code
-  block fragments. Host id links report `needs_host`.
+  block fragments. A relative link to any file under the root resolves by
+  name, Markdown or not; `check` never reads a file that is not Markdown to
+  resolve one, and checks fragments only on Markdown documents. Host id links
+  report `needs_host`.
 - **Rendering profile** (spec 11): fences, alerts, footnotes, checkbox cells,
   math, the chart policy and table-break mending, as validation only.
 - **The command-line tool**: every command in its README, including
@@ -170,7 +174,6 @@ server.
 - **A runtime's own time zone data may lag the pinned list.** A recipe whose
   zone is on the list but that the runtime cannot compute stays valid; a run
   of it is skipped with `zone_unsupported` (spec 9.3).
-
 - **A marker at the start of a line needs a guard.** In the base syntax an
   HTML comment that opens a line starts an HTML block, so a renderer that does
   not know AquaMark shows that line's emphasis, links and code spans as
@@ -206,7 +209,16 @@ server.
   Accepting or rejecting it gives the right heading.
 - **Markdown only.** Markers are HTML comments, which files whose names end
   in `.mdx` do not accept. The tools refuse to write markers into such a
-  file, and `check` reports any marker found in one.
+  file, and `check` reports any marker found in one. Links to such a file
+  still resolve.
+- **Indented code blocks are not recognised.** Placement keeps markers out
+  of fenced code blocks, but not out of a block of lines indented by four
+  spaces, where a marker shows as literal text. Use a fenced code block in
+  documents under review.
+- **Text that looks like the start of a tag is treated as one.** At the end
+  of a paragraph, text such as `if a<b then` reads as the start of a tag that
+  never closes, and the tools refuse to place a marker in it
+  (`inside_tag`). Select text before the `<` instead.
 
 ## Development
 
