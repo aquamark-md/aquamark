@@ -149,7 +149,7 @@ export interface Actor {
   [key: string]: unknown;
 }
 
-/** The line kinds defined by spec 7.2 and 8.4. */
+/** The line kinds defined by spec 7.2 and 8.4. `claim` and `release` are experimental. */
 export type KnownLineKind =
   | "comment"
   | "edit"
@@ -160,7 +160,8 @@ export type KnownLineKind =
   | "reopen"
   | "accept"
   | "reject"
-  | "claim";
+  | "claim"
+  | "release";
 
 /** Keys every line has (spec 7.1). Unknown keys are kept as they were read. */
 export interface LineBase {
@@ -220,6 +221,11 @@ export interface ClaimLine extends LineBase {
   of: string;
   ttl_s: number;
 }
+/** Experimental (spec 8.4): ends the claim line `of`. */
+export interface ReleaseLine extends LineBase {
+  kind: "release";
+  of: string;
+}
 
 /** Any line of a known kind. */
 export type KnownLine =
@@ -232,7 +238,8 @@ export type KnownLine =
   | ReopenLine
   | AcceptLine
   | RejectLine
-  | ClaimLine;
+  | ClaimLine
+  | ReleaseLine;
 
 /** A line as read from `comments.jsonl`: a known kind, or any other object with the base keys. */
 export type ThreadLine = KnownLine | LineBase;
@@ -283,6 +290,8 @@ export interface FoldedThread {
   detached: DetachedLine | null;
   /** Every `claim` line, in file order. Use `activeClaim` to ask which is live. */
   claims: ClaimLine[];
+  /** Every `release` line, in file order. */
+  releases: ReleaseLine[];
 }
 
 /** The result of folding a whole `comments.jsonl`. */

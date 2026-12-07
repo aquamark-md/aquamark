@@ -29,6 +29,7 @@ import {
   type LineIssue,
   type Manifest,
   type ParsedLine,
+  type ReleaseLine,
   type SidecarLookup,
   type SidecarRef,
   type SuggestionKind,
@@ -78,6 +79,7 @@ const KNOWN_KINDS: ReadonlySet<string> = new Set<KnownLineKind>([
   "accept",
   "reject",
   "claim",
+  "release",
 ]);
 
 const THREAD_SHAPES: readonly ThreadShape[] = ["comment", "point", "insert", "delete", "replace"];
@@ -236,6 +238,7 @@ const KIND_RULES: Record<KnownLineKind, readonly KeyRule[]> = {
     { key: "of", type: "string", required: true },
     { key: "ttl_s", type: "number", required: true, format: (v) => isWhole(v) && v > 0 },
   ],
+  release: [{ key: "of", type: "string", required: true }],
 };
 
 function typeOk(rule: KeyRule, value: unknown): boolean {
@@ -324,7 +327,7 @@ export function fold(text: string): FoldResult {
   const threadFor = (token: string): FoldedThread => {
     let t = threads.get(token);
     if (!t) {
-      t = { token, comments: [], status: "open", decision: null, anchor: null, detached: null, claims: [] };
+      t = { token, comments: [], status: "open", decision: null, anchor: null, detached: null, claims: [], releases: [] };
       threads.set(token, t);
     }
     return t;
@@ -384,6 +387,9 @@ export function fold(text: string): FoldResult {
         break;
       case "claim":
         t.claims.push(line as ClaimLine);
+        break;
+      case "release":
+        t.releases.push(line as ReleaseLine);
         break;
     }
   }

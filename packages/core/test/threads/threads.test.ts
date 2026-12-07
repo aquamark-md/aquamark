@@ -147,6 +147,21 @@ describe("merge and claims", () => {
   });
 });
 
+describe("release lines", () => {
+  it("folds release lines into the thread, and checks that one names a claim", () => {
+    const tom = { name: "Tomas Brekke", via: "review-agent" };
+    const claim = { id: "kTom000020", thread: TOKEN, kind: "claim", ts: "2026-03-14T09:05:00Z", actor: tom, of: "cAna000020", ttl_s: 60 };
+    const release = { id: "rTom000020", thread: TOKEN, kind: "release", ts: "2026-03-14T09:05:10Z", actor: tom, of: "kTom000020" };
+    const text = [comment("cAna000020", "Question?"), claim, release].map((l) => serializeLine(l as ThreadLine)).join("");
+    const result = fold(text);
+    expect(result.unknown).toBe(0);
+    expect(result.threads[0]!.releases.map((r) => [r.id, r.of])).toEqual([["rTom000020", "kTom000020"]]);
+    expect(validateLine(release as ThreadLine)).toEqual([]);
+    const { of: _of, ...noOf } = release;
+    expect(validateLine(noOf as ThreadLine)).toEqual([{ key: "of", problem: "missing" }]);
+  });
+});
+
 describe("paths and manifests", () => {
   it("normalizes paths and refuses to climb above the root", () => {
     expect(normalizePath("a/./b//c")).toBe("a/b/c");
