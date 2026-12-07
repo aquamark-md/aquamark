@@ -106,8 +106,8 @@ server.
   direction loses.
 - **The MCP server**: the same operations as tools over stdio, plus the agent
   spec as a resource and a prompt.
-- **Conformance**: the reference implementation passes every case except two;
-  see [the report](conformance/reports/aquamark-js.md).
+- **Conformance**: the reference implementation passes every case, with no
+  expected failures; see [the report](conformance/reports/aquamark-js.md).
 - **Independence**: CI installs only the packed packages in a clean container
   with no network, runs a full review through them, and checks that they hold
   no host-specific code.
@@ -116,8 +116,6 @@ server.
 
 - **Nothing runs recipes.** The format declares them and the tools check and
   approve them; a runner that acts on a schedule is out of scope for 0.1.
-- **Two seed placement cases** select text their document does not contain;
-  they are listed as expected failures, not edited.
 - **Placement edge cases.** An insertion can put a marker at the start of a
   paragraph's continuation line, and a comment on the very first characters
   of a document leaves its marker opening the line; either can change how the

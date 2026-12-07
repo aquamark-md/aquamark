@@ -2,7 +2,7 @@
   "area": "placement",
   "op": "anchor",
   "doc": "# The `sync` step\n\nRun `reports/quarterly.py` now, then\n`sync` on the next line.\n\n```py\nquarterly = load()  # `not a span`\n```\n\n| Step | Command |\n|---|---|\n| 1 | Run `make all` first |",
-  "select": "atalogue.p",
+  "select": "uarterly.p",
   "point": false,
   "name": "inside a paragraph's code span widens to the span"
 }

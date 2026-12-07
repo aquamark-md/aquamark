@@ -44,9 +44,9 @@
     },
     "placement": {
       "cases": 45,
-      "pass": 43,
+      "pass": 45,
       "fail": 0,
-      "xfail": 2,
+      "xfail": 0,
       "xpass": 0,
       "unsupported": 0
     },
@@ -101,22 +101,13 @@
   },
   "total": {
     "cases": 577,
-    "pass": 575,
+    "pass": 577,
     "fail": 0,
-    "xfail": 2,
+    "xfail": 0,
     "xpass": 0,
     "unsupported": 0
   },
-  "expectedFailures": [
-    {
-      "id": "placement/a-point-inside-a-span-moves-before-its-backticks",
-      "reason": "The case selects \"illing/\", which does not occur in its document; the fixture text was renamed but the selection was not."
-    },
-    {
-      "id": "placement/inside-a-paragraph-s-code-span-widens-to-the-span",
-      "reason": "The case selects \"atalogue.p\", which does not occur in its document; the fixture text was renamed but the selection was not."
-    }
-  ],
+  "expectedFailures": [],
   "failures": [],
   "unsupported": []
 }
