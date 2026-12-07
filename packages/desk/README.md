@@ -76,6 +76,23 @@ nothing.
 - Opens the browser by starting the platform's opener directly, with no
   shell.
 
+## The hosted build
+
+`pnpm build` also writes a static build of the same app to `dist/hosted`,
+for a website. It is not part of the published package. Its first screen
+offers two things: **Open a folder**, which asks the browser to open a folder
+on your computer, and **Try the sample**, which copies a small sample folder
+into the browser's own storage. Nothing is uploaded, the page asks no other
+origin for anything, and it registers no service worker. Its content security
+policy is in the page itself, with trusted types enforced. Recipes are shown
+read-only there.
+
+The sample folder is [`sample/`](sample): four short documents about an
+invented project, with an open thread, a resolved thread, a suggested
+replacement waiting for a decision, a recipe and one broken link. It is made
+by `node scripts/make-sample.mjs`, through `@aquamark/core`'s own review
+functions.
+
 ## The preview
 
 Every document is treated as untrusted. The preview is built from the
