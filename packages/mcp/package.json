@@ -1,24 +1,35 @@
 {
   "name": "@aquamark/mcp",
   "version": "0.1.0",
-  "description": "Local MCP server over stdio exposing AquaMark review operations as tools.",
+  "description": "Local MCP server over stdio exposing AquaMark review operations as tools, with the one-page agent spec as a resource and a prompt.",
   "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "bin": {
-    "aquamark-mcp": "./dist/index.js"
+    "aquamark-mcp": "./bin/aquamark-mcp"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
+    "bin",
     "dist",
     "!dist/**/*.map"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "build": "node scripts/generate-meta.mjs && tsc -p tsconfig.json",
+    "typecheck": "node scripts/generate-meta.mjs && tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json"
   },
   "dependencies": {
-    "@aquamark/core": "workspace:*"
+    "@aquamark/cli": "workspace:*",
+    "@aquamark/core": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
   }
 }
