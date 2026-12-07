@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "1. Bread\n2) Rolls with seeds\n",
+  "select": "Rolls",
+  "point": false,
+  "token": "Gu4rdTok3n",
+  "name": "guard a comment on an ordered list item"
+}

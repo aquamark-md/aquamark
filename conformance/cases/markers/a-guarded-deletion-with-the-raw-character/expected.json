@@ -1,0 +1,30 @@
+{
+  "segments": [
+    {
+      "token": "Gu4rdTok3n",
+      "kind": "s-",
+      "inner": "Late "
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "Gu4rdTok3n"
+  ],
+  "stripped": "Orders close at noon.\nLate orders ship.",
+  "shape": {
+    "Gu4rdTok3n": {
+      "kind": "delete",
+      "deleted": "Late ",
+      "inserted": ""
+    }
+  },
+  "accept": {
+    "Gu4rdTok3n": "Orders close at noon.\norders ship."
+  },
+  "reject": {
+    "Gu4rdTok3n": "Orders close at noon.\nLate orders ship."
+  },
+  "remove": {
+    "Gu4rdTok3n": "Orders close at noon.\nLate orders ship."
+  }
+}

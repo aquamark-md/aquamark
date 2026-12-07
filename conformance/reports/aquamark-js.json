@@ -27,8 +27,8 @@
       "unsupported": 0
     },
     "markers": {
-      "cases": 16,
-      "pass": 16,
+      "cases": 28,
+      "pass": 28,
       "fail": 0,
       "xfail": 0,
       "xpass": 0,
@@ -43,8 +43,8 @@
       "unsupported": 0
     },
     "placement": {
-      "cases": 61,
-      "pass": 61,
+      "cases": 103,
+      "pass": 103,
       "fail": 0,
       "xfail": 0,
       "xpass": 0,
@@ -100,8 +100,8 @@
     }
   },
   "total": {
-    "cases": 606,
-    "pass": 606,
+    "cases": 660,
+    "pass": 660,
     "fail": 0,
     "xfail": 0,
     "xpass": 0,

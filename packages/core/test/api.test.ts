@@ -8,7 +8,7 @@ import * as core from "../src/index.js";
 
 const surface: Record<string, string[]> = {
   markers: ["isToken", "mintToken", "openMarker", "closeMarker", "scan", "strip", "shape", "accept", "reject", "remove"],
-  placement: ["anchorRange", "suggestionRange", "addComment", "addSuggestion", "PlacementError"],
+  placement: ["anchorRange", "suggestionRange", "addComment", "addSuggestion", "PlacementError", "unguardedMarkers", "addMissingGuards"],
   threads: [
     "parseLines",
     "fold",

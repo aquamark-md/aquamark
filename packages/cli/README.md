@@ -17,6 +17,7 @@ command takes `--actor <name>`, `--via <agent>` and `--json`.
 aquamark --version                          package version and format version, e.g. "aquamark 0.1.0 (format 0.1)"
 aquamark --help
 aquamark check <path>... [--json]
+aquamark repair <doc> --actor <name> [--json]
 aquamark comments list <doc> [--all] [--json]
 aquamark comments add <doc> --quote <text> [--occurrence <n>] --body <text> --actor <name> [--via <agent>]
 aquamark comments reply <doc> --thread <token> --body <text> --actor <name> [--via <agent>]
@@ -50,6 +51,15 @@ aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--v
   table's structure or a code span, and a suggestion that would cut a link,
   URL, code span or HTML comment takes the whole token. A suggestion inside
   another suggestion is refused.
+- **Guards.** A marker stays where the selection starts and ends, even at the
+  start of a line. When a marker the command writes begins a line's content
+  (only indentation, block-quote markers and a list marker before it) and
+  text follows it on that line, the command writes a guard, `&#8288;`, just
+  before it (spec 4.6 and 5): without it, a renderer that does not know
+  AquaMark would show that line's Markdown unformatted and split its
+  paragraph. Accept, reject and convert remove a marker's guard with it. The
+  command never adds or removes the guard of a marker it is not writing or
+  removing; `repair` does that, when asked.
 - **One edit at a time.** A command that changes a document re-reads it just
   before writing and refuses with `stale_document` if it changed since the
   command read it (spec 8.5). The document is written first, then the thread
@@ -82,7 +92,7 @@ writes print the token and what happened, for example `q7Lw2RtY9pXa resolved`.
 
 | Code | Meaning |
 |---|---|
-| 0 | Success; for `check`, no problems |
+| 0 | Success; for `check`, no problems (warnings alone do not fail) |
 | 1 | Problems found (`check`), or the operation was refused or failed |
 | 2 | Usage error: unknown command or option, missing actor, missing or contradictory options |
 
@@ -147,7 +157,8 @@ change. `shape` is present for new and decided suggestions and new comments.
 ### `check --json`
 
 ```json
-{"documents": 3, "sidecars": 1, "problems": [{"file": "notes/Launch.md", "line": 12, "code": "broken_link", "detail": null}]}
+{"documents": 3, "sidecars": 1, "problems": [{"file": "notes/Launch.md", "line": 12, "code": "broken_link", "detail": null}],
+ "warnings": [{"file": "notes/Launch.md", "line": 4, "code": "unguarded_marker", "detail": null}]}
 ```
 
 `line` is 1-based, or null for a problem with a whole file. `detail` is a
@@ -170,10 +181,32 @@ machine-readable class (a parse reason, a chart violation), never content.
 | `unknown_section` | document | A link to a heading or code block that does not exist |
 | `chart_policy` | document | A `vega-lite` fence breaks the chart policy; `detail` is the violation |
 
+Warnings are listed apart from problems and never make `check` fail: the
+file is valid, but a tool should fix it. Without `--json`, a warning's line
+reads `notes/Launch.md:4: warning: unguarded_marker`, and the summary on
+standard error counts problems and warnings.
+
+| Warning | File | Meaning |
+|---|---|---|
+| `unguarded_marker` | document | A marker that begins a line's content, with text after it on that line, has no guard (spec 4.6, spec 5 rule 7). `repair` adds it. |
+
 Host id links (`mica://doc/...`) need a host and are not problems; nor are
 unsupported link forms. Folders are walked for `.md` files, skipping hidden
 folders (the sidecar folder among them) and `node_modules`; every sidecar in a
 visited folder is checked.
+
+### `repair`
+
+`aquamark repair <doc> --actor <name>` adds a guard before every marker of the
+document that needs one and has none, whoever wrote it, and changes nothing
+else: no other byte of the document, and no thread line. It needs `--actor`,
+like every write, and refuses with `stale_document` if the document changed
+while it ran. It reports what it changed by count only, as `2 guards added`
+or `no guards missing`; with `--json`:
+
+```json
+{"doc": "notes/Launch.md", "guardsAdded": 2, "documentChanged": true}
+```
 
 ### `recipes status --json` and `recipes list --json`
 

@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "Orders close &#8288;<!--/mica:c:AlphaTok3n--> at noon.\n<!--/mica:c:AlphaTok3n-->Late orders ship.\n",
+  "name": "guards are not needed for a close marker that is not a marker"
+}

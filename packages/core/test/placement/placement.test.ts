@@ -5,7 +5,15 @@
  */
 import { describe, expect, it } from "vitest";
 import { accept, reject, scan, shape, strip } from "../../src/markers/index.js";
-import { PlacementError, addComment, addSuggestion, anchorRange, suggestionRange } from "../../src/placement/index.js";
+import {
+  PlacementError,
+  addComment,
+  addMissingGuards,
+  addSuggestion,
+  anchorRange,
+  suggestionRange,
+  unguardedMarkers,
+} from "../../src/placement/index.js";
 import { AquaMarkError, type PlacementRefusal, type Range } from "../../src/types.js";
 
 const T = "Pl4ceTok3n";
@@ -243,44 +251,91 @@ describe("addComment", () => {
     expect(scan(out.text).tokens).toEqual([T, U]);
   });
 
-  it("moves an open marker off the start of a paragraph", () => {
+  it("guards an open marker at the start of a paragraph and leaves it there", () => {
     const doc = "First paragraph.\n\nSecond paragraph.";
     const out = addComment(doc, sel(doc, "Second"), T);
-    expect(out.text).toBe(`First paragraph.<!--mica:c:${T}-->\n\nSecond<!--/mica:c:${T}--> paragraph.`);
-    expect(out.text.slice(out.range.start, out.range.end)).toBe("\n\nSecond");
+    expect(out.text).toBe(`First paragraph.\n\n&#8288;<!--mica:c:${T}-->Second<!--/mica:c:${T}--> paragraph.`);
+    expect(out.text.slice(out.range.start, out.range.end)).toBe("Second");
     expect(strip(out.text)).toBe(doc);
   });
 
-  it("moves an open marker off a list item's or quote's first character", () => {
+  it("guards an open marker at a list item's or quote's first character", () => {
     const list = "- one\n- two";
-    expect(addComment(list, sel(list, "two"), T).text).toBe(`- one<!--mica:c:${T}-->\n- two<!--/mica:c:${T}-->`);
+    expect(addComment(list, sel(list, "two"), T).text).toBe(`- one\n- &#8288;<!--mica:c:${T}-->two<!--/mica:c:${T}-->`);
+    const ordered = "1. one\n2) two";
+    expect(addComment(ordered, sel(ordered, "two"), T).text).toBe(`1. one\n2) &#8288;<!--mica:c:${T}-->two<!--/mica:c:${T}-->`);
     const quote = "> one\n>\n> two";
-    expect(addComment(quote, sel(quote, "two"), T).text).toBe(`> one<!--mica:c:${T}-->\n>\n> two<!--/mica:c:${T}-->`);
+    expect(addComment(quote, sel(quote, "two"), T).text).toBe(`> one\n>\n> &#8288;<!--mica:c:${T}-->two<!--/mica:c:${T}-->`);
+    const nested = "> - one\n>   two";
+    expect(addComment(nested, sel(nested, "two"), T).text).toBe(`> - one\n>   &#8288;<!--mica:c:${T}-->two<!--/mica:c:${T}-->`);
   });
 
-  it("keeps a hard break's trailing spaces and backslash after the marker", () => {
+  it("leaves a hard break's trailing spaces and backslash on the line before", () => {
     const spaces = "line one  \nline two";
-    expect(addComment(spaces, sel(spaces, "line two"), T).text).toBe(`line one<!--mica:c:${T}-->  \nline two<!--/mica:c:${T}-->`);
+    expect(addComment(spaces, sel(spaces, "line two"), T).text).toBe(`line one  \n&#8288;<!--mica:c:${T}-->line two<!--/mica:c:${T}-->`);
     const slash = "line one\\\nline two";
-    expect(addComment(slash, sel(slash, "line two"), T).text).toBe(`line one<!--mica:c:${T}-->\\\nline two<!--/mica:c:${T}-->`);
+    expect(addComment(slash, sel(slash, "line two"), T).text).toBe(`line one\\\n&#8288;<!--mica:c:${T}-->line two<!--/mica:c:${T}-->`);
   });
 
-  it("uses a blank line when the line before is a fence", () => {
+  it("guards the marker after a fence instead of using a blank line", () => {
     const doc = "```\ncode\n```\n\nText here.";
     const out = addComment(doc, sel(doc, "Text"), T);
-    expect(out.text).toBe(`\`\`\`\ncode\n\`\`\`\n<!--mica:c:${T}-->\nText<!--/mica:c:${T}--> here.`);
+    expect(out.text).toBe(`\`\`\`\ncode\n\`\`\`\n\n&#8288;<!--mica:c:${T}-->Text<!--/mica:c:${T}--> here.`);
     expect(strip(out.text)).toBe(doc);
   });
 
-  it("leaves the marker at the very start of a document", () => {
+  it("guards the marker at the very start of a document", () => {
     const doc = "Start here.";
-    expect(addComment(doc, sel(doc, "Start"), T).text).toBe(`<!--mica:c:${T}-->Start<!--/mica:c:${T}--> here.`);
+    const out = addComment(doc, sel(doc, "Start"), T);
+    expect(out.text).toBe(`&#8288;<!--mica:c:${T}-->Start<!--/mica:c:${T}--> here.`);
+    expect(out.text.slice(out.range.start, out.range.end)).toBe("Start");
   });
 
-  it("moves a close marker off the start of a line", () => {
+  it("guards a close marker that stays at the start of a line", () => {
     const doc = "Alpha beta.\n\nGamma.";
     const out = addComment(doc, sel(doc, "beta.\n\n"), T);
-    expect(out.text).toBe(`Alpha <!--mica:c:${T}-->beta.<!--/mica:c:${T}-->\n\nGamma.`);
+    expect(out.text).toBe(`Alpha <!--mica:c:${T}-->beta.\n\n&#8288;<!--/mica:c:${T}-->Gamma.`);
+    expect(out.text.slice(out.range.start, out.range.end)).toBe("beta.\n\n");
+    expect(scan(out.text).segments[0]?.inner).toBe("beta.\n\n");
+  });
+
+  it("guards only the open marker of a point comment at a line's start", () => {
+    const doc = "Alpha.\nGamma.";
+    const out = addComment(doc, sel(doc, "Gamma", true), T);
+    expect(out.text).toBe(`Alpha.\n&#8288;<!--mica:c:${T}--><!--/mica:c:${T}-->Gamma.`);
+    expect(out.range.start).toBe(out.range.end);
+    expect(out.text.slice(0, out.range.start)).toBe(`Alpha.\n&#8288;<!--mica:c:${T}-->`);
+  });
+
+  it("writes no guard for a marker alone on its line", () => {
+    const doc = "One.\n\nTwo.";
+    const out = addComment(doc, { start: 5, end: doc.indexOf("Two") + 3 }, T);
+    expect(out.text).toBe(`One.\n<!--mica:c:${T}-->\nTwo<!--/mica:c:${T}-->.`);
+    const end = addComment(doc, { start: 0, end: 5 }, T);
+    expect(end.text).toBe(`&#8288;<!--mica:c:${T}-->One.\n<!--/mica:c:${T}-->\nTwo.`);
+  });
+
+  it("writes no guard for a marker that does not begin a line's content", () => {
+    const cases: [string, string][] = [
+      ["Say one thing.", "one"],
+      ["# Heading one", "Heading"],
+      ["- [ ] one task", "one"],
+      ["| one | two |\n| --- | --- |", "one"],
+      ["Line one\n**bold** two", "bold"],
+    ];
+    for (const [doc, select] of cases) {
+      const out = addComment(doc, sel(doc, select), T);
+      expect(out.text).not.toContain("&#8288;");
+      expect(strip(out.text)).toBe(doc);
+    }
+  });
+
+  it("leaves another marker's missing guard alone", () => {
+    const doc = `<!--mica:c:${U}-->Start<!--/mica:c:${U}--> here.\nNext line.`;
+    const out = addComment(doc, sel(doc, "here"), T);
+    expect(out.text.startsWith(`<!--mica:c:${U}-->`)).toBe(true);
+    const before = addComment(doc, { start: 0, end: 0 }, T);
+    expect(before.text.startsWith(`&#8288;<!--mica:c:${T}--><!--/mica:c:${T}--><!--mica:c:${U}-->`)).toBe(true);
   });
 
   it("keeps markers off a backslash that would escape them", () => {
@@ -302,7 +357,7 @@ describe("addComment", () => {
     const doc = "Intro.\n\n```sh\nbake --all\n```\n\nOutro.";
     const out = addComment(doc, sel(doc, "Intro.\n\n```sh\nbake --all\n```\n\nOutro"), T);
     expect(strip(out.text)).toBe(doc);
-    expect(out.text.startsWith(`<!--mica:c:${T}-->Intro.`)).toBe(true);
+    expect(out.text.startsWith(`&#8288;<!--mica:c:${T}-->Intro.`)).toBe(true);
   });
 
   it("refuses when a marker would open a table row without a leading pipe", () => {
@@ -457,5 +512,101 @@ describe("addSuggestion", () => {
     expect(refusal(() => addSuggestion(doc, { start: 5, end: 500 }, "x", T))).toBe("out_of_bounds");
     const used = `a<!--mica:c:${T}-->b<!--/mica:c:${T}-->`;
     expect(refusal(() => addSuggestion(used, { start: 0, end: 1 }, "x", T))).toBe("error:token_in_use");
+  });
+});
+
+describe("addSuggestion: guards (spec 5, rule 7)", () => {
+  const G = "&#8288;";
+  const pair = (kind: "s+" | "s-", inner: string): string => `<!--mica:${kind}:${T}-->${inner}<!--/mica:s:${T}-->`;
+
+  it("guards each shape that begins a line, and decides back to the original", () => {
+    const doc = "Line one\nline two";
+    const rep = addSuggestion(doc, sel(doc, "line"), "Line", T);
+    expect(rep.text).toBe(`Line one\n${G}${pair("s-", "line")}${pair("s+", "Line")} two`);
+    expect(rep.text.slice(rep.range.start, rep.range.end)).toBe("Line");
+    expect(accept(rep.text, T)).toBe("Line one\nLine two");
+    expect(reject(rep.text, T)).toBe(doc);
+    const ins = addSuggestion(doc, sel(doc, "line", true), "new ", T);
+    expect(ins.text).toBe(`Line one\n${G}${pair("s+", "new ")}line two`);
+    expect(ins.text.slice(ins.range.start, ins.range.end)).toBe("new ");
+    expect(reject(ins.text, T)).toBe(doc);
+    const del = addSuggestion(doc, sel(doc, "line "), "", T);
+    expect(del.text).toBe(`Line one\n${G}${pair("s-", "line ")}two`);
+    expect(del.text.slice(del.range.start, del.range.end)).toBe("line ");
+    expect(accept(del.text, T)).toBe("Line one\ntwo");
+  });
+
+  it("guards a suggestion at the start of a document, a list item and a quote", () => {
+    const start = "Draft figures.";
+    expect(addSuggestion(start, sel(start, "Draft"), "Final", T).text).toBe(`${G}${pair("s-", "Draft")}${pair("s+", "Final")} figures.`);
+    const list = "- one\n- two";
+    expect(addSuggestion(list, sel(list, "two", true), "and ", T).text).toBe(`- one\n- ${G}${pair("s+", "and ")}two`);
+    const quote = "> one\n> two";
+    expect(addSuggestion(quote, sel(quote, "two"), "", T).text).toBe(`> one\n> ${G}${pair("s-", "two")}`);
+  });
+
+  it("guards the close of a deletion that ends at a line's start", () => {
+    const doc = "One.\nTwo.";
+    const out = addSuggestion(doc, sel(doc, ".\n"), "", T);
+    expect(out.text).toBe(`One${pair("s-", ".\n").replace(`<!--/mica`, `${G}<!--/mica`)}Two.`);
+    expect(accept(out.text, T)).toBe("OneTwo.");
+    expect(reject(out.text, T)).toBe(doc);
+  });
+
+  it("writes no guard for a marker alone on its line or in the middle of one", () => {
+    const doc = "One.\n\nTwo.";
+    expect(addSuggestion(doc, { start: 5, end: 5 }, "\nNew.\n", T).text).toBe(`One.\n${pair("s+", "\nNew.\n")}\nTwo.`);
+    const mid = "Bake at low heat.";
+    expect(addSuggestion(mid, sel(mid, "low"), "high", T).text).not.toContain(G);
+  });
+});
+
+describe("unguardedMarkers and addMissingGuards", () => {
+  const G = "&#8288;";
+  const c = (tok: string, inner: string): string => `<!--mica:c:${tok}-->${inner}<!--/mica:c:${tok}-->`;
+
+  it("finds a marker that begins a line's content with text after it", () => {
+    const doc = `${c(T, "One")} two.\n- ${c(U, "Three")}\n> four`;
+    expect(unguardedMarkers(doc)).toEqual([0, doc.indexOf(`<!--mica:c:${U}`)]);
+    const fixed = addMissingGuards(doc);
+    expect(fixed.added).toBe(2);
+    expect(fixed.text).toBe(`${G}${c(T, "One")} two.\n- ${G}${c(U, "Three")}\n> four`);
+    expect(unguardedMarkers(fixed.text)).toEqual([]);
+    expect(strip(fixed.text)).toBe(strip(doc));
+  });
+
+  it("counts either form of guard, and leaves guarded markers alone", () => {
+    for (const g of [G, "\u2060"]) {
+      const doc = `${g}${c(T, "One")} two.`;
+      expect(unguardedMarkers(doc)).toEqual([]);
+      expect(addMissingGuards(doc)).toEqual({ text: doc, added: 0 });
+    }
+  });
+
+  it("skips markers alone on a line, inside a line, in code and in display math", () => {
+    const docs = [
+      `One.\n<!--mica:c:${T}-->\nTwo<!--/mica:c:${T}-->.`,
+      `Say ${c(T, "one")} thing.`,
+      `# ${c(T, "Title")}`,
+      "```\n" + c(T, "code") + "\n```",
+      `$$\n${c(T, "x^2")}\n$$`,
+      `Text <!--/mica:c:${T}--> here\n<!--/mica:c:${T}-->more`,
+    ];
+    for (const doc of docs) expect(unguardedMarkers(doc)).toEqual([]);
+  });
+
+  it("finds a close marker and an orphan that begin a line", () => {
+    const doc = `<!--mica:c:${T}-->One.\n<!--/mica:c:${T}-->Two.\n<!--mica:c:${U}-->Three.`;
+    expect(unguardedMarkers(doc)).toEqual([0, doc.indexOf(`<!--/mica`), doc.indexOf(`<!--mica:c:${U}`)]);
+  });
+
+  it("guards only the first of several markers that open a line", () => {
+    const doc = `<!--mica:c:${T}--><!--/mica:c:${T}-->Text.`;
+    expect(unguardedMarkers(doc)).toEqual([0]);
+  });
+
+  it("keeps CRLF line endings", () => {
+    const doc = `One.\r\n${c(T, "Two")}\r\n`;
+    expect(addMissingGuards(doc).text).toBe(`One.\r\n${G}${c(T, "Two")}\r\n`);
   });
 });

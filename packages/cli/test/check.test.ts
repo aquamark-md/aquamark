@@ -19,7 +19,7 @@ describe("check", () => {
     sb = sandbox(CLEAN);
     const r = await run(sb, ["check", "docs", "--json"]);
     expect(r.code).toBe(0);
-    expect(JSON.parse(r.stdout)).toEqual({ documents: 2, sidecars: 1, problems: [] });
+    expect(JSON.parse(r.stdout)).toEqual({ documents: 2, sidecars: 1, problems: [], warnings: [] });
     const text = await run(sb, ["check", "."]);
     expect(text.code).toBe(0);
     expect(text.stderr).toBe("2 documents checked, no problems\n");
@@ -100,6 +100,37 @@ describe("check", () => {
     expect((JSON.parse(r.stdout) as ops.CheckResult).problems).toEqual([
       { file: ".mica/k1/comments/comments.jsonl", line: null, code: "file_too_large", detail: null },
     ]);
+  });
+
+  it("warns about a marker that needs a guard, without failing", async () => {
+    sb = sandbox({
+      "Notes.md":
+        "Orders close at noon.\n<!--mica:c:Unguard001-->Late orders<!--/mica:c:Unguard001--> ship.\n\n" +
+        "- &#8288;<!--mica:s+:Guarded001-->New <!--/mica:s:Guarded001-->rolls\n" +
+        "- <!--mica:s-:Unguard002-->Old <!--/mica:s:Unguard002-->buns\n\n" +
+        "Say <!--mica:c:Inline0001-->this<!--/mica:c:Inline0001--> inline.\n",
+    });
+    const r = await run(sb, ["check", "Notes.md", "--json"]);
+    expect(r.code).toBe(0);
+    const result = JSON.parse(r.stdout) as ops.CheckResult;
+    expect(result.problems).toEqual([]);
+    expect(result.warnings).toEqual([
+      { file: "Notes.md", line: 2, code: "unguarded_marker", detail: null },
+      { file: "Notes.md", line: 5, code: "unguarded_marker", detail: null },
+    ]);
+    const text = await run(sb, ["check", "Notes.md"]);
+    expect(text.code).toBe(0);
+    expect(text.stdout).toBe("Notes.md:2: warning: unguarded_marker\nNotes.md:5: warning: unguarded_marker\n");
+    expect(text.stderr).toBe("1 document checked, no problems, 2 warnings\n");
+    expect(text.stdout + text.stderr).not.toContain("Late orders");
+  });
+
+  it("lists problems and warnings together by line, and still fails on a problem", async () => {
+    sb = sandbox({ "Notes.md": "<!--mica:c:Unguard001-->Late<!--/mica:c:Unguard001--> orders.\n\nAn orphan <!--mica:c:Orphan0001--> here.\n" });
+    const text = await run(sb, ["check", "Notes.md"]);
+    expect(text.code).toBe(1);
+    expect(text.stdout).toBe("Notes.md:1: warning: unguarded_marker\nNotes.md:3: orphan_marker\n");
+    expect(text.stderr).toBe("1 document checked, 1 problem, 1 warning\n");
   });
 
   it("exits 2 on a usage error and 1 on a missing path, from a real process", async () => {

@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "Orders close &#8288;<!--/mica:c:Gu4rdTok3n--> at noon.",
+  "offsets": true,
+  "query": [
+    "Gu4rdTok3n"
+  ],
+  "name": "a guard before a close marker that is not a marker is text"
+}

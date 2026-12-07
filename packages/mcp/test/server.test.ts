@@ -19,6 +19,7 @@ const NAME = fs.readFileSync(path.join(REPO, "NAME"), "utf8").trim();
 
 const TOOLS = [
   "check",
+  "repair",
   "comments_list",
   "comment_add",
   "comment_reply",
@@ -31,7 +32,7 @@ const TOOLS = [
   "recipe_status",
   "convert",
 ];
-const WRITES = ["comment_add", "comment_reply", "comment_resolve", "comment_reopen", "suggestion_add", "suggestion_accept", "suggestion_reject"];
+const WRITES = ["repair", "comment_add", "comment_reply", "comment_resolve", "comment_reopen", "suggestion_add", "suggestion_accept", "suggestion_reject"];
 
 const LAUNCH = "# Launch\n\nThe launch moves to the second week of May.\n\nThe venue holds two hundred guests.\n";
 
@@ -296,6 +297,25 @@ describe("a review through two processes", () => {
     expect(short.data.text).toBe(back.data.text);
     const unknown = await call(s, "convert", { doc: "notes/Draft.md", to: "html" });
     expect(unknown.isError).toBe(true);
+  });
+
+  it("warns about a missing guard in check, and adds it with repair", async () => {
+    const doc = "# Notes\n\n<!--mica:c:Unguard001-->Late orders<!--/mica:c:Unguard001--> ship on Monday.\n";
+    const t = sandbox({ "notes/Orders.md": doc });
+    const s = await connect(t.root, t.config);
+    const checked = await call(s, "check", { paths: ["notes"] });
+    expect(checked.isError).toBe(false);
+    expect(checked.data.problems).toEqual([]);
+    expect(checked.data.warnings).toEqual([{ file: "notes/Orders.md", line: 3, code: "unguarded_marker", detail: null }]);
+    const refused = await call(s, "repair", { doc: "notes/Orders.md" });
+    expect(refused.isError).toBe(true);
+    expect(t.read("notes/Orders.md")).toBe(doc);
+    const repaired = await call(s, "repair", { doc: "notes/Orders.md", actor: "Ines Okafor" });
+    expect(repaired.isError).toBe(false);
+    expect(repaired.data).toEqual({ doc: "notes/Orders.md", guardsAdded: 1, documentChanged: true });
+    expect(t.read("notes/Orders.md")).toBe(doc.replace("<!--mica:c:", "&#8288;<!--mica:c:"));
+    expect((await call(s, "check", { paths: ["notes"] })).data.warnings).toEqual([]);
+    expect(s.errors).toEqual([]);
   });
 });
 

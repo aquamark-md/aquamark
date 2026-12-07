@@ -7,8 +7,8 @@
  * marker pair would enclose. The write functions apply the range rules, insert
  * markers and throw a `PlacementError` when no placement satisfies spec 5.
  */
-import { AquaMarkError, type MarkerKind, type PlacedEdit, type PlacementRefusal, type Range } from "../types.js";
-import { closeMarker, hasMarkerShape, isToken, openMarker, scan } from "../markers/index.js";
+import { AquaMarkError, type PlacedEdit, type PlacementRefusal, type Range } from "../types.js";
+import { GUARD, closeMarker, hasMarkerShape, isToken, markerHits, openMarker, scan } from "../markers/index.js";
 import {
   analyse,
   documentTokens,
@@ -290,75 +290,81 @@ function inLiteral(s: Structure, math: MathRegion[], p: number): boolean {
   );
 }
 
-const SETEXT_OR_BREAK = /^[ \t>]*(?:(?:[-*_][ \t]*){3,}|=+[ \t]*|-+[ \t]*)$/;
-const HEADING_CLOSE = /^[ \t>]*#{1,6}(?:[ \t].*)?[ \t]#+[ \t]*$/;
-
-/** True when a marker written at the end of the line ending at `q` would change how it renders. */
-function unsafeLineEnd(s: Structure, math: MathRegion[], q: number, body: string): boolean {
-  return (
-    s.fences.some((f) => f.start <= q && q <= f.end) ||
-    s.tables.some((t) => t.start <= q && q <= t.end) ||
-    math.some((m) => m.kind !== "inline" && m.extentStart <= q && q <= m.end) ||
-    SETEXT_OR_BREAK.test(body) ||
-    HEADING_CLOSE.test(body)
-  );
-}
-
-/**
- * Where a marker that would open a line can go instead: the end of the last
- * line before it that is not blank, or failing that a blank line between.
- * Null when there is no such place.
- */
-function placeBeforeLine(s: Structure, math: MathRegion[], p: number): number | null {
+/** A marker in a table row at the start of a line's content would open the row: refuse it. */
+function refuseRowStart(s: Structure, math: MathRegion[], p: number): void {
   const doc = s.text;
-  let ls = lineStartOf(doc, p);
-  let blank: number | null = null;
-  while (ls > 0) {
-    let q = ls - 1;
-    if (doc[q - 1] === "\r") q--;
-    const pls = lineStartOf(doc, q);
-    const body = doc.slice(pls, q);
-    if (isContainerPrefix(body)) {
-      if (blank === null) blank = q;
-      ls = pls;
-      continue;
-    }
-    if (unsafeLineEnd(s, math, q, body)) return blank;
-    // A hard break's trailing spaces, or its backslash, stay after the marker.
-    while (q > pls && (doc[q - 1] === " " || doc[q - 1] === "\t")) q--;
-    if (oddBackslashesBefore(doc, q)) q--;
-    return q;
+  if (atLineContentStart(doc, p) && lineEndAt(doc, p) > p && !inLiteral(s, math, p) && tableAt(s.tables, p, true)) {
+    throw new PlacementError("table_structure", "a marker would open a table row");
   }
-  return blank;
 }
 
 /**
- * A marker at the start of a line's content would begin an HTML block and
- * change how the line renders. Move such a marker to the end of the line
- * before, and keep markers off a backslash that would escape them.
+ * Keep a comment's markers off a backslash that would escape them, and out
+ * of a table row's start. The markers otherwise stay where the selection
+ * starts and ends, even at the start of a line: a guard (spec 5, rule 7)
+ * keeps such a line rendering as it did.
  */
-function guardComment(s: Structure, math: MathRegion[], r: Span): Span {
+function settleComment(s: Structure, math: MathRegion[], r: Span): Span {
   const doc = s.text;
   let { start, end } = r;
   const point = start === end;
-  const needsMove = (p: number): boolean =>
-    atLineContentStart(doc, p) && lineEndAt(doc, p) > p && !inLiteral(s, math, p);
-
-  if (needsMove(start)) {
-    if (tableAt(s.tables, start, true)) throw new PlacementError("table_structure", "a marker would open a table row");
-    const q = placeBeforeLine(s, math, start);
-    if (q !== null) start = q;
-  }
+  refuseRowStart(s, math, start);
   if (oddBackslashesBefore(doc, start) && !inLiteral(s, math, start)) start--;
   if (point) return { start, end: start };
-
-  if (needsMove(end)) {
-    if (tableAt(s.tables, end, true)) throw new PlacementError("table_structure", "a marker would open a table row");
-    const q = placeBeforeLine(s, math, end);
-    if (q !== null && q >= start) end = q;
-  }
+  refuseRowStart(s, math, end);
   if (end - 1 >= start && oddBackslashesBefore(doc, end) && !inLiteral(s, math, end)) end--;
   return { start, end };
+}
+
+/** A marker just written: where it is in the new text, and where it went in the old one. */
+interface Written {
+  /** Offset of its first character in the new text. */
+  at: number;
+  /** Offset just past it in the new text. */
+  end: number;
+  /** The offset in the original document it was written at. */
+  orig: number;
+}
+
+/** The spans of the markers of `text`, each with its guard if it has one. */
+function hitSpans(text: string): Span[] {
+  return markerHits(text).map((h) => ({ start: h.start, end: h.end }));
+}
+
+/**
+ * True when document text follows `p` on its line: something other than white
+ * space, markers and their guards (spec 5, rule 7).
+ */
+function textFollows(text: string, p: number, spans: Span[]): boolean {
+  const lineEnd = lineEndAt(text, p);
+  let at = p;
+  for (const m of spans) {
+    if (m.end <= at || m.start >= lineEnd) continue;
+    if (/\S/.test(text.slice(at, Math.max(at, m.start)))) return true;
+    at = Math.max(at, m.end);
+  }
+  return /\S/.test(text.slice(at, lineEnd));
+}
+
+/** True when a marker at `at` (ending at `end`) begins its line's content and document text follows it. */
+function needsGuard(text: string, at: number, end: number, spans: Span[]): boolean {
+  return atLineContentStart(text, at) && textFollows(text, end, spans);
+}
+
+/**
+ * Write a guard before each marker just written that begins its line's
+ * content with document text after it (spec 5, rule 7), and move the
+ * returned range past the guards before it. Other markers are left alone.
+ */
+function withGuards(s: Structure, math: MathRegion[], placed: PlacedEdit, written: Written[]): PlacedEdit {
+  const spans = hitSpans(placed.text);
+  const need = written.filter((w) => !inLiteral(s, math, w.orig) && needsGuard(placed.text, w.at, w.end, spans));
+  if (need.length === 0) return placed;
+  let text = placed.text;
+  for (const w of [...need].sort((a, b) => b.at - a.at)) text = text.slice(0, w.at) + GUARD + text.slice(w.at);
+  // A guard goes before its marker, so it moves only what lies after the marker's start.
+  const shift = (q: number): number => q + GUARD.length * need.filter((w) => w.at < q).length;
+  return { text, range: { start: shift(placed.range.start), end: shift(placed.range.end) }, token: placed.token };
 }
 
 function refuseCodeBlocks(s: Structure, positions: number[]): void {
@@ -377,9 +383,10 @@ function refuseCodeBlocks(s: Structure, positions: number[]): void {
  * Wrap a range in a comment anchor pair for `token`, after `anchorRange`.
  * A point becomes a point comment.
  *
- * A marker is never written at the start of a line's content, where it would
- * begin an HTML block: it moves to the end of the line before (past any blank
- * lines), and the anchored range then starts or ends with that line break.
+ * The markers stay where the range starts and ends. One that begins a line's
+ * content, with document text after it on that line, gets a guard
+ * (`&#8288;`, spec 5 rule 7), so the line does not become an HTML block.
+ * The returned `range` excludes guards as well as markers.
  *
  * @throws PlacementError when the anchor cannot be placed under spec 5:
  *   `out_of_bounds` for a bad range, `inside_code_block` when an end lies in
@@ -390,12 +397,16 @@ export function addComment(doc: string, range: Range, token: string): PlacedEdit
   checkInputs(doc, range, token);
   const s = analyse(doc);
   const math = mathRegions(s);
-  const r = guardComment(s, math, anchorRangeIn(s, math, range));
+  const r = settleComment(s, math, anchorRangeIn(s, math, range));
   refuseCodeBlocks(s, [r.start, r.end]);
   const open = openMarker("c", token);
   const close = closeMarker("c", token);
   const text = doc.slice(0, r.start) + open + doc.slice(r.start, r.end) + close + doc.slice(r.end);
-  return { text, range: { start: r.start + open.length, end: r.end + open.length }, token };
+  const closeAt = r.end + open.length;
+  return withGuards(s, math, { text, range: { start: r.start + open.length, end: closeAt }, token }, [
+    { at: r.start, end: r.start + open.length, orig: r.start },
+    { at: closeAt, end: closeAt + close.length, orig: r.end },
+  ]);
 }
 
 /** The region each pending suggestion covers, markers included. */
@@ -441,7 +452,9 @@ function refuseTables(s: Structure, w: Span, inserted: string): void {
  * the `s+` pair holds the whole new token.
  *
  * The returned `range` covers the inserted text (for a deletion, the deleted
- * text) inside the new document, markers excluded.
+ * text) inside the new document, markers and guards excluded. A marker that
+ * begins a line's content, with document text after it on that line, gets a
+ * guard (spec 5, rule 7).
  *
  * @throws PlacementError `inside_suggestion` if the range touches an existing
  *   suggestion (spec 5.6), or another refusal under spec 5: `out_of_bounds`,
@@ -468,36 +481,66 @@ export function addSuggestion(doc: string, range: Range, replacement: string, to
   }
   refuseCodeBlocks(s, [w.start, w.end]);
 
-  const unmark = (t: string): string => t.replace(/<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g, "");
+  const unmark = (t: string): string => t.replace(/(?:&#8288;|\u2060)?<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g, "");
   const deleted = doc.slice(w.start, w.end);
   const inserted = unmark(doc.slice(w.start, r.start)) + replacement + unmark(doc.slice(r.end, w.end));
   refuseTables(s, w, inserted);
   if (deleted === inserted) throw new PlacementError("empty_range", "the suggestion changes nothing");
 
-  const before = doc.slice(0, w.start);
-  const after = doc.slice(w.end);
-  const pair = (kind: MarkerKind, inner: string): string => openMarker(kind, token) + inner + closeMarker("s", token);
-  if (deleted === "") {
-    const open = openMarker("s+", token);
-    return {
-      text: before + pair("s+", inserted) + after,
-      range: { start: w.start + open.length, end: w.start + open.length + inserted.length },
-      token,
-    };
-  }
-  if (inserted === "") {
-    const open = openMarker("s-", token);
-    return {
-      text: before + pair("s-", deleted) + after,
-      range: { start: w.start + open.length, end: w.start + open.length + deleted.length },
-      token,
-    };
-  }
-  const del = pair("s-", deleted);
-  const insStart = w.start + del.length + openMarker("s+", token).length;
-  return {
-    text: before + del + pair("s+", inserted) + after,
-    range: { start: insStart, end: insStart + inserted.length },
-    token,
+  // Each marker is written with the offset of the original document it
+  // stands at, which decides whether its text is literal there.
+  let text = doc.slice(0, w.start);
+  const written: Written[] = [];
+  let marked: Range = { start: w.start, end: w.start };
+  const put = (marker: string, orig: number): void => {
+    written.push({ at: text.length, end: text.length + marker.length, orig });
+    text += marker;
   };
+  const close = closeMarker("s", token);
+  if (deleted !== "") {
+    put(openMarker("s-", token), w.start);
+    marked = { start: text.length, end: text.length + deleted.length };
+    text += deleted;
+    put(close, w.end);
+  }
+  if (inserted !== "") {
+    const at = deleted === "" ? w.start : w.end;
+    put(openMarker("s+", token), at);
+    marked = { start: text.length, end: text.length + inserted.length };
+    text += inserted;
+    put(close, at);
+  }
+  text += doc.slice(w.end);
+  return withGuards(s, math, { text, range: marked, token }, written);
+}
+
+/**
+ * The markers of `doc` that need a guard (spec 5, rule 7) and have none: each
+ * begins its line's content with document text after it on that line. Gives
+ * the offset of each marker's first character, in document order. Markers in
+ * a fenced code block or in display math are left out: their text is shown
+ * literally. A close marker whose token is never opened is not a marker
+ * (spec 4.2) and is left out too.
+ */
+export function unguardedMarkers(doc: string): number[] {
+  if (typeof doc !== "string") throw new AquaMarkError("invalid_document", "the document is not text");
+  const hits = markerHits(doc);
+  if (hits.length === 0) return [];
+  const s = analyse(doc);
+  const math = mathRegions(s);
+  const literal = (p: number): boolean => s.fences.some((f) => f.start <= p && p <= f.end) || inLiteral(s, math, p);
+  const spans = hits.map((h) => ({ start: h.start, end: h.end }));
+  return hits.filter((h) => h.guard === 0 && needsGuard(doc, h.start, h.end, spans) && !literal(h.start)).map((h) => h.start);
+}
+
+/**
+ * Add every missing guard to `doc` (spec 5, rule 8): a guard, as the entity
+ * `&#8288;`, before each marker `unguardedMarkers` reports. Nothing else
+ * changes. Returns the new text and the number of guards added.
+ */
+export function addMissingGuards(doc: string): { text: string; added: number } {
+  const at = unguardedMarkers(doc);
+  let text = doc;
+  for (let i = at.length - 1; i >= 0; i--) text = text.slice(0, at[i]) + GUARD + text.slice(at[i]);
+  return { text, added: at.length };
 }

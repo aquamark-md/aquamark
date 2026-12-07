@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "Orders close at noon on Friday.\nLate orders ship on Monday.\n",
+  "select": "Friday.\n",
+  "point": false,
+  "with": "",
+  "token": "Gu4rdTok3n",
+  "name": "guard a deletion ending at the start of a line guards its closer"
+}

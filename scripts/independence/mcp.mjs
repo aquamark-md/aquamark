@@ -34,6 +34,7 @@ function step(name, ok) {
 
 const TOOLS = [
   "check",
+  "repair",
   "comments_list",
   "comment_add",
   "comment_reply",

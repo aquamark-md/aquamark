@@ -1,0 +1,18 @@
+{
+  "segments": [],
+  "orphans": [],
+  "tokens": [],
+  "stripped": "Orders close &#8288;<!--/mica:c:Gu4rdTok3n--> at noon.",
+  "shape": {
+    "Gu4rdTok3n": null
+  },
+  "accept": {
+    "Gu4rdTok3n": null
+  },
+  "reject": {
+    "Gu4rdTok3n": null
+  },
+  "remove": {
+    "Gu4rdTok3n": null
+  }
+}

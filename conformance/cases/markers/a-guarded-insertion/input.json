@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "Orders close at noon.\n&#8288;<!--mica:s+:Gu4rdTok3n-->New <!--/mica:s:Gu4rdTok3n-->draft figures.",
+  "offsets": true,
+  "query": [
+    "Gu4rdTok3n"
+  ],
+  "name": "a guarded insertion"
+}

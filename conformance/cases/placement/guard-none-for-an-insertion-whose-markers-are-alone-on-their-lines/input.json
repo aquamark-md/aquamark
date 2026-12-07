@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "Orders close at noon.\n\nLate orders ship on Monday.\n",
+  "select": "\nLate",
+  "point": true,
+  "with": "\nBread is sold out.\n",
+  "token": "Gu4rdTok3n",
+  "name": "guard none for an insertion whose markers are alone on their lines"
+}

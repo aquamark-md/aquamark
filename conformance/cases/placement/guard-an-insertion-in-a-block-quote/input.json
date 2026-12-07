@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "> Orders close at noon.\n> Draft figures are due Friday.\n",
+  "select": "Draft",
+  "point": true,
+  "with": "New ",
+  "token": "Gu4rdTok3n",
+  "name": "guard an insertion in a block quote"
+}

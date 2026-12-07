@@ -46,6 +46,19 @@ describe("suggest", () => {
     ]);
   });
 
+  it("guards a suggestion that begins a line; accept and reject take the guard with it", async () => {
+    sb = sandbox({ "plans/Budget.md": BUDGET });
+    const t = await suggest(["--quote", "Staff", "--with", "Volunteers", "--body", "Clearer."]);
+    const doc = sb.read("plans/Budget.md");
+    expect(doc).toContain(`\n\n&#8288;<!--mica:s-:${t}-->Staff<!--/mica:s:${t}--><!--mica:s+:${t}-->Volunteers<!--/mica:s:${t}--> come`);
+    expect(threadLines(sb)[0]).toMatchObject({ shape: "replace", quote: "Staff" });
+    const list = JSON.parse((await run(sb, ["comments", "list", "plans/Budget.md", "--json"])).stdout) as ops.ListResult;
+    expect(list.threads[0]?.suggestion).toEqual({ kind: "replace", deleted: "Staff", inserted: "Volunteers" });
+    const r = await run(sb, ["suggest", "reject", "plans/Budget.md", "--thread", t, "--actor", "Priya Raman"]);
+    expect(r.code).toBe(0);
+    expect(sb.read("plans/Budget.md")).toBe(BUDGET);
+  });
+
   it("keeps a suggestion in a table cell inside the cell", async () => {
     sb = sandbox({ "plans/Budget.md": BUDGET });
     const t = await suggest(["--quote", "$800", "--with", "$950"]);

@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "Orders close at noon.\n<!--mica:c:AlphaTok3n-->\nLate orders<!--/mica:c:AlphaTok3n--> ship.\n\n<!--mica:s+:Br4voToken-->\nBread is sold out.\n<!--/mica:s:Br4voToken-->\n",
+  "name": "guards are not needed for markers alone on their lines"
+}

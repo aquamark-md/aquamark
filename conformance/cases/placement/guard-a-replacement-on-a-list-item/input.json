@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "- Bread\n- Draft figures are due Friday.\n",
+  "select": "Draft",
+  "point": false,
+  "with": "Final",
+  "token": "Gu4rdTok3n",
+  "name": "guard a replacement on a list item"
+}

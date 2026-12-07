@@ -64,6 +64,9 @@ Answer:
 | `shape` | For each queried token: `{kind, deleted, inserted}` or null |
 | `accept`, `reject`, `remove` | For each queried token: the new text, or null when the operation changes nothing |
 
+A marker's guard (spec 4.6) is part of the marker: `start` and an orphan's
+`marker` include it, and `inner` never does.
+
 ### `placement` (spec 5)
 
 Input: `op` is `anchor` (comment anchors, rules 1 to 4) or `suggestion`
@@ -73,6 +76,17 @@ point at the start of `select`.
 
 Answer: `{"text": "..."}`, the text the adjusted range covers; or, for an
 `anchor` point, `{"offset": n}`, the adjusted point.
+
+`op: "write-comment"` and `op: "write-suggestion"` write markers with the
+token `token` (rules 1 to 7): the selection is as above, and a suggestion
+replaces it with `with` (an empty `with` is a deletion; a point with text is
+an insertion). Answer: `{"text": "..."}`, the whole new document, guards
+included; or `{"error": "<reason>"}` for a refusal.
+
+`op: "guards"`, `doc` (rules 7 and 8). Answer: `unguarded`, the 1-based line
+of each marker that needs a guard and has none, in document order;
+`repaired`, the document with a guard added before each of them and nothing
+else changed; and `added`, how many guards that is.
 
 ### `links` (spec 10)
 

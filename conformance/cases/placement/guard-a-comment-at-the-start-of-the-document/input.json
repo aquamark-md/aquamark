@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Orders close at noon.\n",
+  "select": "Orders",
+  "point": false,
+  "token": "Gu4rdTok3n",
+  "name": "guard a comment at the start of the document"
+}

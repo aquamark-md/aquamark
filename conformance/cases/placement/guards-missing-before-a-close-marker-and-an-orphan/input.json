@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "<!--mica:c:AlphaTok3n-->Orders close at noon.\n<!--/mica:c:AlphaTok3n-->Late orders ship.\n<!--mica:c:Br4voToken-->Bread.\n",
+  "name": "guards missing before a close marker and an orphan"
+}

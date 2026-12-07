@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "Orders close at noon.\n",
+  "select": "noon",
+  "point": false,
+  "with": "one o'clock",
+  "token": "Gu4rdTok3n",
+  "name": "guard none for a replacement in the middle of a line"
+}

@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Orders close at noon on Friday.\nLate orders ship on Monday.\n",
+  "select": "Late",
+  "point": true,
+  "token": "Gu4rdTok3n",
+  "name": "guard a point comment at the start of a line guards only its opener"
+}

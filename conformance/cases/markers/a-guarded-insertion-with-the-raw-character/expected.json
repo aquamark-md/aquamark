@@ -1,0 +1,30 @@
+{
+  "segments": [
+    {
+      "token": "Gu4rdTok3n",
+      "kind": "s+",
+      "inner": "New "
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "Gu4rdTok3n"
+  ],
+  "stripped": "Orders close at noon.\nNew draft figures.",
+  "shape": {
+    "Gu4rdTok3n": {
+      "kind": "insert",
+      "deleted": "",
+      "inserted": "New "
+    }
+  },
+  "accept": {
+    "Gu4rdTok3n": "Orders close at noon.\nNew draft figures."
+  },
+  "reject": {
+    "Gu4rdTok3n": "Orders close at noon.\ndraft figures."
+  },
+  "remove": {
+    "Gu4rdTok3n": "Orders close at noon.\nNew draft figures."
+  }
+}

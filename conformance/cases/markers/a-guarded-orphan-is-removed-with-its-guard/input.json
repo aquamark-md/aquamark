@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "Orders close at noon.\n&#8288;<!--mica:c:Gu4rdTok3n-->Late orders ship.",
+  "offsets": true,
+  "query": [
+    "Gu4rdTok3n"
+  ],
+  "name": "a guarded orphan is removed with its guard"
+}

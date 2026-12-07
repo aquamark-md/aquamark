@@ -7,6 +7,7 @@
 import {
   links,
   markers,
+  placement,
   recipes,
   render,
   threads,
@@ -39,6 +40,12 @@ import { dirOf, joinPath, readDocument, type Workspace } from "./workspace.js";
  * | `chart_policy` | document | A `vega-lite` fence breaks the chart policy (spec 11, 12.5); `detail` is the violation |
  *
  * Host id links (`needs_host`) and unsupported link forms are not problems.
+ *
+ * Warnings are reported apart from problems and never make a check fail:
+ *
+ * | Code | File | Meaning |
+ * |---|---|---|
+ * | `unguarded_marker` | document | A marker that begins a line's content, with text after it, has no guard (spec 4.6, spec 5 rule 7); `repair` adds it |
  */
 export type ProblemCode =
   | "orphan_marker"
@@ -57,6 +64,20 @@ export type ProblemCode =
   | "outside_link"
   | "unknown_section"
   | "chart_policy";
+
+/** Warning codes `check` reports (see above). */
+export type WarningCode = "unguarded_marker";
+
+/** One warning: the file is valid, but a tool should fix this. */
+export interface CheckWarning {
+  /** The file, relative to the root. */
+  file: string;
+  /** 1-based line. */
+  line: number;
+  code: WarningCode;
+  /** A machine-readable class, never content; null when there is none. */
+  detail: string | null;
+}
 
 /** One problem. */
 export interface Problem {
@@ -77,6 +98,8 @@ export interface CheckResult {
   sidecars: number;
   /** Problems, sorted by file, then line. */
   problems: Problem[];
+  /** Warnings, sorted by file, then line. They do not make the files invalid. */
+  warnings: CheckWarning[];
 }
 
 const LINK_PROBLEMS: Partial<Record<string, ProblemCode>> = {
@@ -135,6 +158,7 @@ async function checkDocument(
   claimed: Set<string>,
   sidecarsToCheck: Map<string, SidecarRef>,
   problems: Problem[],
+  warnings: CheckWarning[],
 ): Promise<void> {
   const text = await readDocument(ws, doc);
   const add = (offset: number | null, code: ProblemCode, detail: string | null = null): void => {
@@ -142,6 +166,7 @@ async function checkDocument(
   };
 
   for (const o of markers.scan(text).orphans) add(o.start, "orphan_marker");
+  for (const at of placement.unguardedMarkers(text)) warnings.push({ file: doc, line: lineOf(text, at), code: "unguarded_marker", detail: null });
 
   const lookup = await threads.findSidecar(ws.store, doc);
   if (lookup.status === "ambiguous_sidecar") {
@@ -194,17 +219,20 @@ async function checkDocument(
  * for `.md` files (hidden folders and `node_modules` skipped), and every
  * sidecar in a visited folder's `.mica` is checked too.
  *
- * The result is clean when `problems` is empty.
+ * The result is clean when `problems` is empty. `warnings` lists what a
+ * tool should fix but does not make a file invalid: markers that need a
+ * guard (spec 4.6).
  */
 export async function check(ws: Workspace, options: { paths: string[] }): Promise<CheckResult> {
   const walk = await walkPaths(ws, options.paths);
   const problems: Problem[] = [];
+  const warnings: CheckWarning[] = [];
   let cached: Promise<Tree> | null = null;
   const tree = (): Promise<Tree> => (cached ??= links.treeFromStore(ws.store, "", true));
   const claimed = new Set<string>();
   const sidecarsToCheck = new Map<string, SidecarRef>();
 
-  for (const doc of walk.docs) await checkDocument(ws, doc, tree, claimed, sidecarsToCheck, problems);
+  for (const doc of walk.docs) await checkDocument(ws, doc, tree, claimed, sidecarsToCheck, problems, warnings);
 
   for (const folder of walk.folders) {
     for (const s of await sidecarsIn(ws.store, folder)) {
@@ -225,6 +253,9 @@ export async function check(ws: Workspace, options: { paths: string[] }): Promis
   }
   for (const s of sidecarsToCheck.values()) await checkThreadFile(ws.store, s.commentsPath, problems);
 
-  problems.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : (a.line ?? 0) - (b.line ?? 0)));
-  return { documents: walk.docs.length, sidecars: sidecarsToCheck.size, problems };
+  const order = (a: { file: string; line: number | null }, b: { file: string; line: number | null }): number =>
+    a.file < b.file ? -1 : a.file > b.file ? 1 : (a.line ?? 0) - (b.line ?? 0);
+  problems.sort(order);
+  warnings.sort(order);
+  return { documents: walk.docs.length, sidecars: sidecarsToCheck.size, problems, warnings };
 }

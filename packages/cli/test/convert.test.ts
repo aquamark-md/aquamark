@@ -66,6 +66,17 @@ describe("convert", () => {
     expect(back.text).toBe("A {++new++} b {--old--} c {~~x~>y~~} d {==this==} e .\n\n```\n{++code++}\n```\n");
   });
 
+  it("guards markers that begin a line when converting, and drops guards when converting back", () => {
+    const text = "One.\n{~~Draft~>Final~~} figures.\n- {++New ++}rolls\nSay {==this==} inline.\n";
+    const r = ops.fromCritic(text, mintFrom("Tok"));
+    const [rep, ins, com] = r.threads.map((t) => t.token);
+    expect(r.text).toBe(
+      `One.\n&#8288;<!--mica:s-:${rep}-->Draft<!--/mica:s:${rep}--><!--mica:s+:${rep}-->Final<!--/mica:s:${rep}--> figures.\n` +
+        `- &#8288;<!--mica:s+:${ins}-->New <!--/mica:s:${ins}-->rolls\nSay <!--mica:c:${com}-->this<!--/mica:c:${com}--> inline.\n`,
+    );
+    expect(ops.toCritic(r.text, threads.fold("")).text).toBe("One.\n{~~Draft~>Final~~} figures.\n- {++New ++}rolls\nSay {==this==} inline.\n");
+  });
+
   it("refuses nested constructs, and leaves an unclosed one as text", () => {
     expect(() => ops.fromCritic("a {++b {--c--} d++} e\n", mintFrom("Tok"))).toThrow(expect.objectContaining({ code: "critic_nesting" }));
     expect(() => ops.fromCritic("a {~~b~~} e\n", mintFrom("Tok"))).toThrow(expect.objectContaining({ code: "critic_malformed" }));

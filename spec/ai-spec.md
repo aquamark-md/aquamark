@@ -53,6 +53,18 @@ text together; say so before anyone publishes.
 
 If you cannot place a marker under these rules, refuse and say why.
 
+**Guards.** When a marker begins a line's content (only spaces, `>` quote
+markers and a list marker stand before it on its line) and text follows it on
+that line, write the guard `&#8288;` immediately before it; otherwise a
+renderer that does not know AquaMark shows that line unformatted and splits
+its paragraph. A marker alone on its line, or inside a line, gets no guard.
+Leave the marker where the selection starts; never move it to another line.
+Read `&#8288;`, or the raw character U+2060, just before a marker as part of
+that marker: it goes when the marker goes, and it is never part of the
+anchored, old or new text. Add or remove a guard only for a marker you are
+writing or removing. A missing guard is a warning, not an error:
+`aquamark repair` adds every missing guard when a person asks for it.
+
 ## The sidecar
 
 Threads live beside the document:

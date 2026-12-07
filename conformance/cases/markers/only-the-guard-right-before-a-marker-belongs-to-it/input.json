@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "&#8288;&#8288;<!--mica:c:Gu4rdTok3n-->Late<!--/mica:c:Gu4rdTok3n--> orders and &#8288; alone",
+  "offsets": true,
+  "query": [
+    "Gu4rdTok3n"
+  ],
+  "name": "only the guard right before a marker belongs to it"
+}

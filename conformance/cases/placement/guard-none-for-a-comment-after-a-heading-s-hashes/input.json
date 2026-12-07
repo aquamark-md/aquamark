@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "# Late orders\n",
+  "select": "Late",
+  "point": false,
+  "token": "Gu4rdTok3n",
+  "name": "guard none for a comment after a heading s hashes"
+}

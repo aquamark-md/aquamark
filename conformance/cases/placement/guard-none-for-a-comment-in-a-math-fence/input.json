@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Area:\n\n```math\nx^2 + y^2\n```\n",
+  "select": "x^2",
+  "point": false,
+  "token": "Gu4rdTok3n",
+  "name": "guard none for a comment in a math fence"
+}

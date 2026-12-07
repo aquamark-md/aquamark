@@ -84,6 +84,7 @@ const USAGE = `Usage: ${PROGRAM_NAME} <command> [options]
   ${PROGRAM_NAME} suggest add <doc> (--after|--before) <text> --insert <text> [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
   ${PROGRAM_NAME} suggest accept <doc> --thread <token> --actor <name> [--via <agent>]
   ${PROGRAM_NAME} suggest reject <doc> --thread <token> --actor <name> [--via <agent>]
+  ${PROGRAM_NAME} repair <doc> --actor <name> [--json]
   ${PROGRAM_NAME} recipes list <path>... [--json]
   ${PROGRAM_NAME} recipes approve <doc> --actor <name>
   ${PROGRAM_NAME} recipes status <doc> [--json]
@@ -94,11 +95,20 @@ Every command takes --root <dir> (default: the current directory; nothing
 resolves outside it), --actor <name>, --via <agent> and --json. Writes refuse
 without --actor. A body given as - is read from standard input.
 
+check reports problems, which make it fail, and warnings, which do not: a
+warning such as unguarded_marker means a marker that opens a line has no
+guard. repair adds every missing guard to a document, changes nothing else,
+and says how many it added.
+
 convert converts to or from CriticMarkup; "critic" is accepted as a short
 form of "criticmarkup".
 
 Exit codes: 0 success, 1 problems found or operation refused, 2 usage error.
 `;
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? "" : "s"}`;
+}
 
 function json(io: CliIo, value: unknown): void {
   io.stdout(JSON.stringify(value, null, 2) + "\n");
@@ -134,10 +144,19 @@ const COMMANDS: Record<string, Command> = {
       const r = await ops.check(ws, { paths });
       if (values.json) json(io, r);
       else {
-        for (const p of r.problems) io.stdout(`${p.file}${p.line === null ? "" : `:${p.line}`}: ${p.code}${p.detail ? ` (${p.detail})` : ""}\n`);
+        const rows = [
+          ...r.problems.map((p) => ({ ...p, warning: false })),
+          ...r.warnings.map((w) => ({ ...w, warning: true })),
+        ].sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : (a.line ?? 0) - (b.line ?? 0)));
+        for (const p of rows) {
+          io.stdout(`${p.file}${p.line === null ? "" : `:${p.line}`}: ${p.warning ? "warning: " : ""}${p.code}${p.detail ? ` (${p.detail})` : ""}\n`);
+        }
         const docs = `${r.documents} document${r.documents === 1 ? "" : "s"}`;
-        io.stderr(r.problems.length === 0 ? `${docs} checked, no problems\n` : `${docs} checked, ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}\n`);
+        const problems = r.problems.length === 0 ? "no problems" : plural(r.problems.length, "problem");
+        const warnings = r.warnings.length === 0 ? "" : `, ${plural(r.warnings.length, "warning")}`;
+        io.stderr(`${docs} checked, ${problems}${warnings}\n`);
       }
+      // Warnings never fail a check: the files are valid.
       return r.problems.length === 0 ? 0 : 1;
     },
   },
@@ -267,6 +286,16 @@ const COMMANDS: Record<string, Command> = {
       const r = await ops.recipeStatus(ws, { doc: paths[0]! });
       if (values.json) json(io, r);
       else io.stdout(`${r.status}\n`);
+      return 0;
+    },
+  },
+  repair: {
+    options: [],
+    args: "one",
+    async run(ctx) {
+      const r = await ops.repair(ctx.ws, { doc: ctx.paths[0]!, actor: ctx.actor });
+      if (ctx.values.json) json(ctx.io, r);
+      else ctx.io.stdout(r.guardsAdded === 0 ? "no guards missing\n" : `${plural(r.guardsAdded, "guard")} added\n`);
       return 0;
     },
   },

@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "<!--mica:c:AlphaTok3n-->Orders<!--/mica:c:AlphaTok3n--> close at noon.\n\n- Bread\n- <!--mica:s-:Br4voToken-->Rolls<!--/mica:s:Br4voToken--><!--mica:s+:Br4voToken-->Buns<!--/mica:s:Br4voToken--> with seeds\n> <!--mica:s+:Ch4rlieTok-->New <!--/mica:s:Ch4rlieTok-->late orders ship.\n",
+  "name": "guards missing at a paragraph a list item and a quote"
+}

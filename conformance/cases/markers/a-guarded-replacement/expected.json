@@ -1,0 +1,43 @@
+{
+  "segments": [
+    {
+      "token": "Gu4rdTok3n",
+      "kind": "s-",
+      "inner": "Draft",
+      "start": 2,
+      "end": 64,
+      "inner_start": 34,
+      "inner_end": 39
+    },
+    {
+      "token": "Gu4rdTok3n",
+      "kind": "s+",
+      "inner": "Final",
+      "start": 64,
+      "end": 119,
+      "inner_start": 89,
+      "inner_end": 94
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "Gu4rdTok3n"
+  ],
+  "stripped": "- DraftFinal figures",
+  "shape": {
+    "Gu4rdTok3n": {
+      "kind": "replace",
+      "deleted": "Draft",
+      "inserted": "Final"
+    }
+  },
+  "accept": {
+    "Gu4rdTok3n": "- Final figures"
+  },
+  "reject": {
+    "Gu4rdTok3n": "- Draft figures"
+  },
+  "remove": {
+    "Gu4rdTok3n": "- DraftFinal figures"
+  }
+}

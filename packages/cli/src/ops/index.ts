@@ -51,7 +51,8 @@ export {
   type ThreadSummary,
   type WriteResult,
 } from "./review.js";
-export { check, type CheckResult, type Problem, type ProblemCode } from "./check.js";
+export { check, type CheckResult, type CheckWarning, type Problem, type ProblemCode, type WarningCode } from "./check.js";
+export { repair, type RepairOptions, type RepairResult } from "./repair.js";
 export {
   APPROVALS_FILE,
   CONFIG_DIR_VARIABLE,

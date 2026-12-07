@@ -19,6 +19,11 @@
  * and `remove` keep it. A close marker whose token is opened somewhere, but
  * which finds no open marker of its own family to pair with, is an orphan.
  * This is what the conformance cases record.
+ *
+ * Guards (spec 4.6): a guard, the entity `&#8288;` or the raw character
+ * U+2060, immediately before a marker is part of that marker. Every offset
+ * and every removal here takes it with the marker, so it is never part of a
+ * segment's inner text.
  */
 import {
   AquaMarkError,
@@ -39,11 +44,18 @@ export const TOKEN_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvw
 /** The length `mintToken` uses when none is given. */
 export const DEFAULT_TOKEN_LENGTH = 12;
 
+/** A guard as a Writer writes it: the character reference for U+2060 (spec 4.6). */
+export const GUARD = "&#8288;";
+
+/** A guard written as the raw character, which a Reader also accepts. */
+export const GUARD_CHAR = "\u2060";
+
 /**
- * Anything spelled like a marker. Group 1 is `/` for a close marker, group 2
- * the kind spelling, group 3 the token.
+ * Anything spelled like a marker, with its guard if it has one. Group 1 is
+ * the guard, group 2 `/` for a close marker, group 3 the kind spelling,
+ * group 4 the token.
  */
-const MARKER_SHAPE = /<!--(\/?)mica:(c|s\+|s-|s):([A-Za-z0-9_-]{6,32})-->/g;
+const MARKER_SHAPE = /(&#8288;|\u2060)?<!--(\/?)mica:(c|s\+|s-|s):([A-Za-z0-9_-]{6,32})-->/g;
 
 /** True if `value` is a well-formed token. */
 export function isToken(value: string): boolean {
@@ -112,8 +124,11 @@ export interface MarkerHit {
   /** The spelling after `mica:`: `c`, `s+`, `s-` or `s`. */
   spelling: "c" | "s+" | "s-" | "s";
   token: string;
+  /** Where the marker starts, its guard included. */
   start: number;
   end: number;
+  /** The length of its guard: 0 for none, 1 for the raw character, 7 for the entity. */
+  guard: number;
   /** The index of the partner in the list `markerHits` returns, or -1 for an orphan. */
   partner: number;
 }
@@ -126,13 +141,14 @@ export function markerHits(text: string): MarkerHit[] {
   const raw: MarkerHit[] = [];
   const opened = new Set<string>();
   for (const m of text.matchAll(MARKER_SHAPE)) {
-    const close = m[1] === "/";
-    const spelling = m[2] as MarkerHit["spelling"];
+    const guard = m[1]?.length ?? 0;
+    const close = m[2] === "/";
+    const spelling = m[3] as MarkerHit["spelling"];
     // Only `c` and `s` are close spellings; `<!--/mica:s+:...-->` is not a marker.
     if (close && spelling !== "c" && spelling !== "s") continue;
-    const token = m[3] as string;
+    const token = m[4] as string;
     if (!close) opened.add(token);
-    raw.push({ close, spelling, token, start: m.index, end: m.index + m[0].length, partner: -1 });
+    raw.push({ close, spelling, token, start: m.index, end: m.index + m[0].length, guard, partner: -1 });
   }
   const hits = raw.filter((h) => !h.close || opened.has(h.token));
   const stacks = new Map<string, number[]>();

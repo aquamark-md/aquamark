@@ -77,11 +77,21 @@ Every Reader implements these as pure functions of the document text:
 | `reject(token)` | The reverse of accept |
 | `remove(token)` | That token's markers removed, its orphans included; text kept |
 
-`accept` and `reject` do nothing for a comment anchor.
+`accept` and `reject` do nothing for a comment anchor. Every operation that removes a marker removes its guard (4.6) with it.
 
 ### 4.5 What an unaware renderer shows
 
 HTML comments vanish, so a comment is invisible, a pending insertion shows its new text, a pending deletion still shows the old text, and a pending replacement shows the old text followed by the new. Tools SHOULD tell people this where it matters, for example before publishing.
+
+### 4.6 Guards
+
+Under the base syntax, a line whose content starts with an HTML comment is an HTML block. A renderer that does not know this format would show such a line's Markdown unformatted and split its paragraph in two. A guard prevents that.
+
+- A **guard** is the seven characters `&#8288;` written immediately before a marker. It is the character reference for U+2060 WORD JOINER, which renders as nothing, so the line starts with text and renders as usual.
+- A Reader MUST treat a guard as part of the marker that follows it, whether it is written as the entity `&#8288;` or as the raw character U+2060. `strip`, `accept`, `reject` and `remove` take a marker's guard with the marker, and an orphan's text includes its guard.
+- A guard is never part of a comment's anchored text or of a suggestion's old or new text.
+- A marker has at most one guard: the one immediately before it. A guard that does not stand immediately before a marker is document text.
+- A marker without a guard is still valid. Section 5, rule 7, says when a Writer writes one.
 
 ## 5. Where a marker may go
 
@@ -93,6 +103,17 @@ A Writer MUST place markers so the document renders the same without them:
 4. An end that falls inside inline math moves to the edge of the span. In display math and a `math` fence, each end that falls anywhere in the block, delimiters included, moves to the edge of the whole content: the start to just past the opening `$$` (for a fence, the start of its first content line), the end to the end of the last content line (or to the closing `$$`, if content shares its line).
 5. **A suggestion never cuts a token.** If an edit would split a link, image, wiki link, autolink, URL, inline code span or HTML comment, the suggestion replaces the whole token: one `s-` around the old token, one `s+` around the new, one thread.
 6. Suggestions do not nest. A Writer MUST refuse an edit that would put a suggestion inside another person's suggestion.
+7. **A marker that begins a line's content has a guard.** A marker begins a line's content when only spaces or tabs, block-quote markers and a list marker stand before it on its line. A Writer MUST write a guard (4.6), as the entity `&#8288;`, immediately before such a marker when document text follows it on that line. Other markers and their guards are not document text. A marker alone on its line, or followed on it only by other markers and white space, gets no guard. Neither does a marker that does not begin a line's content, or one in display math or a `math` fence, whose text is shown literally. A Writer never moves a marker away from the start of a line to avoid a guard: a comment's markers stay where its range starts and ends after rules 1 to 4, and a suggestion's where its text does.
+8. **A Writer guards only its own markers.** A Writer adds or removes a guard only for a marker it is writing or removing. It never adds, moves or removes the guard of any other marker to tidy a document. A tool MAY add every missing guard to a document when a person asks for exactly that, and then changes nothing else. A tool that checks documents SHOULD report a marker that needs a guard and has none as a warning, `unguarded_marker`, not as an error.
+
+For example, a comment on the first words of a paragraph's second line is written:
+
+```text
+Orders close at noon on Friday.
+&#8288;<!--mica:c:k3J9qzPl2Xa1-->Late orders<!--/mica:c:k3J9qzPl2Xa1--> ship on Monday.
+```
+
+A renderer that does not know this format shows one paragraph, "Orders close at noon on Friday. Late orders ship on Monday.", with nothing visible where the guard and markers are.
 
 A Writer that cannot place a marker under these rules MUST refuse the operation and say why.
 

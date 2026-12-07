@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: MIT
 import { describe, expect, it } from "vitest";
 import {
+  GUARD,
+  GUARD_CHAR,
   TOKEN_ALPHABET,
   accept,
   closeMarker,
   isToken,
+  markerHits,
   mintToken,
   openMarker,
   reject,
@@ -206,5 +209,83 @@ describe("operations", () => {
     const text = `a<!--mica:c:${T}-->b ${ins(U, "c")}`;
     expect(strip(text)).toBe("ab c");
     expect(strip(strip(text))).toBe("ab c");
+  });
+});
+
+describe("guards (spec 4.6)", () => {
+  const G = GUARD;
+
+  it("is the entity for U+2060, seven characters long", () => {
+    expect(G).toBe("&#8288;");
+    expect(G.length).toBe(7);
+    expect(GUARD_CHAR).toBe("\u2060");
+  });
+
+  it("counts a guard as part of the marker after it, in either form", () => {
+    for (const g of [G, GUARD_CHAR]) {
+      const doc = `One.\n${g}${c(T, "Two")} three.`;
+      const found = scan(doc);
+      expect(found.segments).toHaveLength(1);
+      const seg = found.segments[0]!;
+      expect(seg.start).toBe(5);
+      expect(seg.inner).toBe("Two");
+      expect(doc.slice(seg.start, seg.innerStart)).toBe(`${g}<!--mica:c:${T}-->`);
+      expect(markerHits(doc)[0]?.guard).toBe(g.length);
+      expect(markerHits(doc)[1]?.guard).toBe(0);
+    }
+  });
+
+  it("takes the guard with the marker in strip and remove", () => {
+    for (const g of [G, GUARD_CHAR]) {
+      const doc = `One.\n${g}${c(T, "Two")} three.`;
+      expect(strip(doc)).toBe("One.\nTwo three.");
+      expect(remove(doc, T)).toBe("One.\nTwo three.");
+    }
+  });
+
+  it("takes the guard with the marker in accept and reject, for every shape", () => {
+    for (const g of [G, GUARD_CHAR]) {
+      const insertion = `Line one\n${g}${ins(T, "new ")}line two`;
+      expect(accept(insertion, T)).toBe("Line one\nnew line two");
+      expect(reject(insertion, T)).toBe("Line one\nline two");
+      const deletion = `Line one\n${g}${del(T, "old ")}line two`;
+      expect(accept(deletion, T)).toBe("Line one\nline two");
+      expect(reject(deletion, T)).toBe("Line one\nold line two");
+      const replacement = `- ${g}${del(T, "Draft")}${ins(T, "Final")} figures`;
+      expect(shape(replacement, T)).toEqual({ kind: "replace", deleted: "Draft", inserted: "Final" });
+      expect(accept(replacement, T)).toBe("- Final figures");
+      expect(reject(replacement, T)).toBe("- Draft figures");
+    }
+  });
+
+  it("keeps a guard before a close marker out of the inner text", () => {
+    const doc = `<!--mica:c:${T}-->One.\n${G}<!--/mica:c:${T}-->Two.`;
+    expect(scan(doc).segments[0]?.inner).toBe("One.\n");
+    expect(strip(doc)).toBe("One.\nTwo.");
+  });
+
+  it("includes the guard in an orphan's text and removes it with the orphan", () => {
+    const doc = `One.\n${G}<!--mica:c:${T}-->Two.`;
+    expect(scan(doc).orphans).toEqual([{ token: T, start: 5, end: 5 + G.length + `<!--mica:c:${T}-->`.length, marker: `${G}<!--mica:c:${T}-->` }]);
+    expect(strip(doc)).toBe("One.\nTwo.");
+    expect(remove(doc, T)).toBe("One.\nTwo.");
+  });
+
+  it("takes only the guard immediately before a marker", () => {
+    const doc = `${G}${G}${c(T, "x")} and ${G} alone`;
+    expect(strip(doc)).toBe(`${G}x and ${G} alone`);
+    expect(remove(doc, T)).toBe(`${G}x and ${G} alone`);
+  });
+
+  it("leaves a guard before a close marker that is not a marker", () => {
+    const doc = `Text ${G}<!--/mica:c:${T}--> here`;
+    expect(strip(doc)).toBe(doc);
+    expect(scan(doc).orphans).toEqual([]);
+  });
+
+  it("leaves another token's guard alone", () => {
+    const doc = `${G}${c(U, "One")}\n${G}${ins(T, "Two")} three`;
+    expect(accept(doc, T)).toBe(`${G}${c(U, "One")}\nTwo three`);
+    expect(remove(doc, U)).toBe(`One\n${G}${ins(T, "Two")} three`);
   });
 });

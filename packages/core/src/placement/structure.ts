@@ -79,7 +79,8 @@ export interface MathRegion {
 }
 
 const MARKER_EXACT = /^<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->$/;
-const MARKER_ANY = /<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g;
+/** A marker-shaped comment with its guard (spec 4.6), if it has one. */
+const MARKER_ANY = /(?:&#8288;|\u2060)?<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g;
 
 /** Container prefixes only: indentation, block quote markers and list markers. */
 const CONTAINER_PREFIX = /^[ \t]*(?:(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$))[ \t]*)*$/;
@@ -446,7 +447,7 @@ export function inlineTokens(text: string, from: number, to: number, links: bool
   return out;
 }
 
-/** Every marker-shaped comment in the document, wherever it is. */
+/** Every marker-shaped comment in the document, wherever it is, each with its guard. */
 export function markerRanges(text: string): { start: number; end: number }[] {
   return [...text.matchAll(MARKER_ANY)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
 }

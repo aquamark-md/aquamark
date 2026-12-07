@@ -205,6 +205,19 @@ describe("stale documents (spec 8.5)", () => {
     };
   }
 
+  it("guards a comment on the first words of a paragraph and keeps the guard out of its quote", async () => {
+    sb = sandbox({ "notes/Launch.md": LAUNCH });
+    const r = await run(sb, ["comments", "add", "notes/Launch.md", "--quote", "The hall holds", "--body", "Seated?", "--actor", "Ines Okafor"]);
+    expect(r.code).toBe(0);
+    const t = r.stdout.trim();
+    expect(sb.read("notes/Launch.md")).toBe(LAUNCH.replace("The hall holds", `&#8288;<!--mica:c:${t}-->The hall holds<!--/mica:c:${t}-->`));
+    expect(threadLines(sb)[0]).toMatchObject({ kind: "anchor", quote: "The hall holds", shape: "comment" });
+    // The guard belongs to the marker: a quote that would cut it is not found there.
+    const cut = await run(sb, ["comments", "add", "notes/Launch.md", "--quote", "8288;", "--body", "x", "--actor", "Ines Okafor"]);
+    expect(cut.code).toBe(1);
+    expect(cut.stderr).toContain("[quote_not_found]");
+  });
+
   it("refuses to add a comment when the document changed after planning", async () => {
     const store = racing({ "a.md": "One two three.\n" }, "a.md", (t) => t + "Added by someone else.\n");
     const ws: ops.Workspace = { root: "/nowhere", store };

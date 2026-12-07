@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "Orders close at noon.\n⁠<!--mica:c:Gu4rdTok3n-->Late orders<!--/mica:c:Gu4rdTok3n--> ship.",
+  "offsets": false,
+  "query": [
+    "Gu4rdTok3n"
+  ],
+  "name": "a guarded comment anchor with the raw character"
+}

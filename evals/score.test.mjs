@@ -37,6 +37,19 @@ test("markers: accept, reject and remove", () => {
   assert.equal(applyOp(note, "Tok456", "remove"), "See this.");
 });
 
+test("markers: a guard goes with its marker and is never part of the text", () => {
+  for (const g of ["&#8288;", "\u2060"]) {
+    const doc = `Orders close.\n${g}${del("Tok123", "Draft")}${ins("Tok123", "Final")} figures.`;
+    assert.equal(shapeOf(doc, "Tok123"), "replace");
+    assert.equal(applyOp(doc, "Tok123", "accept"), "Orders close.\nFinal figures.");
+    assert.equal(applyOp(doc, "Tok123", "reject"), "Orders close.\nDraft figures.");
+    const note = `Orders close.\n${g}${c("Tok456", "Late")} orders.`;
+    assert.equal(applyOp(note, "Tok456", "remove"), "Orders close.\nLate orders.");
+    const [span] = spans(note, "Tok456");
+    assert.equal(note.slice(span.openEnd, span.closeStart), "Late");
+  }
+});
+
 test("markers: pairing by nearest open, bare s opener and family mismatch are orphans", () => {
   assert.equal(spans("<!--mica:s:Tok123-->x<!--/mica:s:Tok123-->", "Tok123").length, 0);
   assert.equal(spans("<!--mica:c:Tok123-->x<!--/mica:s:Tok123-->", "Tok123").length, 0);

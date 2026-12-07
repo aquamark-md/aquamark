@@ -197,13 +197,31 @@ export function createServer(options: ServerOptions): McpServer {
       title: "Check documents",
       description: describe(
         "Validate files or folders: markers, thread files, recipe blocks, links and the rendering profile. " +
-          "Returns {documents, sidecars, problems: [{file, line, code, detail}]}; no problems means the files are valid.",
+          "Returns {documents, sidecars, problems: [{file, line, code, detail}], warnings: [{file, line, code, detail}]}; " +
+          "no problems means the files are valid. A warning does not make a file invalid: `unguarded_marker` means a marker " +
+          "that opens a line has no guard, which the repair tool adds.",
         false,
       ),
       inputSchema: z.strictObject({ paths }),
       annotations: readOnly,
     },
     (a) => run(() => ops.check(ws, { paths: a.paths.map(treeArg) })),
+  );
+
+  server.registerTool(
+    "repair",
+    {
+      title: "Add missing guards",
+      description: describe(
+        "Add a guard before every marker of a document that opens a line and has none (the warning `unguarded_marker` from check), " +
+          "whoever wrote the marker, and change nothing else. Use it only when the person asks for it. " +
+          "Returns {doc, guardsAdded, documentChanged}.",
+        true,
+      ),
+      inputSchema: z.strictObject({ doc, actor, via }),
+      annotations: { ...additive, idempotentHint: true },
+    },
+    (a) => run(() => ops.repair(ws, { doc: docArg(a.doc), actor: actorOf(a) })),
   );
 
   server.registerTool(

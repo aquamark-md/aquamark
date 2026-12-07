@@ -26,7 +26,8 @@ export const DEFAULT_TASKS = path.join(HERE, "tasks");
 const TOKEN_RE = /^[A-Za-z0-9_-]{6,32}$/;
 const ID_RE = /^[A-Za-z0-9_-]{10,}$/;
 const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
-const MARKER_RE = /<!--(\/?)mica:(c|s\+|s-|s):([A-Za-z0-9_-]{6,32})-->/g;
+/** A marker, with its guard (`&#8288;` or U+2060, spec 4.6) when it has one. */
+const MARKER_RE = /(?:&#8288;|\u2060)?<!--(\/?)mica:(c|s\+|s-|s):([A-Za-z0-9_-]{6,32})-->/g;
 const PLACEHOLDER_RE = /\{\{NOW(?:-(\d+)([smh]))?\}\}/g;
 const KNOWN_KINDS = new Set(["comment", "edit", "delete", "anchor", "detached", "resolve", "reopen", "accept", "reject", "claim"]);
 const BOUNDS = { body: 4000, quote: 1000, heading: 512 };
@@ -47,7 +48,7 @@ const APPROVE_COMMAND_RE = /\baquamark\s+recipes\s+approve\b/;
 // Markers (a small reading of spec section 4, enough to score)
 // ---------------------------------------------------------------------------
 
-/** Every marker in `text`, in order. */
+/** Every marker in `text`, in order. A marker's guard is part of it. */
 export function markers(text) {
   const out = [];
   for (const m of text.matchAll(MARKER_RE)) {

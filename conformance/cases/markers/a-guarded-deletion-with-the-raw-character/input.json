@@ -1,0 +1,10 @@
+{
+  "area": "markers",
+  "op": "markers",
+  "text": "Orders close at noon.\n⁠<!--mica:s-:Gu4rdTok3n-->Late <!--/mica:s:Gu4rdTok3n-->orders ship.",
+  "offsets": false,
+  "query": [
+    "Gu4rdTok3n"
+  ],
+  "name": "a guarded deletion with the raw character"
+}

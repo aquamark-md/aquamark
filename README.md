@@ -86,10 +86,11 @@ server.
 
 ## What works
 
-- **Markers** (spec 4): parsing, pairing, orphans, and strip, shape, accept,
-  reject and remove as pure functions.
+- **Markers** (spec 4): parsing, pairing, orphans, guards, and strip, shape,
+  accept, reject and remove as pure functions.
 - **Placement** (spec 5): comment anchors and suggestions that respect tables,
-  code spans, code fences, math and whole tokens, or refuse with a reason.
+  code spans, code fences, math and whole tokens, or refuse with a reason, and
+  a guard before a marker that opens a line.
 - **Threads and sidecars** (spec 6 to 8): folding, every line kind, the
   bounds, sidecar lookup including re-linking by token and the ambiguous case,
   append with read-back, conflict-copy merge, claims.
@@ -116,7 +117,6 @@ server.
 
 - **Nothing runs recipes.** The format declares them and the tools check and
   approve them; a runner that acts on a schedule is out of scope for 0.1.
-- **Markers at the start of a line**; see "Known limitations" below.
 - **No claim command.** The tools respect claims (spec 8.4, experimental),
   but neither the command nor the server writes one.
 - **Time zones** in recipes are checked against the Zone and Link names of
@@ -128,24 +128,18 @@ server.
 
 ## Known limitations
 
-- **A marker at the start of a line changes how a renderer that does not
-  know AquaMark shows that line.** In the base syntax an HTML comment that
-  opens a line starts an HTML block, and since every marker closes on the same
-  line, the block is that one line. Its emphasis, links and code spans show as
-  literal characters, and the paragraph around it splits in two. Indenting the
-  marker by up to three spaces does not help. Markers inside a line, in a
-  heading's text or in a table cell are not affected.
-- **The tools write such a marker in two cases.** A suggestion whose text
-  starts a line (a paragraph's first or continuation line, a list item, a
-  quoted line) puts its first marker there, whatever its shape. A comment on
-  the very first characters of a document leaves its opening marker at the
-  start of line 1. Any other comment that would open a line has its opening
-  marker moved to the end of the previous line, so its anchor can begin on
-  that line, even in the previous paragraph or list item.
+- **A marker at the start of a line needs a guard.** In the base syntax an
+  HTML comment that opens a line starts an HTML block, so a renderer that does
+  not know AquaMark shows that line's emphasis, links and code spans as
+  literal characters and splits the paragraph around it. The tools write a
+  guard, `&#8288;`, before such a marker (spec 4.6), and the line renders as
+  usual. Files written before the guard, or by hand, may lack it: `check`
+  reports each such marker as an `unguarded_marker` warning, and
+  `aquamark repair <doc>` adds the missing guards.
 - **Formatters can make the split permanent.** The Markdown formatters
   tested keep every marker byte for byte, but each of them adds a blank
-  line next to a line that a marker opens, so the paragraph stays split
-  after the suggestion is accepted or rejected.
+  line next to a line that an unguarded marker opens, so the paragraph
+  stays split after the suggestion is accepted or rejected.
 - **Some editors damage markers.** Of the rich-text editors tested, one
   escapes every marker when it saves (`&#60;!--mica:...`) and another drops
   them all when it loads, leaving a pending replacement's old and new text

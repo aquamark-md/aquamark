@@ -68,6 +68,7 @@ list of files or folders (`"."` for the whole tree).
 | Tool | Command | Arguments |
 |---|---|---|
 | `check` | `aquamark check` | `paths` |
+| `repair` | `aquamark repair` | `doc`, `actor`, `via`? |
 | `comments_list` | `aquamark comments list` | `doc`, `all`? |
 | `comment_add` | `aquamark comments add` | `doc`, `quote`, `occurrence`?, `body`, `actor`, `via`? |
 | `comment_reply` | `aquamark comments reply` | `doc`, `thread`, `body`, `actor`, `via`? |
@@ -85,6 +86,10 @@ list of files or folders (`"."` for the whole tree).
   (a whole number from 1).
 - `comment_add` and `suggestion_add` return the new thread's token as
   `thread`.
+- `check` returns `problems` and, apart from them, `warnings`, which do not
+  make a file invalid. `repair` adds the guards that the warning
+  `unguarded_marker` reports, changes nothing else, and returns counts only.
+  Its description tells the agent to use it only when the person asks.
 - `convert` with `to: "criticmarkup"` returns the converted text and changes
   nothing, unless `output` names a new file to write. With
   `from: "criticmarkup"` it rewrites the document in place, or writes a new document at `output`.

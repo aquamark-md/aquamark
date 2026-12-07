@@ -7,13 +7,13 @@ Implementation command: `node packages/core/dist/conformance/adapter.js --batch`
 | chart-policy | 30 | 30 | 0 | 0 | 0 |
 | links | 52 | 52 | 0 | 0 | 0 |
 | markdown-extensions | 15 | 15 | 0 | 0 | 0 |
-| markers | 16 | 16 | 0 | 0 | 0 |
+| markers | 28 | 28 | 0 | 0 | 0 |
 | math-delimiters | 79 | 79 | 0 | 0 | 0 |
-| placement | 61 | 61 | 0 | 0 | 0 |
+| placement | 103 | 103 | 0 | 0 | 0 |
 | recipe-blocks | 12 | 12 | 0 | 0 | 0 |
 | recipe-runs | 60 | 60 | 0 | 0 | 0 |
 | recipe-schedules | 59 | 59 | 0 | 0 | 0 |
 | sidecar | 45 | 45 | 0 | 0 | 0 |
 | table-breaks | 28 | 28 | 0 | 0 | 0 |
 | threads | 149 | 149 | 0 | 0 | 0 |
-| **total** | 606 | 606 | 0 | 0 | 0 |
+| **total** | 660 | 660 | 0 | 0 | 0 |

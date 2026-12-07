@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "Orders.\n\n```\n<!--mica:c:AlphaTok3n-->Late orders<!--/mica:c:AlphaTok3n--> ship.\n```\n",
+  "name": "guards are not needed in a fenced code block"
+}

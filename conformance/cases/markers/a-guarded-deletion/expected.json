@@ -1,0 +1,34 @@
+{
+  "segments": [
+    {
+      "token": "Gu4rdTok3n",
+      "kind": "s-",
+      "inner": "Draft ",
+      "start": 26,
+      "end": 89,
+      "inner_start": 58,
+      "inner_end": 64
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "Gu4rdTok3n"
+  ],
+  "stripped": "> Orders close at noon.\n> Draft figures.",
+  "shape": {
+    "Gu4rdTok3n": {
+      "kind": "delete",
+      "deleted": "Draft ",
+      "inserted": ""
+    }
+  },
+  "accept": {
+    "Gu4rdTok3n": "> Orders close at noon.\n> figures."
+  },
+  "reject": {
+    "Gu4rdTok3n": "> Orders close at noon.\n> Draft figures."
+  },
+  "remove": {
+    "Gu4rdTok3n": "> Orders close at noon.\n> Draft figures."
+  }
+}

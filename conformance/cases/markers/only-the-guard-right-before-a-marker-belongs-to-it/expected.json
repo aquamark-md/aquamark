@@ -1,0 +1,30 @@
+{
+  "segments": [
+    {
+      "token": "Gu4rdTok3n",
+      "kind": "c",
+      "inner": "Late",
+      "start": 7,
+      "end": 67,
+      "inner_start": 38,
+      "inner_end": 42
+    }
+  ],
+  "orphans": [],
+  "tokens": [
+    "Gu4rdTok3n"
+  ],
+  "stripped": "&#8288;Late orders and &#8288; alone",
+  "shape": {
+    "Gu4rdTok3n": null
+  },
+  "accept": {
+    "Gu4rdTok3n": null
+  },
+  "reject": {
+    "Gu4rdTok3n": null
+  },
+  "remove": {
+    "Gu4rdTok3n": "&#8288;Late orders and &#8288; alone"
+  }
+}

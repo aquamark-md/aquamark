@@ -3,13 +3,14 @@
 import { AquaMarkError, markers, type Range } from "@aquamark/core";
 import { UsageError } from "./workspace.js";
 
-/** Anything spelled like a marker, recognised or not. */
-const MARKER_TEXT = /<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g;
+/** Anything spelled like a marker, recognised or not, with its guard (spec 4.6). */
+const MARKER_TEXT = /(?:&#8288;|\u2060)?<!--\/?mica:(?:c|s\+|s-|s):[A-Za-z0-9_-]{6,32}-->/g;
 
 /**
  * The range of the `occurrence`-th appearance (from 1) of `quote` in `doc`,
  * as raw document text. An appearance that starts or ends inside a marker's
- * own characters is not counted: markers are not document text.
+ * own characters, its guard included, is not counted: markers are not
+ * document text.
  *
  * Throws `quote_not_found` when the quote does not appear and
  * `occurrence_not_found` when it appears fewer times than asked.
