@@ -30,6 +30,28 @@ exchanges for a session cookie. Press Ctrl+C to stop.
   written, and when another program changed it, nothing is written; the app
   says so and offers to reload it or to keep your text as a copy.
 
+## Reviewing
+
+- **Threads.** Select text and choose Comment, or Suggest to propose
+  replacing, deleting or inserting text. Each thread shows where it is,
+  its comments with the names written in the file, and who holds a claim
+  on it and until when. Reply, resolve and reopen; accept or reject a
+  suggestion. A thread whose place in the text is gone is still listed.
+  Lines of kinds the app does not know stay in the file untouched.
+- **Your name.** The app asks for it before your first write and remembers
+  it. Names are shown as written: anyone can write any name into a file.
+- **Conflict copies.** When a sync tool left copies of a comments file, the
+  app shows their lines and offers to merge them into the file.
+- **Problems.** What the command's `check` reports for the open document,
+  or for the whole folder, including review marks that need a guard.
+- **Recipes.** Each document's recipe block, its schedule in words and what
+  a run may do. In the local app you can approve it, and see when it is
+  next due and how its last run ended, from the same records the command
+  keeps. The app never runs a recipe.
+
+Every write goes through `@aquamark/core`, reads the document again first,
+and writes nothing if another program changed it (spec 8.5).
+
 ## What it writes
 
 Only Markdown documents (`.md`) outside folders whose names start with a dot,

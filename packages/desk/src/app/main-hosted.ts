@@ -5,7 +5,7 @@
  * nothing is uploaded and nothing is requested from any other origin.
  */
 import { handleStorage } from "../storage/handle.js";
-import { App } from "./app.js";
+import { ReviewApp } from "./review-app.js";
 import { h, replace } from "./dom.js";
 import type { Host } from "./host.js";
 import { getPref, setPref } from "./prefs.js";
@@ -40,7 +40,7 @@ export function firstScreen(root: HTMLElement): void {
       const picker = (globalThis as DirectoryPicker).showDirectoryPicker;
       if (!picker) return;
       const dir = await picker({ mode: "readwrite", id: "aquamark-desk" });
-      await new App(hostFor(dir, () => firstScreen(root)), root).start();
+      await new ReviewApp(hostFor(dir, () => firstScreen(root)), root).start();
     } catch (err) {
       if ((err as { name?: string })?.name === "AbortError") return;
       status.textContent = "The folder could not be opened. Nothing was read or written.";

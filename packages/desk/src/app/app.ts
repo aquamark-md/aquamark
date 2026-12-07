@@ -28,7 +28,8 @@ export class App {
   editor: Editor | null = null;
   private name: string | null = null;
   private dirty = false;
-  private busy = false;
+  /** True while a write is under way; polling and other writes wait. */
+  protected busy = false;
   private pollTimer: ReturnType<typeof setInterval> | null = null;
   private rendered: Rendered | null = null;
   private previewTimer: ReturnType<typeof setTimeout> | null = null;
@@ -292,6 +293,9 @@ export class App {
   /** Called after a document is opened or reloaded. Review features extend this. */
   protected async documentLoaded(): Promise<void> {}
 
+  /** Called after the person's text was saved. */
+  protected async afterSave(): Promise<void> {}
+
   /** Called when the cursor enters or leaves a thread. */
   protected onThreadSelected(_token: string | null): void {}
 
@@ -369,6 +373,7 @@ export class App {
         this.els.save.disabled = !this.dirty;
         this.say(`Saved ${this.doc.path}`);
         this.hideBanner();
+        await this.afterSave();
         return true;
       }
       await this.conflict(outcome.reason);

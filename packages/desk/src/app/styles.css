@@ -317,6 +317,264 @@ pre {
   min-width: 0;
 }
 
+/* Review panels */
+
+.side-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.5rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  z-index: 1;
+}
+
+.side-tabs [role="tab"] {
+  border: 1px solid transparent;
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+  background: none;
+  color: var(--muted);
+  padding: 0.35rem 0.6rem;
+}
+
+.side-tabs [role="tab"][aria-selected="true"] {
+  background: var(--bg);
+  border-color: var(--line);
+  color: var(--fg);
+  margin-bottom: -1px;
+}
+
+.panel {
+  padding: 0.5rem 0.75rem 2rem;
+}
+
+.panel[hidden] {
+  display: none;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.panel-title {
+  font-size: 1rem;
+  margin: 0.4rem 0;
+  flex: 1;
+}
+
+.panel-note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.notice {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.5rem 0.6rem;
+  margin: 0.5rem 0;
+}
+
+.notice.warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.notice p {
+  margin: 0 0 0.4rem;
+}
+
+.thread-list {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.5rem;
+}
+
+.thread {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--am-anchor-selected-bg);
+  border-radius: 6px;
+  padding: 0.5rem 0.6rem;
+}
+
+.thread.status-resolved,
+.thread.status-accepted,
+.thread.status-rejected {
+  border-left-color: var(--line);
+}
+
+.thread.selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  margin: 0 0 0.3rem;
+}
+
+.badge {
+  font-size: 0.75rem;
+  font-weight: normal;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+  color: var(--muted);
+}
+
+.badge-open {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.badge-accepted {
+  color: var(--ok-fg);
+  border-color: var(--ok-fg);
+}
+
+.badge-rejected {
+  color: var(--error-fg);
+  border-color: var(--error-fg);
+}
+
+.quote {
+  margin: 0.3rem 0;
+  padding-left: 0.6rem;
+  border-left: 3px solid var(--line);
+  color: var(--muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.proposal {
+  margin: 0.3rem 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.proposal del {
+  color: var(--error-fg);
+}
+
+.proposal ins {
+  color: var(--ok-fg);
+}
+
+.detached-note,
+.claim,
+.decision {
+  font-size: 0.85rem;
+  color: var(--muted);
+  margin: 0.3rem 0;
+}
+
+.claim {
+  color: var(--warn-fg);
+  background: var(--warn-bg);
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+}
+
+.comments {
+  list-style: none;
+  margin: 0.4rem 0;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.comment-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.comment-meta .who {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.comment-body {
+  margin: 0.1rem 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.thread-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.findings {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.finding {
+  display: grid;
+  gap: 0.1rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--error-fg);
+  border-radius: 6px;
+  padding: 0.4rem 0.6rem;
+}
+
+.finding.warning {
+  border-left-color: var(--warn-fg);
+}
+
+.finding .file {
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.link-button {
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--accent);
+  text-decoration: underline;
+  text-align: left;
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.recipe-when {
+  font-weight: 600;
+}
+
+.recipe-powers {
+  padding-left: 1.2rem;
+}
+
+.recipe-status.status-approved {
+  color: var(--ok-fg);
+}
+
+.recipe-status.status-changed,
+.recipe-status.status-not_approved,
+.recipe-status.status-invalid {
+  color: var(--warn-fg);
+}
+
 /* Preview */
 
 .preview-body img {

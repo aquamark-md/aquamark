@@ -5,7 +5,8 @@
  * is kept in the command's configuration directory.
  */
 import { httpStorage } from "../storage/http.js";
-import { App } from "./app.js";
+import type { RecipeStateData } from "../shared/recipe-state.js";
+import { ReviewApp } from "./review-app.js";
 import { h, replace } from "./dom.js";
 import type { Host } from "./host.js";
 import "./styles.css";
@@ -26,13 +27,18 @@ export async function localHost(): Promise<Host> {
     setName: async (name) => {
       await getJson("name", { method: "PUT", body: JSON.stringify({ name }), headers: { "Content-Type": "application/json" } });
     },
+    recipes: {
+      state: (path) => getJson<RecipeStateData>(`recipe?path=${encodeURIComponent(path)}`),
+      approve: (path, name) =>
+        getJson<RecipeStateData>("recipe/approve", { method: "POST", body: JSON.stringify({ path, name }), headers: { "Content-Type": "application/json" } }),
+    },
   };
 }
 
 const root = document.getElementById("app");
 if (root) {
   localHost()
-    .then((host) => new App(host, root).start())
+    .then((host) => new ReviewApp(host, root).start())
     .catch(() => {
       replace(root, h("main", { class: "start" }, h("h1", {}, "AquaMark review"), h("p", {}, "The local server could not be reached. Start the command again and open the address it prints.")));
     });

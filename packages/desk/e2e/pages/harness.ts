@@ -5,7 +5,7 @@
  * origin-private file system; `#app` puts a document there and starts the
  * app on it.
  */
-import { App } from "../../src/app/app.js";
+import { ReviewApp } from "../../src/app/review-app.js";
 import "../../src/app/styles.css";
 import { handleStorage } from "../../src/storage/handle.js";
 import { runContract, type Backend } from "../../test/storage-contract.js";
@@ -48,7 +48,7 @@ async function app(): Promise<void> {
   const dir = await fresh("app");
   await seedHandle(dir, "Launch.md", "# Launch\n\nThe launch moves to &#8288;<!--mica:c:q7Lw2RtY9pXa-->the second week of May<!--/mica:c:q7Lw2RtY9pXa-->.\n\n<script>window.__ran = true</script>\n");
   const root = document.getElementById("app") as HTMLElement;
-  const instance = new App(
+  const instance = new ReviewApp(
     { mode: "hosted", storage: handleStorage(dir), folderName: "app", getName: async () => "Ines Okafor", setName: async () => {} },
     root,
   );

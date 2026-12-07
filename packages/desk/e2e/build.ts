@@ -5,6 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";
+import { browserAliases } from "../vite.config.js";
 
 export async function buildPages(): Promise<string> {
   const out = await fs.mkdtemp(path.join(os.tmpdir(), "desk-e2e-"));
@@ -14,6 +15,7 @@ export async function buildPages(): Promise<string> {
     base: "./",
     logLevel: "warn",
     publicDir: false,
+    resolve: { alias: browserAliases() },
     build: { outDir: out, emptyOutDir: true, assetsInlineLimit: 0, modulePreload: { polyfill: false }, target: "es2022" },
   });
   return out;
