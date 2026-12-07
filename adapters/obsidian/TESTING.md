@@ -23,9 +23,11 @@ manager or a terminal: the app does not list dot folders.
    before, highlighted. Press undo once: the markers go away in one step (check
    the file). Redo them.
 5. Move the cursor with the arrow keys across the start and the end of the
-   highlighted words: each hidden marker takes no key press of its own. Type a
-   letter just inside and just outside each end, and press Backspace at each
-   end: the file still holds both markers, whole.
+   highlighted words: the cursor never lands inside a hidden marker. At each
+   end it stops twice in the same place on screen, once outside the words and
+   once inside them, so one key press seems to do nothing. Type a letter just
+   inside and just outside each end, and press Backspace at each end: the file
+   still holds both markers, whole.
 6. Run "Show review threads": the panel lists the thread as Comment, Open,
    Anchored, with the quoted words and your comment under your name as typed,
    and no badge or check beside the name.
@@ -49,7 +51,8 @@ manager or a terminal: the app does not list dot folders.
 11. Cut and paste: select exactly the commented words, cut, and paste them in
     another paragraph. The file keeps the marker pair where the words were
     (now a point comment, a small dot), and the pasted words carry no marker.
-    Undo twice. Then cut a selection that covers the words and a word on each
+    Press Backspace just after the dot and Delete just before it: each deletes
+    the neighbouring character and the dot stays. Undo four times. Then cut a selection that covers the words and a word on each
     side: the pair goes with it, the panel shows the thread as Detached, and
     pasting into another note brings no marker. Undo.
 12. Switch to reading view. No marker text, `&#8288;` or `<!--` shows, and the

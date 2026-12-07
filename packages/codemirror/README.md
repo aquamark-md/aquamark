@@ -153,8 +153,11 @@ also remove.*
 5. Text a person inserts never brings markers in: typing, paste and drop,
    from inside or outside the editor, have marker-shaped text and its guard
    removed.
-6. When Backspace or Delete would only remove a marker that must stay, it
-   steps over the hidden markers and deletes the next character instead.
+6. When Backspace or Delete would remove only hidden markers, whether one
+   that must stay or a whole point comment, it steps over them and deletes
+   the next character instead. One keystroke never removes a thread the
+   person cannot see; selecting across a point comment and deleting still
+   removes it, as rule 3 says.
 7. A line move or a character transposition that rule 1 or 2 would have to
    change is refused, so no marker is moved away from its partner. A move
    that carries whole pairs, or no marker, goes through.
@@ -168,6 +171,13 @@ this package's commands, and transactions from the host or a remote peer
 without a user event pass untouched, so undo and redo restore the exact
 bytes.
 
+Rules 1, 2 and 6 see Backspace and Delete as `delete.backward` and
+`delete.forward` transactions, which CodeMirror's standard key bindings
+(`defaultKeymap`, or `basicSetup`) send. Without them the browser deletes
+on its own and the editor reads the change back from the page, which can
+arrive as one `input.type` change spanning a whole pair; rule 3 then removes
+it. Hosts should keep the standard deletion bindings.
+
 ## Theme
 
 Classes: `am-anchor`, `am-anchor-resolved`, `am-anchor-selected`,
@@ -180,6 +190,10 @@ variables a host may set on the editor or any element around it:
 `--am-anchor-bg`, `--am-anchor-selected-bg`, `--am-anchor-resolved-opacity`,
 `--am-insert-color`, `--am-delete-color`, `--am-point-color` and
 `--am-orphan-color`.
+
+The dark rules apply when the editor's theme is marked dark. They set no
+background: the host's dark theme must give the editor a dark background,
+or the light dark-mode colours sit on a light page.
 
 ## License
 

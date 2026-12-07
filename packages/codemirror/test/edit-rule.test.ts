@@ -110,6 +110,24 @@ describe("deleting", () => {
     expect(text(s)).toBe(`One ${c(T, "two three")}four.`);
   });
 
+  it("with Backspace or Delete over a whole point comment steps over it and keeps the thread", () => {
+    // A view's atomic ranges make one Backspace or Delete cover a point's two markers.
+    const doc = `ab${c(T, "")}cd`;
+    const end = 2 + c(T, "").length;
+    const back = user(make(doc), "delete.backward", { changes: { from: 2, to: end }, selection: { anchor: 2 } });
+    expect(text(back)).toBe(`a${c(T, "")}cd`);
+    expect(back.selection.main.head).toBe(1);
+    const fwd = user(make(doc), "delete.forward", { changes: { from: 2, to: end }, selection: { anchor: 2 } });
+    expect(text(fwd)).toBe(`ab${c(T, "")}d`);
+    expect(fwd.selection.main.head).toBe(2);
+  });
+
+  it("over a whole point comment with a selection still removes it", () => {
+    const doc = `ab${c(T, "")}cd`;
+    const s = user(make(doc), "delete.selection", { changes: { from: 2, to: 2 + c(T, "").length } });
+    expect(text(s)).toBe("abcd");
+  });
+
   it("takes a guard with its marker, written as the entity or as the character", () => {
     for (const guard of ["&#8288;", "⁠"]) {
       const doc = `Para.\n${guard}${c(T, "Late")} ship.`;

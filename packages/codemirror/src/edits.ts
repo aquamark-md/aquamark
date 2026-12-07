@@ -23,9 +23,10 @@
  * 5. Text a person inserts never brings markers in: marker-shaped text and
  *    its guard are dropped from it (`input.*`, paste and drop included, and
  *    `move.drop`, a drag within the editor, which works like cut and paste).
- * 6. A single-character deletion that would only remove a marker it must
- *    keep steps over the hidden markers and deletes the next character
- *    instead, so Backspace and Delete never seem to do nothing.
+ * 6. A single-character deletion that would remove only hidden markers,
+ *    whether ones it must keep or a whole point comment, steps over them and
+ *    deletes the next character instead, so Backspace and Delete never seem
+ *    to do nothing and never remove a thread the person cannot see.
  * 7. Any other move (`move.line`, `move.character`) moves text as it is. A
  *    move that rule 1 or 2 would have to change is refused: the transaction
  *    is replaced by one that changes nothing. A move that carries whole
@@ -144,9 +145,23 @@ function split(p: Piece, keep: readonly MarkerSpan[]): { pieces: Piece[]; at: nu
   return { pieces, at };
 }
 
-/** True when `pieces` delete no character other than hidden markers being kept and insert nothing. */
-function removesNothing(pieces: Piece[]): boolean {
-  return pieces.every((p) => p.from === p.to && p.insert === "");
+/**
+ * True when `pieces` insert nothing and delete no visible character: each
+ * deleted range is made of hidden markers only. A view's atomic ranges let
+ * Backspace or Delete take a point comment's two markers at once, so a
+ * single-character deletion can cover a whole pair and nothing else.
+ */
+function removesOnlyHidden(pieces: Piece[], hidden: readonly MarkerSpan[]): boolean {
+  return pieces.every((p) => {
+    if (p.insert !== "") return false;
+    let at = p.from;
+    for (const m of hidden) {
+      if (m.to <= at) continue;
+      if (m.from > at || at >= p.to) break;
+      at = m.to;
+    }
+    return at >= p.to;
+  });
 }
 
 /** Rule 6: step over hidden markers next to `pos` and delete one character beyond them. */
@@ -209,13 +224,14 @@ export function applyEditRule(tr: Transaction): Transaction | TransactionSpec | 
   const insertAt = splits.map((x) => x.at);
 
   const single = tr.isUserEvent("delete.backward") || tr.isUserEvent("delete.forward");
-  if (single && removesNothing(pieces) && original.length === 1) {
+  if (single && original.length === 1 && removesOnlyHidden(pieces, index.hidden)) {
     const o = original[0] as Piece;
     const forward = tr.isUserEvent("delete.forward");
     const step = stepDelete(state, index.hidden, forward ? o.from : o.to, forward);
     pieces = step ? split(widen(step, index.hidden), keep).pieces : [];
     // Backspace leaves the cursor where the deleted character was; Delete leaves it in place.
     insertAt[0] = forward || !step ? o.from : step.from;
+    changed = true;
   }
 
   if (!changed) return tr;

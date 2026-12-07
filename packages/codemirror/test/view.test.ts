@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // @vitest-environment jsdom
-import { cursorCharLeft, cursorCharRight, deleteCharBackward, history, undo } from "@codemirror/commands";
+import { cursorCharLeft, cursorCharRight, deleteCharBackward, deleteCharForward, history, undo } from "@codemirror/commands";
 import { EditorState, type Extension } from "@codemirror/state";
 import { EditorView } from "@codemirror/view";
 import { afterEach, describe, expect, it } from "vitest";
@@ -101,6 +101,33 @@ describe("the view", () => {
     expect(textOf(view)).toBe(`Para.&#8288;${c(T, "Late orders")}${doc.slice(doc.indexOf(" ship"))}`);
     undo(view);
     expect(textOf(view)).toBe(doc);
+  });
+
+  it("steps over a point comment on Backspace and Delete, keeping the thread", () => {
+    const point = c("Pq8sDf2GhJ4k", "");
+    const at = doc.indexOf(point);
+    const view = mount(doc, {}, history());
+    view.dispatch({ selection: { anchor: at + point.length } });
+    deleteCharBackward(view);
+    expect(textOf(view)).toBe(`${doc.slice(0, at - 1)}${point} here.`);
+    expect(view.state.selection.main.head).toBe(at - 1);
+    undo(view);
+    expect(textOf(view)).toBe(doc);
+
+    view.dispatch({ selection: { anchor: at } });
+    deleteCharForward(view);
+    expect(textOf(view)).toBe(`${doc.slice(0, at)}${point}here.`);
+    expect(view.state.selection.main.head).toBe(at);
+  });
+
+  it("keeps an emptied comment when Backspace reaches it", () => {
+    const view = mount(`ab${c(T, "x")}cd`);
+    view.dispatch({ selection: { anchor: 2 + open(T).length + 1 } });
+    deleteCharBackward(view);
+    expect(textOf(view)).toBe(`ab${c(T, "")}cd`);
+    view.dispatch({ selection: { anchor: 2 + c(T, "").length } });
+    deleteCharBackward(view);
+    expect(textOf(view)).toBe(`a${c(T, "")}cd`);
   });
 
   it("copies and cuts without markers, keeping half a pair in the document", () => {
