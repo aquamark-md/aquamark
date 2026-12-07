@@ -142,13 +142,17 @@ pnpm test                                   # spawns bin/aquamark-mcp
 node packages/mcp/bin/aquamark-mcp --version
 ```
 
-The tests start the built server as a child process with the SDK's client,
-list its tools, resources and prompts, run a review across two server
-processes with two actors, and check the refusals: no actor, unknown
-arguments, and paths outside the root.
+The tests start the built server as a child process with the SDK's client
+(`@modelcontextprotocol/client`, a development dependency only), list its
+tools, resources and prompts, run a review across two server processes with
+two actors, and check the refusals: no actor, unknown arguments, and paths
+outside the root.
 
 ## Dependencies
 
 `@aquamark/core`, `@aquamark/cli` (for its operations library),
-`@modelcontextprotocol/sdk` and `zod`, which the SDK requires as a peer for
-tool schemas.
+`@modelcontextprotocol/server` (version 2 of the protocol's SDK, server side
+only, which brings `@modelcontextprotocol/core`) and `zod`, which the tool
+schemas are written in. A production install of this package adds six
+packages in all, these three of ours included, and needs nothing else at run
+time. The server speaks the protocol over stdio only.

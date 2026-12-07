@@ -11,8 +11,9 @@
  * names.
  */
 import path from "node:path";
+import { PassThrough } from "node:stream";
 import { parseArgs } from "node:util";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { StdioServerTransport } from "@modelcontextprotocol/server/stdio";
 import { AquaMarkError, SPEC_VERSION } from "@aquamark/core";
 import { configDir, openWorkspace, type Workspace } from "@aquamark/cli/ops";
 import { createServer, PACKAGE_VERSION, PROGRAM_NAME, whenIdle } from "./server.js";
@@ -64,7 +65,13 @@ async function main(argv: string[]): Promise<number> {
   }
 
   const server = createServer({ workspace });
-  const transport = new StdioServerTransport();
+  // The transport reads from a stream that ends only once every call already
+  // started has replied: the transport drops calls still running when its
+  // input ends, and a client may send its requests and close at once.
+  const input = new PassThrough();
+  process.stdin.pipe(input, { end: false });
+  process.stdin.once("error", (err) => input.destroy(err));
+  const transport = new StdioServerTransport(input, process.stdout);
   const closed = new Promise<void>((resolve) => {
     server.server.onclose = resolve;
   });

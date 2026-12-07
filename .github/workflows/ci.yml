@@ -63,7 +63,9 @@ jobs:
   independence:
     # With only the built packages, in a clean container with no network,
     # run a whole review through the installed command and search the
-    # packages for host-specific code.
+    # packages for host-specific code. Then install the MCP server and its
+    # production dependencies from packed archives, again with no network,
+    # and drive a session through it.
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -97,3 +99,16 @@ jobs:
           -v "$RUNNER_TEMP/packs:/packs:ro"
           -v "$PWD/scripts/independence/run.mjs:/test/run.mjs:ro"
           node:22-slim node /test/run.mjs /packs
+
+      - name: Pack the MCP server and its production dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/mcp-packs"
+          pnpm -r --filter @aquamark/core --filter @aquamark/cli --filter @aquamark/mcp exec pnpm pack --pack-destination "$RUNNER_TEMP/mcp-packs"
+          node scripts/independence/pack-deps.mjs "$RUNNER_TEMP/mcp-packs"
+
+      - name: MCP session in a clean container
+        run: >-
+          docker run --rm --network none
+          -v "$RUNNER_TEMP/mcp-packs:/packs:ro"
+          -v "$PWD/scripts/independence/mcp.mjs:/test/mcp.mjs:ro"
+          node:22-slim node /test/mcp.mjs /packs
