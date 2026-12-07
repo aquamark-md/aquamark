@@ -12,8 +12,8 @@ Implementation command: `node packages/core/dist/conformance/adapter.js --batch`
 | placement | 61 | 61 | 0 | 0 | 0 |
 | recipe-blocks | 12 | 12 | 0 | 0 | 0 |
 | recipe-runs | 60 | 60 | 0 | 0 | 0 |
-| recipe-schedules | 46 | 46 | 0 | 0 | 0 |
+| recipe-schedules | 59 | 59 | 0 | 0 | 0 |
 | sidecar | 45 | 45 | 0 | 0 | 0 |
 | table-breaks | 28 | 28 | 0 | 0 | 0 |
 | threads | 149 | 149 | 0 | 0 | 0 |
-| **total** | 593 | 593 | 0 | 0 | 0 |
+| **total** | 606 | 606 | 0 | 0 | 0 |

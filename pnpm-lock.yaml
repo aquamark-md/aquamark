@@ -190,6 +190,9 @@ importers:
       typescript-eslint:
         specifier: 8.73.0
         version: 8.73.0(eslint@10.15.0)(typescript@6.0.3)
+      tzdata:
+        specifier: 1.0.54
+        version: 1.0.54
       vite:
         specifier: 8.3.8
         version: 8.3.8(@types/node@22.20.5)(yaml@2.9.1)
@@ -1356,6 +1359,9 @@ packages:
     resolution: {integrity: sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw==}
     engines: {node: '>=14.17'}
     hasBin: true
+
+  tzdata@1.0.54:
+    resolution: {integrity: sha512-bRBC7nzI5YTVH8yJBherqXrsGOLiLsnbb5wITUEUq6wnhDKiK2+BfNKI/z9YkHnO8Ms3+CZfLOOAp/u/7pGxQA==}
 
   undici-types@6.21.0:
     resolution: {integrity: sha512-iwDZqg0QAGrg9Rav5H4n0M64c3mkR59cJ6wQp+7C4nI0gsmExaedaYLNO44eT4AtBBwjbTiGPMlt2Md0T9H9JQ==}
@@ -2664,6 +2670,8 @@ snapshots:
       - supports-color
 
   typescript@6.0.3: {}
+
+  tzdata@1.0.54: {}
 
   undici-types@6.21.0: {}
 

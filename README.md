@@ -119,8 +119,11 @@ server.
 - **Markers at the start of a line**; see "Known limitations" below.
 - **No claim command.** The tools respect claims (spec 8.4, experimental),
   but neither the command nor the server writes one.
-- **Time zones** in recipes are checked against the runtime's own time zone
-  data, so a rare zone may be accepted by one runtime and refused by another.
+- **Time zones** in recipes are checked against the Zone and Link names of
+  the IANA Time Zone Database, release 2026f, shipped with the core library,
+  so a recipe is valid or invalid the same way on every machine. A runtime
+  whose own time zone data cannot compute times in a valid zone makes no
+  recipe invalid; a run of it is skipped with `zone_unsupported` (spec 9.3).
 - **Not published.** No package is on a registry yet.
 
 ## Known limitations

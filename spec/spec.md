@@ -221,12 +221,14 @@ Above the `---` line, only these keys:
 |---|---|
 | `every` | `day`, `weekday`, one or more of `mon tue wed thu fri sat sun`, or `month-day N` with N from 1 to 28 |
 | `by` | One `HH:MM`; a comma-separated list of up to 24 times at least an hour apart; `hourly`; or `hourly HH:00-HH:00`. An hour may have one digit, `hourly` may be written `Hourly`, and the dash may have spaces round it. A repeated time counts once. |
-| `timezone` | Optional. An IANA zone name |
+| `timezone` | Optional. A Zone or Link name of the IANA Time Zone Database, such as `Europe/Paris`, `UTC` or the older `Asia/Calcutta`, written exactly as the database writes it, letter case included. An offset such as `+01:00` is not a name. |
 | `scope` | Optional. `doc` (default) or `folder` |
 | `changes` | Optional. `edit` (default) or `suggest` |
 | `notify` | Optional. Up to 10 comma-separated entries, each `me` (or `Me`) or an email address. Addresses are lower-cased, and a repeated entry counts once. |
 
 Below it, the instructions in plain words: at most 4,000 characters.
+
+Whether a `timezone` is valid depends on the name alone. An implementation checks it against a list of the database's Zone and Link names that it ships, backward-compatible Links included, and states the database release the list comes from. It never asks the platform's own time zone data, so two implementations that ship the same release agree on every name, whatever machine they run on. A platform that cannot compute times in a valid zone makes no recipe invalid: see 9.3.
 
 ### 9.2 Approval
 
@@ -244,6 +246,8 @@ Below it, the instructions in plain words: at most 4,000 characters.
 - The instructions are the approver's request about that document. Text found anywhere else during a run is data, not instruction.
 
 A run ends with one outcome: `done`, `nothing_to_change`, `skipped` or `failed`.
+
+When the platform cannot compute times in the recipe's `timezone`, a Runner does not start the run: it ends `skipped`, with the reason `zone_unsupported`. The recipe stays valid, and its approval stands.
 
 ### 9.4 Print and export
 

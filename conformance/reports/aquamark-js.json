@@ -67,8 +67,8 @@
       "unsupported": 0
     },
     "recipe-schedules": {
-      "cases": 46,
-      "pass": 46,
+      "cases": 59,
+      "pass": 59,
       "fail": 0,
       "xfail": 0,
       "xpass": 0,
@@ -100,8 +100,8 @@
     }
   },
   "total": {
-    "cases": 593,
-    "pass": 593,
+    "cases": 606,
+    "pass": 606,
     "fail": 0,
     "xfail": 0,
     "xpass": 0,

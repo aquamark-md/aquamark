@@ -106,6 +106,8 @@ recipe block removed for print and export, each becoming one blank line.
 
 `op: "parse"`, `markdown` holding a recipe block. Answer:
 `{"ok": true, "times", "scope", "changes", "notify"}` or `{"ok": false, "reason"}`.
+The cases on `timezone` use names whose standing is the same in every
+release of the time zone database since 2020b.
 
 ### `markdown-extensions` (spec 11)
 

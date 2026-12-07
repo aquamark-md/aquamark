@@ -8,7 +8,7 @@
   },
   "scripts": {
     "build": "pnpm -r run build",
-    "lint": "eslint . && node scripts/check-headers.mjs && node scripts/check-names.mjs",
+    "lint": "eslint . && node scripts/check-headers.mjs && node scripts/check-names.mjs && node scripts/generate-zones.mjs --check",
     "typecheck": "pnpm -r run typecheck",
     "test": "vitest run && pnpm run test:evals",
     "test:evals": "node --test evals/score.test.mjs",
@@ -21,6 +21,7 @@
     "eslint": "10.15.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
+    "tzdata": "1.0.54",
     "vite": "8.3.8",
     "vitest": "5.1.1"
   }

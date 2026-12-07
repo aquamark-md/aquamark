@@ -40,6 +40,9 @@ const surface: Record<string, string[]> = {
     "sha256Hex",
     "runPolicy",
     "checkRunAction",
+    "isTimeZone",
+    "zoneSupported",
+    "checkRunZone",
   ],
   links: ["findLinks", "resolveLink", "slugify", "sections", "treeFromStore"],
   render: [

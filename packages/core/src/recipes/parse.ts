@@ -21,14 +21,12 @@
  *   back in week order; an empty item (`mon,,tue`) is refused.
  * - `by` takes hours written with one or two digits (`8:45`), as the seed
  *   cases require, and returns them as `HH:MM`.
- * - `timezone` is a time zone database name: each `/`-separated part starts
- *   with a capital letter, and the runtime's time zone list
- *   (`Intl.supportedValuesOf("timeZone")`) must know it, either by listing it
- *   or, for the names that list leaves out (`UTC`, and links such as
- *   `Asia/Kolkata` on some runtimes), by the runtime's date formatter
- *   accepting it. A name that only differs from a listed one by case is
+ * - `timezone` is a Zone or Link name of the IANA Time Zone Database,
+ *   checked against the list this package ships (see `zones.ts`), never
+ *   against the runtime's own time zone data. Letter case must match the
+ *   database exactly: `america/new_york` and `US/PACIFIC` are
  *   refused. Offsets such as `+01:00` are refused. The answer depends only on
- *   the name and the runtime's own data: no files, no network.
+ *   the name: no files, no network, no runtime data.
  * - `notify` entries are separated by commas. Each is `me` or an email address
  *   (local part, `@`, a dotted domain; no display name, no angle brackets, no
  *   scheme). Addresses are lower-cased, repeats count once, and at most 10
@@ -40,6 +38,7 @@
  *   once and a CRLF counts as one character.
  */
 import type { Recipe, RecipeBlock, RecipeErrorReason, RecipeEvery, RecipeParse, Weekday } from "../types.js";
+import { isTimeZone } from "./zones.js";
 
 /** Most characters in a recipe's instructions (spec 9.1). */
 export const MAX_INSTRUCTIONS = 4000;
@@ -129,41 +128,6 @@ export function parseBy(value: string): { ok: true; times: string[] } | { ok: fa
     return { ok: false, reason: "times_too_close" };
   }
   return { ok: true, times: sorted.map(formatTime) };
-}
-
-let zoneList: Set<string> | null | undefined;
-let zoneListLower: Map<string, string> | undefined;
-
-function runtimeZones(): Set<string> | null {
-  if (zoneList !== undefined) return zoneList;
-  try {
-    const list = typeof Intl.supportedValuesOf === "function" ? Intl.supportedValuesOf("timeZone") : null;
-    zoneList = list ? new Set(list) : null;
-  } catch {
-    zoneList = null;
-  }
-  zoneListLower = new Map([...(zoneList ?? [])].map((z) => [z.toLowerCase(), z]));
-  return zoneList;
-}
-
-function formatterAccepts(name: string): boolean {
-  try {
-    new Intl.DateTimeFormat("en-US", { timeZone: name });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/** Whether `name` is a time zone name this runtime knows (see the notes at the top of this file). */
-export function isTimeZone(name: string): boolean {
-  if (name.length > 64 || !/^[A-Z][A-Za-z0-9_+-]*(?:\/[A-Z][A-Za-z0-9_+-]*)*$/.test(name)) return false;
-  const listed = runtimeZones();
-  if (listed?.has(name)) return true;
-  const lowerMatch = zoneListLower?.get(name.toLowerCase());
-  if (lowerMatch !== undefined && lowerMatch !== name) return false;
-  if (typeof Intl === "undefined" || typeof Intl.DateTimeFormat !== "function") return listed === null;
-  return formatterAccepts(name);
 }
 
 const EMAIL =

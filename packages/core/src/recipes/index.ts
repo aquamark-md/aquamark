@@ -10,7 +10,8 @@ import { sha256Bytes, utf8Bytes } from "./sha256.js";
 import { checkRunAction as checkAction, runPolicy as policyOf } from "./run.js";
 import type { Recipe, RecipeBlock, RecipeErrorReason, RecipeParse, RunAction, RunDecision, RunPolicy } from "../types.js";
 
-export { MAX_INSTRUCTIONS, MAX_NOTIFY, MAX_TIMES, isTimeZone, parseEvery, parseNotify } from "./parse.js";
+export { MAX_INSTRUCTIONS, MAX_NOTIFY, MAX_TIMES, parseEvery, parseNotify } from "./parse.js";
+export { TIME_ZONE_NAMES, TIME_ZONE_RELEASE, ZONE_UNSUPPORTED, checkRunZone, isTimeZone, zoneSupported } from "./zones.js";
 export { MAX_CREATED } from "./run.js";
 
 /** The info string of a recipe fence. */
