@@ -33,6 +33,9 @@ const OPTIONS = {
   occurrence: { type: "string" },
   body: { type: "string" },
   thread: { type: "string" },
+  comment: { type: "string" },
+  ttl: { type: "string" },
+  claim: { type: "string" },
   with: { type: "string" },
   delete: { type: "boolean" },
   after: { type: "string" },
@@ -79,6 +82,8 @@ const USAGE = `Usage: ${PROGRAM_NAME} <command> [options]
   ${PROGRAM_NAME} comments reply <doc> --thread <token> --body <text> --actor <name> [--via <agent>]
   ${PROGRAM_NAME} comments resolve <doc> --thread <token> --actor <name> [--via <agent>]
   ${PROGRAM_NAME} comments reopen <doc> --thread <token> --actor <name> [--via <agent>]
+  ${PROGRAM_NAME} comments claim <doc> --comment <id> [--ttl <seconds>] --actor <name> --via <agent>
+  ${PROGRAM_NAME} comments release <doc> --claim <id> --actor <name> --via <agent>
   ${PROGRAM_NAME} suggest add <doc> --quote <text> --with <text> [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
   ${PROGRAM_NAME} suggest add <doc> --quote <text> --delete [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
   ${PROGRAM_NAME} suggest add <doc> (--after|--before) <text> --insert <text> [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
@@ -99,6 +104,14 @@ check reports problems, which make it fail, and warnings, which do not: a
 warning such as unguarded_marker means a marker that opens a line has no
 guard. repair adds every missing guard to a document, changes nothing else,
 and says how many it added.
+
+comments claim (experimental, spec 8.4) appends an agent's claim on a
+comment, reads the file back and prints the claim's id and "holder" when the
+claim is the earliest live one, so the agent may answer, or "not_holder" when
+another claim holds, so it must not. Both exit 0. --ttl is from 1 to 86400
+seconds, 1800 by default. comments release ends a claim; only the actor that
+made it may. Both need --via. A reply with --via is refused while another
+actor holds a claim on a comment of the thread.
 
 convert converts to or from CriticMarkup; "critic" is accepted as a short
 form of "criticmarkup".
@@ -177,7 +190,10 @@ const COMMANDS: Record<string, Command> = {
           if (t.suggestion.deleted !== "") io.stdout(`  old: ${t.suggestion.deleted}\n`);
           if (t.suggestion.inserted !== "") io.stdout(`  new: ${t.suggestion.inserted}\n`);
         }
-        for (const c of t.comments) io.stdout(`  - ${actorLabel(c.actor)}, ${c.ts}: ${c.body}\n`);
+        for (const c of t.comments) {
+          io.stdout(`  - ${actorLabel(c.actor)}, ${c.ts}: ${c.body}\n`);
+          if (c.holder) io.stdout(`    claimed by ${actorLabel(c.holder.actor)} until ${c.until ?? ""}\n`);
+        }
       }
       if (r.skipped > 0) io.stderr(`${r.skipped} malformed line${r.skipped === 1 ? "" : "s"} skipped\n`);
       return 0;
@@ -221,6 +237,29 @@ const COMMANDS: Record<string, Command> = {
     async run(ctx) {
       const r = await ops.reopenThread(ctx.ws, { doc: ctx.paths[0]!, thread: ctx.values.thread ?? "", actor: ctx.actor });
       return printWrite(ctx, r, `${r.thread} ${r.lines.length === 0 ? "already open" : "reopened"}`);
+    },
+  },
+  "comments claim": {
+    options: ["comment", "ttl"],
+    args: "one",
+    async run(ctx) {
+      const v = ctx.values;
+      if (v.ttl !== undefined && !/^[1-9][0-9]{0,5}$/.test(v.ttl)) throw new ops.UsageError("usage", "--ttl takes a whole number of seconds from 1 to 86400");
+      const r = await ops.claimComment(ctx.ws, {
+        doc: ctx.paths[0]!,
+        comment: v.comment ?? "",
+        ttl: v.ttl === undefined ? undefined : Number(v.ttl),
+        actor: ctx.actor,
+      });
+      return printWrite(ctx, r, `${r.claim} ${r.holder ? "holder" : "not_holder"}`);
+    },
+  },
+  "comments release": {
+    options: ["claim"],
+    args: "one",
+    async run(ctx) {
+      const r = await ops.releaseClaim(ctx.ws, { doc: ctx.paths[0]!, claim: ctx.values.claim ?? "", actor: ctx.actor });
+      return printWrite(ctx, r, `${r.claim} ${r.released ? "released" : "already ended"}`);
     },
   },
   "suggest add": {

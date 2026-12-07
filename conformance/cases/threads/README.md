@@ -49,7 +49,7 @@ The reader's rules for a well-formed line:
   `insert`, `delete`, `replace` for `accept` and `reject`; for `detached`,
   `heading_level` and `heading_occurrence` numbers and `heading_ancestors` an
   array of strings, when present; for `claim`, `of` a string and `ttl_s` a
-  number.
+  number; for `release`, `of` a string.
 - `body`, `quote`, `heading` and each of `heading_ancestors` are within the
   bounds of 7.5.
 - A reader does not refuse a line for the format of its `id`, `thread` or
@@ -78,8 +78,9 @@ token, `[A-Za-z0-9_-]{6,32}`; `kind` is not empty; `ts` is
 naming a real date and a time with an hour of 00 to 23; `actor.name` is a
 non-empty string (actor keys are reported as `actor.name`, `actor.via`,
 `actor.id`); `heading_level` is a whole number from 1 to 6;
-`heading_occurrence` a whole number of 0 or more; `ttl_s` a whole number above
-0. Unknown keys and unknown kinds are allowed.
+`heading_occurrence` a whole number of 0 or more; `ttl_s` a whole number from
+1 to 86400. A `claim` needs `of` and `ttl_s`, a `release` needs `of`. Unknown
+keys and unknown kinds are allowed.
 
 ## `anchored`
 
@@ -104,15 +105,34 @@ Input: `a`, `b`, two conflict copies of `comments.jsonl`. Answer:
 ## `claims`
 
 Input: `jsonl`, `thread`, `comment` (a comment id), `actor`, `now` (RFC 3339
-UTC). Answer: `{"may_answer": bool, "active_claim": id | null}` (spec 8.4).
+UTC). Instead of `jsonl`, an input may give `copies`, two conflict copies of
+the file: the file is then their merge under spec 8.3 (see `merge`).
 
-- A claim on the comment is live while `now` is before `ts` plus `ttl_s`
-  seconds; at that instant it has expired.
-- `active_claim` is the live claim with the earliest `ts`, the first in file
-  order among equals.
-- `may_answer` is false while any live claim on the comment is by a different
-  actor. Two actors are the same when their `name` and `via` are equal (an
-  absent `via` equals only an absent `via`); `id` is not compared.
+Answer: `{"may_answer": bool, "active_claim": id | null, "until": time | null}`
+(spec 8.4).
+
+- Only `claim` lines of the thread `thread` whose `of` is `comment` count.
+  A claim whose `ttl_s` is not a whole number from 1 to 86400, or whose `ts`
+  is not a valid time, is never live.
+- A claim's end is the earliest of: its `ts` plus `ttl_s` seconds; the `ts` of
+  a `release` line in the same thread whose `of` is the claim's `id` and whose
+  actor is the claim's actor; and the `ts` of a comment of the thread (as
+  `fold` reports them, so not a deleted one) whose actor is the claim's actor
+  and which comes after the claim by `ts`, then `id`. Lines whose `ts` is not
+  a valid time end nothing.
+- A claim is live at `now` when its `ts` is at or before `now` and its end is
+  after `now`. A claim dated after `now` is not live.
+- `active_claim` is the holder: among the live claims, the one with the
+  earliest `ts`, ties broken by `id` comparing code units. Times compare by
+  the instant they name. Null when no claim is live.
+- `until` is when the holder's claim ends, written as
+  `YYYY-MM-DDTHH:MM:SS` then, if the instant has a fraction of a second, a
+  `.` and its digits without trailing zeros, then `Z`. Null when there is no
+  holder.
+- `may_answer` is true when `actor` has no `via` (a person is never held
+  back), when there is no holder, or when the holder's actor is `actor`. Two
+  actors are the same when their `name` and `via` are equal (an absent `via`
+  equals only an absent `via`); `id` is not compared.
 
 ## `append`
 

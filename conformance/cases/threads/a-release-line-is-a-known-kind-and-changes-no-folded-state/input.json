@@ -1,0 +1,6 @@
+{
+  "area": "threads",
+  "op": "fold",
+  "jsonl": "{\"id\":\"cAna000670\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agents, please draft a reply.\"}\n{\"id\":\"kTom000670\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:05:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000670\",\"ttl_s\":1800}\n{\"id\":\"rTom000670\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"release\",\"ts\":\"2026-03-14T09:06:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"kTom000670\"}\n",
+  "name": "a release line is a known kind and changes no folded state"
+}

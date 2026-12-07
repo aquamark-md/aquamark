@@ -181,6 +181,8 @@ Every line has:
 | `reopen` | none | Marks the thread open again |
 | `accept` | `shape` | Records that the suggestion was accepted |
 | `reject` | `shape` | Records that the suggestion was rejected |
+| `claim` | `of`, `ttl_s` | Claims the comment `of` for an agent to answer (8.4, experimental) |
+| `release` | `of` | Ends the claim line `of` (8.4, experimental) |
 
 Folding reads the lines in file order:
 
@@ -215,7 +217,15 @@ A body holds at most 4,000 characters, a `quote` 1,000, a `heading` 512. The fil
 1. **Append only.** A Writer adds lines at the end and never changes or reorders an existing line, byte for byte.
 2. **Read back.** Where the storage has no atomic append, a Writer reads the file, appends, writes, then reads again. If its line is missing it appends once more; if that fails it reports failure and does not claim success.
 3. **Conflict copies.** When a sync tool leaves two copies of `comments.jsonl`, they merge as the union of their lines by `id`, in `ts` order, with ties broken by `id`.
-4. **Claims (experimental).** Before answering a comment addressed to an agent, an agent MAY append `{"kind": "claim", "of": "<comment id>", "ttl_s": 1800}`. Another agent SHOULD NOT answer that comment while a claim by a different actor is unexpired. A claim grants nothing else.
+4. **Claims (experimental).** A claim lets agents agree which one of them answers a comment, so that a comment addressed to agents gets one answer, not several. The rules below decide one **holder** for each comment from what the file holds.
+   - **The claim line** is `{"kind": "claim", "of": "<comment id>", "ttl_s": <seconds>}` with the keys of 7.1, in the thread of the comment it claims. `ttl_s` is a whole number from 1 to 86400. A Writer given no `ttl_s` writes 1800, and refuses any value outside that range. A reader treats a claim whose `ttl_s` is not a whole number from 1 to 86400, or whose `ts` is not a valid time, as if it were absent: it is never live.
+   - **The release line** is `{"kind": "release", "of": "<claim id>"}`, in the claim's thread. It counts only when its actor is the claim's own actor; a reader ignores any other release.
+   - **Same actor.** Two actors are the same when their `name`s are equal and their `via`s are equal, an absent `via` being equal only to an absent `via`. Strings compare exactly, with no change of case or spaces. `id` is not compared.
+   - **Live.** A claim is live from its `ts` until the earliest of: its `ts` plus `ttl_s` seconds; the `ts` of a release of it; and the `ts` of a comment in the same thread by the claim's own actor that comes after the claim in the order of 8.3. "A comment" is one of the thread's comments as folding gives them (7.2), so a deleted comment does not count. A claim is live at a moment when its `ts` is at or before that moment and its end is after it. So a claim dated in the future is not live, and cannot hold, until its `ts` comes; a claim whose release is dated before it was never live.
+   - **Holder.** Among the claims on one comment that are live at a moment, the holder is the earliest by `ts`, ties broken by `id`: the order of 8.3. When the holder's claim ends, the earliest claim still live holds. A comment with no live claim has no holder. Any actor's claim can hold.
+   - **Who answers.** To answer a comment, an agent appends its claim, reads the file back (8.2), and answers only if its claim is then the holder; if not, it leaves the comment alone. An agent (an actor with `via`) SHOULD NOT answer a comment that has a holder other than itself. Its answer, a comment in the thread, ends its claim; an agent that will not answer SHOULD release its claim.
+   - **Best effort.** The file decides the holder only as far as every writer sees every line. On storage that syncs between machines, two agents can each read a copy without the other's claim, each find itself the holder, and both answer. Once the copies merge (8.3), the rules above give one holder again.
+   - **Limits.** A claim never blocks a person: an actor without `via` may answer whatever claims exist. A claim grants nothing else: it locks nothing and gives no right to edit, resolve, accept or reject.
 5. **One document edit at a time.** A Writer re-reads the document immediately before writing it and refuses if the text it planned against has changed.
 
 ## 9. Recipes

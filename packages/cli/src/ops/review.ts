@@ -45,6 +45,10 @@ export interface CommentSummary {
   body: string;
   /** Time of the last edit, or null. */
   editedTs: string | null;
+  /** The comment's holder now (spec 8.4): the claim that holds it and that claim's actor. Null when no claim is live. */
+  holder: { claim: string; actor: Actor } | null;
+  /** When the holder's claim ends, or null when there is no holder. */
+  until: string | null;
 }
 
 /** A claim line (spec 8.4) and whether it is live now. */
@@ -55,6 +59,7 @@ export interface ClaimSummary {
   actor: Actor;
   ts: string;
   ttl_s: number;
+  /** True while the claim is live: from its `ts` until it expires, is released, or its actor comments in the thread. */
   active: boolean;
 }
 
@@ -150,6 +155,45 @@ export interface ReplyOptions extends ThreadOptions {
   body: string;
 }
 
+export interface ClaimOptions {
+  doc: string;
+  /** The id of the comment to claim. */
+  comment: string;
+  /** Seconds the claim lasts, a whole number from 1 to 86400. Default 1800. */
+  ttl?: number;
+  /** Who claims. A claim is an agent's: `via` is required. */
+  actor: ActorInput;
+}
+
+export interface ReleaseOptions {
+  doc: string;
+  /** The id of the claim line to end. */
+  claim: string;
+  /** Must be the claim's own actor, by name and `via`. */
+  actor: ActorInput;
+}
+
+/** The result of `claimComment`: what was written, and who holds the comment after reading the file back. */
+export interface ClaimResult extends WriteResult {
+  /** The claimed comment's id. */
+  comment: string;
+  /** The id of the claim line appended. */
+  claim: string;
+  ttl_s: number;
+  /** True when this actor holds the comment after the read-back: answer it. False: leave it alone. */
+  holder: boolean;
+  /** The comment's holder after the read-back, or null when no claim is live. */
+  heldBy: { claim: string; actor: Actor; until: string } | null;
+}
+
+/** The result of `releaseClaim`. */
+export interface ReleaseResult extends WriteResult {
+  /** The id of the claim. */
+  claim: string;
+  /** True when a release line was appended; false when the claim had already ended and nothing was written. */
+  released: boolean;
+}
+
 /**
  * A suggestion, in one of three forms:
  *
@@ -223,14 +267,25 @@ function summarize(doc: string, scanned: MarkerScan, token: string, t: FoldedThr
       : null,
     detached: t?.detached ? { quote: t.detached.quote, heading: t.detached.heading, ts: t.detached.ts } : null,
     decision: t?.decision ? { kind: t.decision.kind, shape: t.decision.shape, ts: t.decision.ts, actor: t.decision.actor } : null,
-    comments: (t?.comments ?? []).map((m) => ({ id: m.id, actor: m.actor, ts: m.ts, body: m.body, editedTs: m.editedTs })),
+    comments: (t?.comments ?? []).map((m) => {
+      const held = threads.claimHolder(t as FoldedThread, m.id, now);
+      return {
+        id: m.id,
+        actor: m.actor,
+        ts: m.ts,
+        body: m.body,
+        editedTs: m.editedTs,
+        holder: held && { claim: held.claim.id, actor: held.claim.actor },
+        until: held?.until ?? null,
+      };
+    }),
     claims: (t?.claims ?? []).map((cl) => ({
       id: cl.id,
       of: cl.of,
       actor: cl.actor,
       ts: cl.ts,
       ttl_s: cl.ttl_s,
-      active: threads.activeClaim(t as FoldedThread, cl.of, now) === cl,
+      active: threads.isClaimLive(t as FoldedThread, cl, now),
     })),
   };
 }
@@ -347,8 +402,10 @@ export async function addComment(ws: Workspace, options: AddCommentOptions): Pro
 
 /**
  * Reply to a thread: append a `comment` line. When `via` is given (an agent
- * writes), the reply is refused with `claimed` while another actor holds a
- * live claim on one of the thread's comments (spec 8.4).
+ * writes), the reply is refused with `claimed` while another actor holds one
+ * of the thread's comments (spec 8.4): it goes through only when this actor
+ * is the holder or no claim is live. A reply without `via` (a person) is
+ * never held back. A reply ends the replier's own claims in the thread.
  */
 export async function replyComment(ws: Workspace, options: ReplyOptions): Promise<WriteResult> {
   const actor = toActor(options.actor);
@@ -371,6 +428,87 @@ export async function replyComment(ws: Workspace, options: ReplyOptions): Promis
     documentChanged: false,
     status: ctx.thread?.status ?? "open",
   };
+}
+
+/** An agent's actor for a claim or a release: `via` is required. */
+function agentActor(input: ActorInput): Actor {
+  const actor = toActor(input);
+  if (actor.via === undefined) throw new UsageError("via_required", "a claim is an agent's: give --via");
+  return actor;
+}
+
+/** Read a document's sidecar and fold it; the document must exist. */
+async function loadSidecarThreads(ws: Workspace, docPath: string): Promise<{ doc: string; sidecar: SidecarRef | null; folded: FoldResult }> {
+  const doc = treePath(docPath);
+  await readDocument(ws, doc);
+  const sidecar = await lookupSidecar(ws, doc);
+  return { doc, sidecar, folded: await foldSidecar(ws, sidecar) };
+}
+
+/**
+ * Claim a comment for an agent to answer (spec 8.4, experimental): append a
+ * `claim` line, read the file back, and report whether this actor now holds
+ * the comment. An agent answers only when `holder` is true. Needs `via`
+ * (`via_required`, a usage error). Refuses `comment_not_found` when no
+ * comment of the document's threads has the id. The ttl is a whole number of
+ * seconds from 1 to 86400, 1800 when not given.
+ */
+export async function claimComment(ws: Workspace, options: ClaimOptions): Promise<ClaimResult> {
+  const actor = agentActor(options.actor);
+  const ttl = options.ttl ?? threads.CLAIM_TTL.default;
+  if (!Number.isInteger(ttl) || ttl < threads.CLAIM_TTL.min || ttl > threads.CLAIM_TTL.max) {
+    throw new UsageError("usage", `the ttl is a whole number of seconds from ${threads.CLAIM_TTL.min} to ${threads.CLAIM_TTL.max}`);
+  }
+  if (typeof options.comment !== "string" || options.comment === "") throw new UsageError("usage", "a comment id is required (--comment)");
+  const { doc, sidecar, folded } = await loadSidecarThreads(ws, options.doc);
+  const thread = folded.threads.find((t) => t.comments.some((c) => c.id === options.comment));
+  if (!sidecar || !thread) throw new AquaMarkError("comment_not_found", `no comment with this id in the threads of ${doc}`);
+  const ids = await appendLines(ws, sidecar, thread.token, actor, [{ kind: "claim", of: options.comment, ttl_s: ttl }]);
+  const claim = ids[0] as string;
+  // Read back: the holder is decided by every claim in the file now, ours included.
+  const after = (await threads.readThreads(ws.store, sidecar)).threads.find((t) => t.token === thread.token);
+  const held = after ? threads.claimHolder(after, options.comment, nowOf(ws)) : null;
+  return {
+    doc,
+    thread: thread.token,
+    sidecar: sidecar.dir,
+    lines: ids,
+    documentChanged: false,
+    status: after?.status ?? thread.status,
+    comment: options.comment,
+    claim,
+    ttl_s: ttl,
+    holder: held !== null && held.claim.id === claim,
+    heldBy: held && { claim: held.claim.id, actor: held.claim.actor, until: held.until },
+  };
+}
+
+/**
+ * End a claim before it expires (spec 8.4, experimental): append a `release`
+ * line naming it. Only the claim's own actor, by name and `via`, may release
+ * it: anyone else is refused with `not_claimant`. A claim that has already
+ * ended (expired, released, or spent by its actor's reply) is left alone:
+ * nothing is written and `released` is false. Needs `via` (`via_required`).
+ * Refuses `claim_not_found` when no claim line of the document has the id.
+ */
+export async function releaseClaim(ws: Workspace, options: ReleaseOptions): Promise<ReleaseResult> {
+  const actor = agentActor(options.actor);
+  if (typeof options.claim !== "string" || options.claim === "") throw new UsageError("usage", "a claim id is required (--claim)");
+  const { doc, sidecar, folded } = await loadSidecarThreads(ws, options.doc);
+  const thread = folded.threads.find((t) => t.claims.some((c) => c.id === options.claim));
+  const claim = thread?.claims.find((c) => c.id === options.claim);
+  if (!sidecar || !thread || !claim) throw new AquaMarkError("claim_not_found", `no claim with this id in the threads of ${doc}`);
+  if (claim.actor.name !== actor.name || (claim.actor.via ?? null) !== (actor.via ?? null)) {
+    throw new AquaMarkError("not_claimant", "only the actor that made a claim may release it");
+  }
+  const now = nowOf(ws);
+  const start = threads.parseTimestamp(claim.ts);
+  const upcoming = start !== null && start.seconds * 1000 + Number(`0.${start.fraction || "0"}`) * 1000 > now.getTime();
+  const ended = threads.claimEnd(thread, claim) === null || (!upcoming && !threads.isClaimLive(thread, claim, now));
+  const base = { doc, thread: thread.token, documentChanged: false, status: thread.status, claim: claim.id };
+  if (ended) return { ...base, sidecar: sidecar.dir, lines: [], released: false };
+  const ids = await appendLines(ws, sidecar, thread.token, actor, [{ kind: "release", of: claim.id }]);
+  return { ...base, sidecar: sidecar.dir, lines: ids, released: true };
 }
 
 async function setStatus(ws: Workspace, options: ThreadOptions, to: "open" | "resolved"): Promise<WriteResult> {

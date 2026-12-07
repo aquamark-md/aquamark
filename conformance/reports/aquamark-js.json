@@ -91,8 +91,8 @@
       "unsupported": 0
     },
     "threads": {
-      "cases": 149,
-      "pass": 149,
+      "cases": 195,
+      "pass": 195,
       "fail": 0,
       "xfail": 0,
       "xpass": 0,
@@ -100,8 +100,8 @@
     }
   },
   "total": {
-    "cases": 660,
-    "pass": 660,
+    "cases": 706,
+    "pass": 706,
     "fail": 0,
     "xfail": 0,
     "xpass": 0,

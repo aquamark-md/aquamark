@@ -117,8 +117,9 @@ server.
 
 - **Nothing runs recipes.** The format declares them and the tools check and
   approve them; a runner that acts on a schedule is out of scope for 0.1.
-- **No claim command.** The tools respect claims (spec 8.4, experimental),
-  but neither the command nor the server writes one.
+- **Claims are experimental** (spec 8.4). The command and the server write
+  and release them, and the earliest live claim holds a comment, but on
+  storage that syncs between machines they are best effort.
 - **Time zones** in recipes are checked against the Zone and Link names of
   the IANA Time Zone Database, release 2026f, shipped with the core library,
   so a recipe is valid or invalid the same way on every machine. A runtime

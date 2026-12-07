@@ -7,8 +7,8 @@
 import { UNSUPPORTED, type CaseInput } from "../conformance/protocol.js";
 import type { Actor, AnchorLine, ClaimLine, DetachedLine, FileStore, FoldedThread, SidecarRef, ThreadLine } from "../types.js";
 import {
-  activeClaim,
   appendLine,
+  claimHolder,
   createSidecar,
   findSidecar,
   fold,
@@ -106,11 +106,17 @@ async function threads(input: CaseInput): Promise<unknown> {
     case "merge":
       return { text: mergeCopies(str(input.a), str(input.b)) };
     case "claims": {
-      const thread = fold(str(input.jsonl)).threads.find((t) => t.token === input.thread);
-      if (!thread) return { may_answer: true, active_claim: null };
+      const copies = Array.isArray(input.copies) ? input.copies.map(str) : null;
+      const text = copies ? mergeCopies(copies[0] ?? "", copies[1] ?? "") : str(input.jsonl);
+      const thread = fold(text).threads.find((t) => t.token === input.thread);
       const now = new Date(str(input.now));
       const comment = str(input.comment);
-      return { may_answer: mayAnswer(thread, comment, input.actor as Actor, now), active_claim: activeClaim(thread, comment, now)?.id ?? null };
+      const holder = thread ? claimHolder(thread, comment, now) : null;
+      return {
+        may_answer: thread ? mayAnswer(thread, comment, input.actor as Actor, now) : true,
+        active_claim: holder?.claim.id ?? null,
+        until: holder?.until ?? null,
+      };
     }
     case "append":
       return append(input);

@@ -15,5 +15,5 @@ Implementation command: `node packages/core/dist/conformance/adapter.js --batch`
 | recipe-schedules | 59 | 59 | 0 | 0 | 0 |
 | sidecar | 45 | 45 | 0 | 0 | 0 |
 | table-breaks | 28 | 28 | 0 | 0 | 0 |
-| threads | 149 | 149 | 0 | 0 | 0 |
-| **total** | 660 | 660 | 0 | 0 | 0 |
+| threads | 195 | 195 | 0 | 0 | 0 |
+| **total** | 706 | 706 | 0 | 0 | 0 |

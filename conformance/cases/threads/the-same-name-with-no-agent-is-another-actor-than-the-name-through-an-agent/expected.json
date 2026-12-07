@@ -1,4 +1,5 @@
 {
-  "may_answer": false,
-  "active_claim": "kTom000500"
+  "may_answer": true,
+  "active_claim": "kTom000500",
+  "until": "2026-03-14T09:35:00Z"
 }

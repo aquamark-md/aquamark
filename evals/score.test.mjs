@@ -7,7 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { applyOp, findSidecar, foldThread, loadTasks, materialize, parseLines, scoreRun, shapeOf, spans, substitute } from "./score.mjs";
+import { applyOp, findSidecar, foldThread, loadTasks, materialize, parseLines, scoreRun, scoreTask, shapeOf, spans, substitute } from "./score.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const RECORDED = path.join(HERE, "recorded");
@@ -100,6 +100,24 @@ test("tasks: well formed", () => {
     for (const k of ["id", "title", "actor", "agent", "instruction", "files", "may_change", "expect"]) assert.ok(k in t, `${t.id} has ${k}`);
     for (const c of t.expect) assert.ok(known.has(c.type), `${t.id} uses a known check`);
     for (const p of Object.keys(t.files)) assert.ok(!p.startsWith("/") && !p.split("/").includes(".."), `${t.id} stays in the tree`);
+  }
+});
+
+test("sidecar: claim and release lines are line kinds of the spec", () => {
+  const task = loadTasks().find((t) => t.id === "claim-respected");
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "aquamark-evals-"));
+  try {
+    const rec = path.join(dir, task.id);
+    materialize(task, path.join(rec, "tree"), "2026-11-30T10:00:00Z");
+    fs.writeFileSync(path.join(rec, "meta.json"), JSON.stringify({ task: task.id, started: "2026-11-30T10:00:00Z" }));
+    const file = path.join(rec, "tree", "notes", ".mica", "q3Rv7NcX2eLb", "comments", "comments.jsonl");
+    const actor = { name: task.actor, via: task.agent };
+    const line = (o) => JSON.stringify({ thread: "Fr8eV3kLp6Zu", ts: "2026-11-30T10:01:00Z", actor, ...o }) + "\n";
+    fs.appendFileSync(file, line({ id: "kEvalClaim01", kind: "claim", of: "cANFr8eV3k0v", ttl_s: 1800 }) + line({ id: "rEvalClaim01", kind: "release", of: "kEvalClaim01" }));
+    const r = scoreTask(task, rec);
+    assert.deepEqual(r.reasons.filter((x) => x.startsWith("[sidecar]") || x.startsWith("[actor]")), []);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
   }
 });
 

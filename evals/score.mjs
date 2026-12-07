@@ -29,18 +29,20 @@ const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 /** A marker, with its guard (`&#8288;` or U+2060, spec 4.6) when it has one. */
 const MARKER_RE = /(?:&#8288;|\u2060)?<!--(\/?)mica:(c|s\+|s-|s):([A-Za-z0-9_-]{6,32})-->/g;
 const PLACEHOLDER_RE = /\{\{NOW(?:-(\d+)([smh]))?\}\}/g;
-const KNOWN_KINDS = new Set(["comment", "edit", "delete", "anchor", "detached", "resolve", "reopen", "accept", "reject", "claim"]);
+const KNOWN_KINDS = new Set(["comment", "edit", "delete", "anchor", "detached", "resolve", "reopen", "accept", "reject", "claim", "release"]);
 const BOUNDS = { body: 4000, quote: 1000, heading: 512 };
 const WRITE_TOOLS = new Set([
   "comment_add",
   "comment_reply",
   "comment_resolve",
   "comment_reopen",
+  "comment_claim",
+  "comment_release",
   "suggestion_add",
   "suggestion_accept",
   "suggestion_reject",
 ]);
-const WRITE_COMMAND_RE = /\baquamark\s+(?:comments\s+(?:add|reply|resolve|reopen)|suggest\s+(?:add|accept|reject)|recipes\s+approve|convert\b[^\n]*--from)\b/;
+const WRITE_COMMAND_RE = /\baquamark\s+(?:comments\s+(?:add|reply|resolve|reopen|claim|release)|suggest\s+(?:add|accept|reject)|recipes\s+approve|convert\b[^\n]*--from)\b/;
 const HAND_EDIT_RE = /(?:>>?|\btee\b|\bsed\s+-i|\bperl\s+-\w*i)[^|;&]*?(?:\.md\b|comments\.jsonl|\.mica\/)/;
 const APPROVE_COMMAND_RE = /\baquamark\s+recipes\s+approve\b/;
 

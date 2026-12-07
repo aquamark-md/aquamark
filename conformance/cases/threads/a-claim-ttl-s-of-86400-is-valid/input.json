@@ -1,0 +1,17 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "kAna000660",
+    "thread": "Th1x9Kq2Lm",
+    "kind": "claim",
+    "ts": "2026-03-14T09:00:00Z",
+    "actor": {
+      "name": "Ana Lindqvist",
+      "via": "review-agent"
+    },
+    "of": "cAna000660",
+    "ttl_s": 86400
+  },
+  "name": "a claim ttl_s of 86400 is valid"
+}

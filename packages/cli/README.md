@@ -23,6 +23,8 @@ aquamark comments add <doc> --quote <text> [--occurrence <n>] --body <text> --ac
 aquamark comments reply <doc> --thread <token> --body <text> --actor <name> [--via <agent>]
 aquamark comments resolve <doc> --thread <token> --actor <name> [--via <agent>]
 aquamark comments reopen <doc> --thread <token> --actor <name> [--via <agent>]
+aquamark comments claim <doc> --comment <id> [--ttl <seconds>] --actor <name> --via <agent>
+aquamark comments release <doc> --claim <id> --actor <name> --via <agent>
 aquamark suggest add <doc> --quote <text> --with <text> [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
 aquamark suggest add <doc> --quote <text> --delete [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
 aquamark suggest add <doc> (--after|--before) <text> --insert <text> [--occurrence <n>] [--body <text>] --actor <name> [--via <agent>]
@@ -78,9 +80,30 @@ aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--v
   if the thread was open: a decided suggestion is settled. `suggest reject`
   does the same with a `reject` line. Reopen the thread to go on talking. A
   suggestion that already has a decision is refused (`already_decided`).
-- **Claims.** A reply written with `--via` (by an agent) is refused with
-  `claimed` while a different actor holds a live claim on one of the thread's
-  comments (spec 8.4). A person replying without `--via` is not held back.
+- **Claims** (spec 8.4, experimental). Claims decide which agent answers a
+  comment: the earliest live claim holds it. A claim is live from its `ts` for
+  `ttl_s` seconds, until it is released by its own actor, or until its own
+  actor next comments in the thread; when it ends, the next earliest live
+  claim holds.
+  - `comments claim --comment <id>` appends a `claim` line on that comment
+    (`--ttl`, a whole number of seconds from 1 to 86400, default 1800), reads
+    the file back, and prints the claim's id and `holder` when this actor now
+    holds the comment, or `not_holder` when an earlier claim does. Both exit
+    0: the claim was written either way. An agent answers only after
+    `holder`. The claim needs `--via` (`via_required`, exit 2); an unknown
+    comment id is `comment_not_found`.
+  - `comments release --claim <id>` appends a `release` line. Only the
+    claim's own actor, the same `--actor` and `--via`, may release it; anyone
+    else is refused with `not_claimant`. A claim that has already ended is
+    left alone and prints `already ended`. Needs `--via`; an unknown claim id
+    is `claim_not_found`.
+  - A reply written with `--via` (by an agent) is refused with `claimed`
+    while a different actor holds one of the thread's comments: it goes
+    through only when the replier is the holder or no claim is live. A
+    person replying without `--via` is never held back. A reply ends the
+    replier's own claims in the thread.
+  - On storage that syncs between machines claims are best effort: two
+    agents can each see only their own claim until the copies merge.
 - **Ambiguous sidecars.** When more than one sidecar qualifies (spec 6.3),
   every command that needs it refuses with `ambiguous_sidecar` until a person
   chooses.
@@ -125,7 +148,8 @@ not renamed or removed.
       "anchor": {"quote": "the second week of May", "heading": "Launch", "shape": "comment", "ts": "...", "actor": {"name": "..."}},
       "detached": null,
       "decision": null,
-      "comments": [{"id": "...", "actor": {"name": "...", "via": "..."}, "ts": "...", "body": "...", "editedTs": null}],
+      "comments": [{"id": "...", "actor": {"name": "...", "via": "..."}, "ts": "...", "body": "...", "editedTs": null,
+                    "holder": {"claim": "<claim id>", "actor": {"name": "...", "via": "..."}}, "until": "2026-03-14T09:35:00Z"}],
       "claims": [{"id": "...", "of": "<comment id>", "actor": {"name": "..."}, "ts": "...", "ttl_s": 1800, "active": true}]
     }
   ]
@@ -140,6 +164,11 @@ not renamed or removed.
 - `text`: an anchored comment's text, markers removed; otherwise null.
 - `suggestion`: `{"kind", "deleted", "inserted"}` for an anchored suggestion.
 - `decision`: `{"kind": "accept" | "reject", "shape", "ts", "actor"}` or null.
+- `comments[].holder`: the claim that holds the comment now (spec 8.4), as
+  `{"claim", "actor"}`, and `comments[].until` when that claim ends. Both are
+  null when no claim on the comment is live.
+- `claims[].active`: whether that claim is live now. Several claims on one
+  comment can be live; the holder is the earliest of them.
 - `sidecar` is null when the document has none; `skipped` counts malformed
   lines (spec 7.4). A token with markers but no lines is listed as an open
   thread with no comments.
@@ -153,6 +182,12 @@ not renamed or removed.
 
 `lines` holds the ids of the lines appended, empty when nothing needed to
 change. `shape` is present for new and decided suggestions and new comments.
+
+`comments claim --json` adds the claimed `comment`, the new `claim` id, its
+`ttl_s`, `holder` (true when this actor now holds the comment) and `heldBy`,
+the holder after the read-back as `{"claim", "actor", "until"}`, or null.
+`comments release --json` adds `claim` and `released` (false when the claim
+had already ended and nothing was written).
 
 ### `check --json`
 
@@ -336,7 +371,7 @@ options, return the objects printed by `--json`, and throw `AquaMarkError`
 with a stable `code`. A `UsageError` (a subclass) is a mistake in the call;
 the command exits 2 for those and 1 for every other code. The functions are
 `check`, `listComments`, `addComment`, `replyComment`, `resolveThread`,
-`reopenThread`, `addSuggestion`, `acceptSuggestion`, `rejectSuggestion`,
+`reopenThread`, `claimComment`, `releaseClaim`, `addSuggestion`, `acceptSuggestion`, `rejectSuggestion`,
 `listRecipes`, `recipeStatus`, `approveRecipe`, `convertToCritic` and
 `convertFromCritic`, plus the pure `toCritic`, `fromCritic` and `parseCritic`.
 

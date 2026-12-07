@@ -96,6 +96,7 @@ Every line has `id` (unique, at least 10 random token characters), `thread`
 | `resolve`, `reopen` | none | The last one decides open or resolved |
 | `accept`, `reject` | `shape` | The suggestion's decision |
 | `claim` | `of`, `ttl_s` | Experimental: an agent is answering comment `of` |
+| `release` | `of` | Experimental: ends the claim line `of` |
 
 Bounds: a body at most 4,000 characters, a quote 1,000, a heading 512, the
 file 2 MiB. Ignore keys and kinds you do not know, and keep them. Skip a line
@@ -114,11 +115,18 @@ your own name alone, and never in a name the person did not give you.
   if it is still missing, report failure and do not claim success.
 - **Re-read the document** just before changing it, and refuse if it changed
   since you planned.
-- **Claims.** Before answering a comment addressed to an agent, check for a
-  `claim` on it by a different actor whose `ts` plus `ttl_s` has not passed.
-  If there is one, do not answer. You may append your own claim first, as
-  `{"kind": "claim", "of": "<comment id>", "ttl_s": 1800}` plus the usual keys.
-  A claim grants nothing else.
+- **Claims (experimental): the earliest wins.** Before answering a comment
+  addressed to agents, claim it with `aquamark comments claim` (or the
+  `comment_claim` tool), which appends your claim, reads the file back and
+  tells you whether you are the **holder**. Answer only if you are; otherwise
+  leave the comment alone. A claim is live from its `ts` for `ttl_s` seconds
+  (1 to 86400, default 1800), until a `release` of it by its own actor, or
+  until its own actor's next comment in the thread. The holder is the earliest
+  live claim by `ts`, ties broken by `id`; when it ends, the next earliest
+  live claim holds. Your answer ends your claim; release a claim you will not
+  use (`aquamark comments release`, or `comment_release`). On synced storage
+  this is best effort. A claim never blocks a person and grants nothing else.
+  Never write claim or release lines by hand.
 
 ## Recipes
 

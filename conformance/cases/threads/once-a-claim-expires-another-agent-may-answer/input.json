@@ -1,0 +1,13 @@
+{
+  "area": "threads",
+  "op": "claims",
+  "jsonl": "{\"id\":\"cAna000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agents, please draft a reply.\"}\n{\"id\":\"kTom000603\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:05:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000600\",\"ttl_s\":1800}\n",
+  "thread": "Th1x9Kq2Lm",
+  "comment": "cAna000600",
+  "actor": {
+    "name": "Ida Okafor",
+    "via": "desk-agent"
+  },
+  "now": "2026-03-14T09:35:00Z",
+  "name": "once a claim expires another agent may answer"
+}

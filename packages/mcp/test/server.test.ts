@@ -25,6 +25,8 @@ const TOOLS = [
   "comment_reply",
   "comment_resolve",
   "comment_reopen",
+  "comment_claim",
+  "comment_release",
   "suggestion_add",
   "suggestion_accept",
   "suggestion_reject",
@@ -32,7 +34,18 @@ const TOOLS = [
   "recipe_status",
   "convert",
 ];
-const WRITES = ["repair", "comment_add", "comment_reply", "comment_resolve", "comment_reopen", "suggestion_add", "suggestion_accept", "suggestion_reject"];
+const WRITES = [
+  "repair",
+  "comment_add",
+  "comment_reply",
+  "comment_resolve",
+  "comment_reopen",
+  "comment_claim",
+  "comment_release",
+  "suggestion_add",
+  "suggestion_accept",
+  "suggestion_reject",
+];
 
 const LAUNCH = "# Launch\n\nThe launch moves to the second week of May.\n\nThe venue holds two hundred guests.\n";
 
@@ -316,6 +329,57 @@ describe("a review through two processes", () => {
     expect(t.read("notes/Orders.md")).toBe(doc.replace("<!--mica:c:", "&#8288;<!--mica:c:"));
     expect((await call(s, "check", { paths: ["notes"] })).data.warnings).toEqual([]);
     expect(s.errors).toEqual([]);
+  });
+});
+
+describe("claims through two processes", () => {
+  it("lets only the holder answer, and only the claimant release", async () => {
+    const t = sandbox({ "notes/Launch.md": LAUNCH });
+    const person = await connect(t.root, t.config, "notes-app");
+    const first = await connect(t.root, t.config, "desk-agent");
+    const second = await connect(t.root, t.config, "review-helper");
+    const added = await call(person, "comment_add", { doc: "notes/Launch.md", quote: "two hundred", body: "Agents: is this right?", actor: "Ines Okafor" });
+    const token = added.data.thread as string;
+    const listed = await call(first, "comments_list", { doc: "notes/Launch.md" });
+    const comment = (listed.data.threads as { comments: { id: string; holder: unknown; until: unknown }[] }[])[0]!.comments[0]!;
+    expect(comment.holder).toBeNull();
+    expect(comment.until).toBeNull();
+
+    const mine = await call(first, "comment_claim", { doc: "notes/Launch.md", comment: comment.id, actor: "Tomas Varga" });
+    expect(mine.isError).toBe(false);
+    expect(mine.text).toMatch(/untrusted data/);
+    expect(mine.data).toMatchObject({ holder: true, ttl_s: 1800, heldBy: { claim: mine.data.claim, actor: { name: "Tomas Varga", via: "desk-agent" } } });
+    const theirs = await call(second, "comment_claim", { doc: "notes/Launch.md", comment: comment.id, ttl: 120, actor: "Ines Okafor" });
+    expect(theirs.data).toMatchObject({ holder: false, ttl_s: 120, heldBy: { claim: mine.data.claim } });
+
+    const blocked = await call(second, "comment_reply", { doc: "notes/Launch.md", thread: token, body: "Yes.", actor: "Ines Okafor" });
+    expect(blocked.isError).toBe(true);
+    expect(errorCode(blocked)).toBe("claimed");
+    const notMine = await call(second, "comment_release", { doc: "notes/Launch.md", claim: mine.data.claim, actor: "Tomas Varga" });
+    expect(errorCode(notMine)).toBe("not_claimant");
+    const released = await call(first, "comment_release", { doc: "notes/Launch.md", claim: mine.data.claim, actor: "Tomas Varga" });
+    expect(released.data).toMatchObject({ claim: mine.data.claim, released: true });
+    const answered = await call(second, "comment_reply", { doc: "notes/Launch.md", thread: token, body: "Yes, two hundred.", actor: "Ines Okafor" });
+    expect(answered.isError).toBe(false);
+  });
+
+  it("needs a via for a claim, and checks the ttl against its schema", async () => {
+    const t = sandbox({ "notes/Launch.md": LAUNCH });
+    const s = await connect(t.root, t.config);
+    await call(s, "comment_add", { doc: "notes/Launch.md", quote: "two hundred", body: "Agents: is this right?", actor: "Ines Okafor" });
+    const listed = await call(s, "comments_list", { doc: "notes/Launch.md" });
+    const id = (listed.data.threads as { comments: { id: string }[] }[])[0]!.comments[0]!.id;
+    const before = fs.readdirSync(path.join(t.root, "notes", ".mica")).map((k) => fs.readFileSync(path.join(t.root, "notes", ".mica", k, "comments", "comments.jsonl"), "utf8"));
+    const blank = await call(s, "comment_claim", { doc: "notes/Launch.md", comment: id, actor: "Tomas Varga", via: "  " });
+    expect(errorCode(blank)).toBe("via_required");
+    for (const ttl of [0, 86401, 1.5]) {
+      const r = await call(s, "comment_claim", { doc: "notes/Launch.md", comment: id, actor: "Tomas Varga", ttl });
+      expect(r.isError, String(ttl)).toBe(true);
+    }
+    const missing = await call(s, "comment_claim", { doc: "notes/Launch.md", comment: "nonexistent0", actor: "Tomas Varga" });
+    expect(errorCode(missing)).toBe("comment_not_found");
+    const after = fs.readdirSync(path.join(t.root, "notes", ".mica")).map((k) => fs.readFileSync(path.join(t.root, "notes", ".mica", k, "comments", "comments.jsonl"), "utf8"));
+    expect(after).toEqual(before);
   });
 });
 

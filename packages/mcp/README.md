@@ -74,6 +74,8 @@ list of files or folders (`"."` for the whole tree).
 | `comment_reply` | `aquamark comments reply` | `doc`, `thread`, `body`, `actor`, `via`? |
 | `comment_resolve` | `aquamark comments resolve` | `doc`, `thread`, `actor`, `via`? |
 | `comment_reopen` | `aquamark comments reopen` | `doc`, `thread`, `actor`, `via`? |
+| `comment_claim` | `aquamark comments claim` | `doc`, `comment`, `ttl`?, `actor`, `via`? |
+| `comment_release` | `aquamark comments release` | `doc`, `claim`, `actor`, `via`? |
 | `suggestion_add` | `aquamark suggest add` | `doc`, then `quote` + `with` (replace), `quote` + `delete: true` (delete), or `after`/`before` + `insert` (insert); `occurrence`?, `body`?, `actor`, `via`? |
 | `suggestion_accept` | `aquamark suggest accept` | `doc`, `thread`, `actor`, `via`? |
 | `suggestion_reject` | `aquamark suggest reject` | `doc`, `thread`, `actor`, `via`? |
@@ -90,6 +92,14 @@ list of files or folders (`"."` for the whole tree).
   make a file invalid. `repair` adds the guards that the warning
   `unguarded_marker` reports, changes nothing else, and returns counts only.
   Its description tells the agent to use it only when the person asks.
+- `comment_claim` (spec 8.4, experimental) appends a claim on the comment
+  `comment` (an id from `comments_list`), reads the file back and returns
+  `holder: true` when the caller's claim is the earliest live one; the agent
+  answers only then. `ttl` is a whole number of seconds from 1 to 86400,
+  1800 when left out. `comment_release` ends a claim; only its own actor, by
+  `actor` and `via`, may release it (`not_claimant`). `comment_reply` with a
+  `via` is refused with `claimed` while another actor holds a comment of the
+  thread. The results have the same fields as the command's `--json` output.
 - `convert` with `to: "criticmarkup"` returns the converted text and changes
   nothing, unless `output` names a new file to write. With
   `from: "criticmarkup"` it rewrites the document in place, or writes a new document at `output`.
@@ -111,6 +121,13 @@ required for those writes.
 server uses the client name the host reported in its initialize request
 (`clientInfo.name`). Both are claims, as in spec 7.3: the server records what
 it is told.
+
+A claim is an agent's, so `comment_claim` and `comment_release` need a `via`.
+It defaults the same way; when the call leaves it out and the client
+reported no name, or `via` is blank, they refuse with `via_required` and
+write nothing. Since `via` defaults on every write, `comment_reply` is
+subject to claims unless the client reported no name and the call passes no
+`via`.
 
 Calls run one at a time, so two writes to one document never interleave.
 Writes from another process (a second server, or the command) are handled as

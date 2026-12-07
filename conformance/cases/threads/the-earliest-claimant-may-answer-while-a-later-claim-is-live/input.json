@@ -1,0 +1,13 @@
+{
+  "area": "threads",
+  "op": "claims",
+  "jsonl": "{\"id\":\"cAna000500\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agent, please draft a reply.\"}\n{\"id\":\"kIda000500\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:06:00Z\",\"actor\":{\"name\":\"Ida Okafor\",\"id\":\"u-4471\"},\"of\":\"cAna000500\",\"ttl_s\":1800}\n{\"id\":\"kTom000503\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:04:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000500\",\"ttl_s\":1800}\n",
+  "thread": "Th1x9Kq2Lm",
+  "comment": "cAna000500",
+  "actor": {
+    "name": "Tomas Brekke",
+    "via": "review-agent"
+  },
+  "now": "2026-03-14T09:10:00Z",
+  "name": "the earliest claimant may answer while a later claim is live"
+}

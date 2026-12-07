@@ -2,15 +2,19 @@
 import { describe, expect, it } from "vitest";
 import { AquaMarkError, type FileStore, type ThreadLine } from "../../src/index.js";
 import {
+  CLAIM_TTL,
   LIMITS,
   activeClaim,
   appendLine,
+  claimEnd,
+  claimHolder,
   codePointLength,
   createLine,
   createSidecar,
   ensureSidecar,
   findSidecar,
   fold,
+  isClaimLive,
   mayAnswer,
   memoryStore,
   mergeCopies,
@@ -139,11 +143,78 @@ describe("merge and claims", () => {
     const thread = fold(text).threads[0]!;
     const during = new Date("2026-03-14T09:05:30Z");
     const after = new Date("2026-03-14T09:06:00Z");
+    const ida = { name: "Ida Okafor", via: "desk-agent" };
     expect(activeClaim(thread, "cAna000010", during)?.id).toBe("kTom000010");
     expect(mayAnswer(thread, "cAna000010", tom, during)).toBe(true);
-    expect(mayAnswer(thread, "cAna000010", ANA, during)).toBe(false);
+    expect(mayAnswer(thread, "cAna000010", ida, during)).toBe(false);
+    // A claim never holds back a person (an actor without via).
+    expect(mayAnswer(thread, "cAna000010", ANA, during)).toBe(true);
     expect(activeClaim(thread, "cAna000010", after)).toBeNull();
-    expect(mayAnswer(thread, "cAna000010", ANA, after)).toBe(true);
+    expect(mayAnswer(thread, "cAna000010", ida, after)).toBe(true);
+  });
+});
+
+describe("claim holders", () => {
+  const tom = { name: "Tomas Brekke", via: "review-agent" };
+  const ida = { name: "Ida Okafor", via: "desk-agent" };
+  const line = (o: Record<string, unknown>): string => serializeLine({ thread: TOKEN, ...o } as unknown as ThreadLine);
+  const claim = (id: string, ts: string, actor: typeof tom, ttl_s: unknown = 1800): string =>
+    line({ id, kind: "claim", ts, actor, of: "cAna000030", ttl_s });
+  const threadOf = (...lines: string[]): ReturnType<typeof fold>["threads"][number] =>
+    fold(serializeLine(comment("cAna000030", "Agents, please answer.")) + lines.join("")).threads[0]!;
+  const at = (hms: string): Date => new Date(`2026-03-14T${hms}Z`);
+
+  it("gives the earliest live claim, ties broken by id, and when it ends", () => {
+    const t = threadOf(claim("kTom000030", "2026-03-14T09:05:00Z", tom), claim("kIda000030", "2026-03-14T09:05:00Z", ida));
+    expect(claimHolder(t, "cAna000030", at("09:10:00"))).toEqual({ claim: t.claims[1], until: "2026-03-14T09:35:00Z" });
+    expect(mayAnswer(t, "cAna000030", ida, at("09:10:00"))).toBe(true);
+    expect(mayAnswer(t, "cAna000030", tom, at("09:10:00"))).toBe(false);
+    expect(claimHolder(t, "cAna000030", at("09:35:00"))).toBeNull();
+    expect(claimHolder(t, "cAnother000", at("09:10:00"))).toBeNull();
+  });
+
+  it("is live from its ts, not before, and keeps a fraction of a second in its end", () => {
+    const t = threadOf(claim("kTom000031", "2026-03-14T09:05:00.250Z", tom, 60));
+    const c = t.claims[0]!;
+    expect(isClaimLive(t, c, new Date("2026-03-14T09:05:00.249Z"))).toBe(false);
+    expect(isClaimLive(t, c, new Date("2026-03-14T09:05:00.250Z"))).toBe(true);
+    expect(isClaimLive(t, c, new Date("2026-03-14T09:06:00.249Z"))).toBe(true);
+    expect(isClaimLive(t, c, new Date("2026-03-14T09:06:00.250Z"))).toBe(false);
+    expect(claimEnd(t, c)).toBe("2026-03-14T09:06:00.25Z");
+  });
+
+  it("ends at a release by its own actor or at its own actor's next comment, whichever comes first", () => {
+    const k = claim("kTom000032", "2026-03-14T09:05:00Z", tom);
+    const release = (id: string, ts: string, actor: typeof tom): string => line({ id, kind: "release", ts, actor, of: "kTom000032" });
+    const reply = (id: string, ts: string, actor: typeof tom): string => line({ id, kind: "comment", ts, actor, body: "A draft." });
+    expect(claimEnd(threadOf(k), threadOf(k).claims[0]!)).toBe("2026-03-14T09:35:00Z");
+    let t = threadOf(k, release("rIda000032", "2026-03-14T09:06:00Z", ida), release("rTom000032", "2026-03-14T09:20:00Z", tom));
+    expect(claimEnd(t, t.claims[0]!)).toBe("2026-03-14T09:20:00Z");
+    t = threadOf(k, reply("cIda000032", "2026-03-14T09:06:00Z", ida), reply("cTom000032", "2026-03-14T09:12:00Z", tom));
+    expect(claimEnd(t, t.claims[0]!)).toBe("2026-03-14T09:12:00Z");
+    // A comment by its actor before the claim does not end it.
+    t = threadOf(reply("cTom000033", "2026-03-14T09:01:00Z", tom), k);
+    expect(claimEnd(t, t.claims[0]!)).toBe("2026-03-14T09:35:00Z");
+  });
+
+  it("hands over to the next live claim when the holder's claim ends", () => {
+    const t = threadOf(claim("kTom000034", "2026-03-14T09:05:00Z", tom, 300), claim("kIda000034", "2026-03-14T09:06:00Z", ida));
+    expect(activeClaim(t, "cAna000030", at("09:09:59"))?.id).toBe("kTom000034");
+    expect(claimHolder(t, "cAna000030", at("09:10:00"))).toEqual({ claim: t.claims[1], until: "2026-03-14T09:36:00Z" });
+  });
+
+  it("treats a ttl_s outside 1 to 86400, or an invalid ts, as no claim", () => {
+    expect(CLAIM_TTL).toEqual({ min: 1, max: 86400, default: 1800 });
+    for (const ttl of [0, -1, 1.5, 86401]) {
+      const t = threadOf(claim("kTom000035", "2026-03-14T09:05:00Z", tom, ttl));
+      expect(claimEnd(t, t.claims[0]!), String(ttl)).toBeNull();
+      expect(claimHolder(t, "cAna000030", at("09:06:00"))).toBeNull();
+    }
+    const t = threadOf(claim("kTom000036", "2026-03-14 09:05:00Z", tom));
+    expect(isClaimLive(t, t.claims[0]!, at("09:06:00"))).toBe(false);
+    const base = { id: "kTom000037", thread: TOKEN, kind: "claim", ts: "2026-03-14T09:05:00Z", actor: tom, of: "cAna000030" };
+    expect(validateLine({ ...base, ttl_s: 86400 } as ThreadLine)).toEqual([]);
+    expect(validateLine({ ...base, ttl_s: 86401 } as ThreadLine)).toEqual([{ key: "ttl_s", problem: "bad_format" }]);
   });
 });
 

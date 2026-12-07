@@ -1,0 +1,13 @@
+{
+  "area": "threads",
+  "op": "claims",
+  "jsonl": "{\"id\":\"cAna000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agents, please draft a reply.\"}\n{\"id\":\"kTom000605\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:05:00Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000600\",\"ttl_s\":86400}\n",
+  "thread": "Th1x9Kq2Lm",
+  "comment": "cAna000600",
+  "actor": {
+    "name": "Ida Okafor",
+    "via": "desk-agent"
+  },
+  "now": "2026-03-15T09:04:59Z",
+  "name": "a claim with a ttl_s of 86400 lasts a day"
+}

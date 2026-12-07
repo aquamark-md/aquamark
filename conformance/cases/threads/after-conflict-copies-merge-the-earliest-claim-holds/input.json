@@ -1,0 +1,16 @@
+{
+  "area": "threads",
+  "op": "claims",
+  "copies": [
+    "{\"id\":\"cAna000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agents, please draft a reply.\"}\n{\"id\":\"kTom000650\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:05:02Z\",\"actor\":{\"name\":\"Tomas Brekke\",\"via\":\"review-agent\"},\"of\":\"cAna000600\",\"ttl_s\":1800}\n",
+    "{\"id\":\"cAna000600\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"comment\",\"ts\":\"2026-03-14T09:00:00Z\",\"actor\":{\"name\":\"Ana Lindqvist\"},\"body\":\"Agents, please draft a reply.\"}\n{\"id\":\"kIda000650\",\"thread\":\"Th1x9Kq2Lm\",\"kind\":\"claim\",\"ts\":\"2026-03-14T09:05:01Z\",\"actor\":{\"name\":\"Ida Okafor\",\"via\":\"desk-agent\"},\"of\":\"cAna000600\",\"ttl_s\":1800}\n"
+  ],
+  "thread": "Th1x9Kq2Lm",
+  "comment": "cAna000600",
+  "actor": {
+    "name": "Tomas Brekke",
+    "via": "review-agent"
+  },
+  "now": "2026-03-14T09:10:00Z",
+  "name": "after conflict copies merge the earliest claim holds"
+}

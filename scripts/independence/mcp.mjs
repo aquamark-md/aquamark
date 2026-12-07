@@ -40,6 +40,8 @@ const TOOLS = [
   "comment_reply",
   "comment_resolve",
   "comment_reopen",
+  "comment_claim",
+  "comment_release",
   "suggestion_add",
   "suggestion_accept",
   "suggestion_reject",

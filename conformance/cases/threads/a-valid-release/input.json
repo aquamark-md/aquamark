@@ -1,0 +1,16 @@
+{
+  "area": "threads",
+  "op": "validate",
+  "line": {
+    "id": "rAna000660",
+    "thread": "Th1x9Kq2Lm",
+    "kind": "release",
+    "ts": "2026-03-14T09:05:00Z",
+    "actor": {
+      "name": "Ana Lindqvist",
+      "via": "review-agent"
+    },
+    "of": "kAna000660"
+  },
+  "name": "a valid release"
+}

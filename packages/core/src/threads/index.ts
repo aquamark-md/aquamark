@@ -189,10 +189,6 @@ function compareInstants(a: Instant, b: Instant): number {
   return compareCodeUnits(a.fraction.padEnd(len, "0"), b.fraction.padEnd(len, "0"));
 }
 
-function instantMs(i: Instant): number {
-  return i.seconds * 1000 + Number(`0.${i.fraction || "0"}`) * 1000;
-}
-
 // ---------------------------------------------------------------------------
 // Line rules (spec 7.1, 7.2, 7.5, 8.4)
 // ---------------------------------------------------------------------------
@@ -210,6 +206,12 @@ interface KeyRule {
 }
 
 const isWhole = (v: unknown): v is number => typeof v === "number" && Number.isInteger(v);
+
+/** Bounds of a claim's `ttl_s`, and the value a Writer uses when given none (spec 8.4). */
+export const CLAIM_TTL = { min: 1, max: 86400, default: 1800 } as const;
+
+/** A claim's `ttl_s` is a whole number of seconds from 1 to 86400 (spec 8.4). */
+const validTtl = (v: unknown): v is number => isWhole(v) && v >= CLAIM_TTL.min && v <= CLAIM_TTL.max;
 
 const KIND_RULES: Record<KnownLineKind, readonly KeyRule[]> = {
   comment: [{ key: "body", type: "string", required: true, bound: LIMITS.body }],
@@ -236,7 +238,7 @@ const KIND_RULES: Record<KnownLineKind, readonly KeyRule[]> = {
   reject: [{ key: "shape", type: "string", required: true, values: SUGGESTION_KINDS }],
   claim: [
     { key: "of", type: "string", required: true },
-    { key: "ttl_s", type: "number", required: true, format: (v) => isWhole(v) && v > 0 },
+    { key: "ttl_s", type: "number", required: true, format: (v) => validTtl(v) },
   ],
   release: [{ key: "of", type: "string", required: true }],
 };
@@ -515,39 +517,109 @@ export function mergeCopies(a: string, b: string): string {
 // Claims (spec 8.4, experimental)
 // ---------------------------------------------------------------------------
 
-function liveClaims(thread: FoldedThread, commentId: string, now: Date): { claim: ClaimLine; at: Instant }[] {
-  const out: { claim: ClaimLine; at: Instant }[] = [];
-  for (const claim of thread.claims) {
-    if (claim.of !== commentId || typeof claim.ttl_s !== "number") continue;
-    const at = parseTimestamp(claim.ts);
-    if (at && now.getTime() < instantMs(at) + claim.ttl_s * 1000) out.push({ claim, at });
-  }
-  return out;
-}
-
+/** Two actors are the same when `name` and `via` are equal; an absent `via` equals only an absent `via`. */
 function sameActor(a: Actor, b: Actor): boolean {
   return a.name === b.name && (a.via ?? null) === (b.via ?? null);
 }
 
-/**
- * The unexpired claim on comment `commentId` in a folded thread at time
- * `now`, or null. When several are live, the earliest wins.
- *
- * A claim is live while `now` is before its `ts` plus `ttl_s` seconds.
- * "Earliest" is by `ts`, then file order.
- */
-export function activeClaim(thread: FoldedThread, commentId: string, now: Date): ClaimLine | null {
-  let best: { claim: ClaimLine; at: Instant } | null = null;
-  for (const c of liveClaims(thread, commentId, now)) if (!best || compareInstants(c.at, best.at) < 0) best = c;
-  return best?.claim ?? null;
+/** A person writes without `via`; an agent writes with it. */
+function isAgent(a: Actor): boolean {
+  return typeof a.via === "string";
+}
+
+/** The instant of a `Date`, at millisecond precision. */
+function instantOfDate(d: Date): Instant {
+  const ms = d.getTime();
+  const seconds = Math.floor(ms / 1000);
+  return { seconds, fraction: String(ms - seconds * 1000).padStart(3, "0").replace(/0+$/, "") };
+}
+
+/** An instant as `YYYY-MM-DDTHH:MM:SS[.fraction]Z`, the fraction without trailing zeros. */
+function formatInstant(i: Instant): string {
+  const whole = new Date(i.seconds * 1000).toISOString().slice(0, 19);
+  return `${whole}${i.fraction === "" ? "" : `.${i.fraction}`}Z`;
 }
 
 /**
- * Whether `actor` may answer comment `commentId` now: false while a claim by a
- * different actor (by `name` and `via`) is unexpired.
+ * When a claim starts and ends (spec 8.4), or null for a claim that is never
+ * live: one whose `ttl_s` is out of range or whose `ts` is not a valid time.
+ * The end is the earliest of `ts` plus `ttl_s`, a release of the claim by its
+ * own actor, and a comment of the thread by its own actor that comes after
+ * the claim by `ts`, then `id`.
+ */
+function claimSpan(thread: FoldedThread, claim: ClaimLine): { start: Instant; end: Instant } | null {
+  const start = parseTimestamp(claim.ts);
+  if (!start || !validTtl(claim.ttl_s)) return null;
+  let end: Instant = { seconds: start.seconds + claim.ttl_s, fraction: start.fraction };
+  const earlier = (ts: string): void => {
+    const at = parseTimestamp(ts);
+    if (at && compareInstants(at, end) < 0) end = at;
+  };
+  for (const r of thread.releases) if (r.of === claim.id && sameActor(r.actor, claim.actor)) earlier(r.ts);
+  for (const c of thread.comments) {
+    if (!sameActor(c.actor, claim.actor)) continue;
+    const at = parseTimestamp(c.ts);
+    if (at && (compareInstants(at, start) || compareCodeUnits(c.id, claim.id)) > 0) earlier(c.ts);
+  }
+  return { start, end };
+}
+
+/** A comment's holder (spec 8.4): the live claim that holds it, and when that claim ends. */
+export interface ClaimHolder {
+  claim: ClaimLine;
+  /** When the claim ends, as `YYYY-MM-DDTHH:MM:SS[.fraction]Z`. */
+  until: string;
+}
+
+/**
+ * When `claim`, a claim line of `thread`, ends: the earliest of its `ts` plus
+ * `ttl_s`, a release by its own actor, and a later comment of the thread by
+ * its own actor. Null for a claim that is never live (spec 8.4).
+ */
+export function claimEnd(thread: FoldedThread, claim: ClaimLine): string | null {
+  const span = claimSpan(thread, claim);
+  return span && formatInstant(span.end);
+}
+
+/** Whether `claim`, a claim line of `thread`, is live at `now`: from its `ts` until its end (spec 8.4). */
+export function isClaimLive(thread: FoldedThread, claim: ClaimLine, now: Date): boolean {
+  const span = claimSpan(thread, claim);
+  if (!span) return false;
+  const at = instantOfDate(now);
+  return compareInstants(span.start, at) <= 0 && compareInstants(at, span.end) < 0;
+}
+
+/**
+ * The holder of comment `commentId` at `now` (spec 8.4): among the thread's
+ * live claims on it, the earliest by `ts`, ties broken by `id`, the order of
+ * conflict-copy merging (8.3). Null when no claim on it is live.
+ */
+export function claimHolder(thread: FoldedThread, commentId: string, now: Date): ClaimHolder | null {
+  const at = instantOfDate(now);
+  let best: { claim: ClaimLine; start: Instant; end: Instant } | null = null;
+  for (const claim of thread.claims) {
+    if (claim.of !== commentId) continue;
+    const span = claimSpan(thread, claim);
+    if (!span || compareInstants(span.start, at) > 0 || compareInstants(at, span.end) >= 0) continue;
+    if (!best || (compareInstants(span.start, best.start) || compareCodeUnits(claim.id, best.claim.id)) < 0) best = { claim, ...span };
+  }
+  return best && { claim: best.claim, until: formatInstant(best.end) };
+}
+
+/** The claim that holds comment `commentId` at `now`, or null (spec 8.4). See `claimHolder`. */
+export function activeClaim(thread: FoldedThread, commentId: string, now: Date): ClaimLine | null {
+  return claimHolder(thread, commentId, now)?.claim ?? null;
+}
+
+/**
+ * Whether `actor` may answer comment `commentId` at `now` (spec 8.4). A
+ * person (an actor without `via`) always may. An agent may when the comment
+ * has no holder or the holder's actor is the same actor, by `name` and `via`.
  */
 export function mayAnswer(thread: FoldedThread, commentId: string, actor: Actor, now: Date): boolean {
-  return !liveClaims(thread, commentId, now).some((c) => !sameActor(c.claim.actor, actor));
+  if (!isAgent(actor)) return true;
+  const holder = claimHolder(thread, commentId, now);
+  return holder === null || sameActor(holder.claim.actor, actor);
 }
 
 // ---------------------------------------------------------------------------
