@@ -72,7 +72,8 @@ jobs:
     needs: build
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # Long enough for the registry to finish reviewing each new version.
+    timeout-minutes: 70
     environment: release
     permissions:
       contents: read
@@ -83,7 +84,9 @@ jobs:
           name: packs
           path: ${{ runner.temp }}/packs
 
-      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+      # 6.1.0 and later no longer write the always-auth setting, which
+      # npm reports as unknown and will stop accepting.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
@@ -129,7 +132,19 @@ jobs:
             fi
             if [ "$DRY_RUN" = "true" ]; then
               npm publish "$tarball" --access public --provenance --dry-run
-            else
-              npm publish "$tarball" --access public --provenance
+              continue
             fi
+            npm publish "$tarball" --access public --provenance
+            # The registry can hold a new version for automated review before
+            # it serves it. Wait until it does, so the next package is never
+            # published before a version it depends on can be installed.
+            for _ in $(seq 1 80); do
+              if [ "$(npm view "$pkg@$version" version --prefer-online 2>/dev/null || true)" = "$version" ]; then
+                echo "$pkg@$version is available"
+                continue 2
+              fi
+              sleep 15
+            done
+            echo "$pkg@$version was published but is still not available after 20 minutes"
+            exit 1
           done
