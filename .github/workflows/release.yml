@@ -1,0 +1,85 @@
+name: release
+
+# Started by hand only. Publishes every package whose version is not yet on
+# the registry, with provenance, through the registry's trusted publishing:
+# the job proves who it is with a short-lived OIDC token, so no publish token
+# is stored anywhere.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Pack and check everything, but publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@39370e3970a6d050c480ffad4ff0ed4d3fdee5af # v4.1.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Install pnpm, and an npm that supports trusted publishing
+        run: |
+          npm install --global "pnpm@$(node -p "require('./package.json').packageManager.split('@')[1]")"
+          npm install --global npm@11.21.3
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Build and check
+        run: |
+          pnpm build
+          pnpm lint
+          pnpm typecheck
+          pnpm test
+          pnpm conformance
+
+      - name: Pack
+        run: |
+          mkdir -p "$RUNNER_TEMP/packs"
+          pnpm -r --filter "./packages/*" exec pnpm pack --pack-destination "$RUNNER_TEMP/packs"
+          node scripts/check-pack.mjs "$RUNNER_TEMP/packs"
+
+      - name: Publish
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          PACKS: ${{ runner.temp }}/packs
+        run: |
+          set -euo pipefail
+          # Dependencies first: core, then the command, then the server.
+          for name in core cli mcp; do
+            dir="packages/$name"
+            pkg=$(node -p "require('./$dir/package.json').name")
+            version=$(node -p "require('./$dir/package.json').version")
+            tarball=$(ls "$PACKS"/aquamark-"$name"-"$version".tgz)
+            if npm view "$pkg@$version" version >/dev/null 2>&1; then
+              echo "$pkg@$version is already published, skipped"
+              continue
+            fi
+            if [ "$DRY_RUN" = "true" ]; then
+              npm publish "$tarball" --access public --provenance --dry-run
+            else
+              npm publish "$tarball" --access public --provenance
+            fi
+          done
