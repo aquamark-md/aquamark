@@ -1,0 +1,9 @@
+{
+  "id": "aquamark",
+  "name": "AquaMark",
+  "version": "0.1.0",
+  "minAppVersion": "1.10.0",
+  "description": "Comment on notes and suggest changes to them, with threads kept in plain files beside each note.",
+  "author": "AquaMark contributors",
+  "isDesktopOnly": false
+}

@@ -1,0 +1,150 @@
+/* SPDX-License-Identifier: MIT */
+/* The review threads panel and the comment form. Colours come from the app's theme variables. */
+
+.am-panel {
+  padding: var(--size-4-2);
+  font-size: var(--font-ui-small);
+}
+
+.am-empty,
+.am-note {
+  color: var(--text-muted);
+  padding: var(--size-4-2) 0;
+}
+
+.am-thread {
+  border: var(--border-width) solid var(--background-modifier-border);
+  border-radius: var(--radius-m);
+  padding: var(--size-4-2) var(--size-4-3);
+  margin-bottom: var(--size-4-2);
+  background-color: var(--background-primary);
+}
+
+.am-thread.am-status-resolved,
+.am-thread.am-status-accepted,
+.am-thread.am-status-rejected {
+  opacity: 0.7;
+}
+
+.am-thread.am-detached {
+  border-style: dashed;
+}
+
+.am-thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--size-4-1);
+  margin-bottom: var(--size-4-1);
+}
+
+.am-kind {
+  font-weight: var(--font-semibold);
+  margin-right: auto;
+}
+
+.am-badge {
+  font-size: var(--font-ui-smaller);
+  border-radius: var(--radius-s);
+  padding: 0 var(--size-4-1);
+  background-color: var(--background-modifier-hover);
+  color: var(--text-muted);
+}
+
+.am-badge-open {
+  color: var(--text-accent);
+}
+
+.am-badge-accepted {
+  color: var(--color-green);
+}
+
+.am-badge-rejected,
+.am-badge-detached {
+  color: var(--color-orange);
+}
+
+.am-quote,
+.am-heading {
+  color: var(--text-muted);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.am-quote {
+  border-left: 2px solid var(--interactive-accent);
+  padding-left: var(--size-4-2);
+  margin: var(--size-4-1) 0;
+}
+
+.am-heading {
+  font-size: var(--font-ui-smaller);
+}
+
+.am-suggestion .am-row {
+  display: flex;
+  gap: var(--size-4-2);
+  margin: var(--size-4-1) 0;
+}
+
+.am-label {
+  color: var(--text-faint);
+  min-width: 2.5em;
+}
+
+.am-del,
+.am-ins {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.am-del {
+  text-decoration: line-through;
+  color: var(--text-error);
+}
+
+.am-ins {
+  color: var(--text-success);
+}
+
+.am-comment {
+  margin-top: var(--size-4-2);
+}
+
+.am-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-2);
+  font-size: var(--font-ui-smaller);
+  color: var(--text-muted);
+}
+
+.am-author {
+  color: var(--text-normal);
+}
+
+.am-body {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.am-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--size-4-1);
+  margin-top: var(--size-4-2);
+}
+
+.am-form-input {
+  width: 100%;
+  min-width: 16em;
+}
+
+.am-thread.am-clickable {
+  cursor: pointer;
+}
+
+.am-thread.am-selected {
+  border-color: var(--interactive-accent);
+  box-shadow: 0 0 0 1px var(--interactive-accent);
+}
