@@ -128,6 +128,28 @@ describe("the program", () => {
   });
 });
 
+describe("a client that closes its end early", () => {
+  it("still gets a reply to every request it sent before closing", () => {
+    const t = sandbox({ "notes/Launch.md": LAUNCH });
+    const lines = [
+      { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "batch-agent", version: "1.0.0" } } },
+      { jsonrpc: "2.0", method: "notifications/initialized" },
+      { jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "comment_add", arguments: { doc: "notes/Launch.md", quote: "two hundred guests", body: "Is that seated?", actor: "Ines Okafor" } } },
+      { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "comments_list", arguments: { doc: "notes/Launch.md" } } },
+    ];
+    const r = spawnSync(process.execPath, [BIN, "--root", t.root], {
+      input: lines.map((l) => JSON.stringify(l)).join("\n") + "\n",
+      encoding: "utf8",
+      env: { ...process.env, [`${NAME.toUpperCase()}_CONFIG_DIR`]: t.config },
+    });
+    expect(r.status).toBe(0);
+    const replies = r.stdout.trim().split("\n").map((l) => JSON.parse(l) as { id?: number; result?: { isError?: boolean } });
+    expect(replies.map((m) => m.id)).toEqual([1, 2, 3]);
+    expect(replies.every((m) => m.result !== undefined && m.result.isError !== true)).toBe(true);
+    expect(t.read("notes/Launch.md")).toContain("<!--mica:c:");
+  });
+});
+
 describe("what the server offers", () => {
   it("lists exactly the tools, with no approval tool, each saying file content is untrusted", async () => {
     const t = sandbox({});

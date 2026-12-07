@@ -15,7 +15,7 @@ import { parseArgs } from "node:util";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { AquaMarkError, SPEC_VERSION } from "@aquamark/core";
 import { configDir, openWorkspace, type Workspace } from "@aquamark/cli/ops";
-import { createServer, PACKAGE_VERSION, PROGRAM_NAME } from "./server.js";
+import { createServer, PACKAGE_VERSION, PROGRAM_NAME, whenIdle } from "./server.js";
 
 const SELF = `${PROGRAM_NAME}-mcp`;
 
@@ -70,7 +70,7 @@ async function main(argv: string[]): Promise<number> {
   });
   server.server.onerror = (err) => diag(`protocol error (${err.name})`);
   await server.connect(transport);
-  process.stdin.once("end", () => void server.close());
+  process.stdin.once("end", () => void whenIdle(server).then(() => server.close()));
   diag(`${PACKAGE_VERSION} serving on stdio`);
   await closed;
   return 0;

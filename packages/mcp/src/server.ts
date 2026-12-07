@@ -139,6 +139,19 @@ const quote = z.string().min(1).max(MAX_TEXT);
 // The server
 // ---------------------------------------------------------------------------
 
+const idle = new WeakMap<McpServer, () => Promise<void>>();
+
+/**
+ * Resolves once every call the server has started has finished and its reply
+ * has been handed to the transport. Close the server only after this, or a
+ * client that sends its requests and then closes its end loses the replies.
+ */
+export function whenIdle(server: McpServer): Promise<void> {
+  return idle.get(server)?.() ?? Promise.resolve();
+}
+
+const nextTurn = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
+
 /** Build the server. Connect it to a transport to serve. */
 export function createServer(options: ServerOptions): McpServer {
   const { workspace: ws } = options;
@@ -164,6 +177,15 @@ export function createServer(options: ServerOptions): McpServer {
     queue = next.catch(() => undefined);
     return next;
   };
+  idle.set(server, async () => {
+    for (;;) {
+      await nextTurn();
+      const tail = queue;
+      await tail;
+      if (tail === queue) break;
+    }
+    await nextTurn();
+  });
 
   const describe = (what: string, write: boolean): string => [what, write ? ACTOR_NOTICE : "", UNTRUSTED_NOTICE].filter(Boolean).join("\n\n");
   const readOnly = { readOnlyHint: true, openWorldHint: false } as const;
