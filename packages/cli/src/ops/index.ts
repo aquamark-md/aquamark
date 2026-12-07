@@ -68,6 +68,7 @@ export {
   type ScheduleSummary,
 } from "./recipes.js";
 export {
+  CRITICMARKUP_NAMES,
   convertFromCritic,
   convertToCritic,
   fromCritic,

@@ -1,7 +1,7 @@
 # @aquamark/cli
 
 The `aquamark` command: check documents, comment, suggest, accept and reject,
-manage recipes, and convert to and from the critic syntax, using only files.
+manage recipes, and convert to and from CriticMarkup, using only files.
 It implements the Reviewer level of [AquaMark 0.1](../../spec/spec.md) on top
 of [@aquamark/core](../core).
 
@@ -30,8 +30,8 @@ aquamark suggest reject <doc> --thread <token> --actor <name> [--via <agent>]
 aquamark recipes list <path>... [--json]
 aquamark recipes approve <doc> --actor <name>
 aquamark recipes status <doc> [--json]
-aquamark convert <doc> --to critic [--output <file> --actor <name>]
-aquamark convert <doc> --from critic [--output <file>] --actor <name> [--via <agent>]
+aquamark convert <doc> --to criticmarkup [--output <file> --actor <name>]
+aquamark convert <doc> --from criticmarkup [--output <file>] --actor <name> [--via <agent>]
 ```
 
 ### Writing
@@ -215,19 +215,20 @@ read back. The command refuses when that directory is inside the tree
 approval is a person's own act, never an agent's (`agent_approval`). Nothing
 in this package runs a recipe.
 
-## Converting to and from the critic syntax
+## Converting to and from CriticMarkup
 
-The critic syntax marks changes with braces: `{++insert++}`,
-`{--delete--}`, `{~~old~>new~~}`, `{>>comment<<}` and `{==highlight==}`.
+CriticMarkup marks changes with braces: `{++insert++}`, `{--delete--}`,
+`{~~old~>new~~}`, `{>>comment<<}` and `{==highlight==}`. `--to` and
+`--from` take `criticmarkup`; `critic` is accepted as a short form.
 
-`convert <doc> --to critic` prints the converted document, or writes it with
+`convert <doc> --to criticmarkup` prints the converted document, or writes it with
 `--output <file>`. Each anchored suggestion becomes its construct, each
 comment anchor a highlight, and each of the thread's comments a comment block
 right after it. Writing `--output` is a write, so it needs `--actor`; it never
 replaces an existing file. The document and its sidecar are not changed. A
 summary of what was not carried over goes to standard error as counts.
 
-`convert <doc> --from critic --actor <name>` turns each construct into
+`convert <doc> --from criticmarkup --actor <name>` turns each construct into
 markers placed under spec 5 and a new thread attributed to the actor, with an
 `anchor` line and one `comment` line per comment block that follows the
 construct directly. A comment block with no construct right before it becomes
@@ -238,9 +239,9 @@ It prints the new tokens.
 A suggestion and a comment survive a round trip: the document's text and the
 suggestion's shape come back the same, with new tokens.
 
-### What `--to critic` loses
+### What `--to criticmarkup` loses
 
-- **Actors, `via` and times.** The critic syntax has no author or time.
+- **Actors, `via` and times.** CriticMarkup has no author or time.
 - **Line ids, tokens and the sidecar.** New tokens are minted on the way back.
 - **Thread state.** Open or resolved, decisions, claims, edits and deletes
   (only each comment's current body is kept), and `anchor` and `detached`
@@ -249,18 +250,18 @@ suggestion's shape come back the same, with new tokens.
   to go and are left out.
 - **Replies as replies.** Every comment becomes a comment block in a row; on
   the way back they become one thread's comments, all by the converting actor.
-- **Nesting.** The critic syntax does not nest. A comment anchor that encloses
+- **Nesting.** CriticMarkup does not nest. A comment anchor that encloses
   or overlaps another construct loses its highlight; its comments become
   comment blocks where the anchor began. A suggestion that overlaps another
   suggestion loses its markers, keeping its text.
 - **Orphan markers**, which are dropped.
-- **Text that already holds a critic delimiter** is copied as it is, so the
+- **Text that already holds a CriticMarkup delimiter** is copied as it is, so the
   other side may misread it (counted as `delimiterConflicts`).
 - **Comment blocks on a comment with no comments.** A comment anchor whose
   thread has no comments becomes a bare highlight, and a point comment with no
   comments disappears.
 
-### What `--from critic` loses or refuses
+### What `--from criticmarkup` loses or refuses
 
 - **Authors and times** written by the other tool: every line is attributed to
   `--actor` and `--via`, at the time of conversion.

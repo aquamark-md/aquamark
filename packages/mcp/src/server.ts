@@ -391,18 +391,19 @@ export function createServer(options: ServerOptions): McpServer {
   server.registerTool(
     "convert",
     {
-      title: "Convert to or from the critic syntax",
+      title: "Convert to or from CriticMarkup",
       description: describe(
-        'Convert between markers and the brace-delimited critic syntax. With `to: "critic"`, returns the converted text, ' +
+        'Convert between markers and CriticMarkup, the brace-delimited review syntax. With `to: "criticmarkup"`, returns the converted text, ' +
           "or writes it to `output` (a new file; that is a write, so it needs `actor`). The document is not changed. " +
-          'With `from: "critic"`, turns each construct into markers and a new thread attributed to `actor` (required), ' +
-          "rewriting the document in place, or writing a new document at `output`. Never overwrites an existing `output`.",
+          'With `from: "criticmarkup"`, turns each construct into markers and a new thread attributed to `actor` (required), ' +
+          "rewriting the document in place, or writing a new document at `output`. Never overwrites an existing `output`. " +
+          '"critic" is accepted as a short form of "criticmarkup".',
         true,
       ),
       inputSchema: z.strictObject({
         doc,
-        to: z.literal("critic").optional().describe('"critic": convert markers to the critic syntax.'),
-        from: z.literal("critic").optional().describe('"critic": convert the critic syntax to markers and threads.'),
+        to: z.enum(ops.CRITICMARKUP_NAMES).optional().describe('"criticmarkup": convert markers to CriticMarkup.'),
+        from: z.enum(ops.CRITICMARKUP_NAMES).optional().describe('"criticmarkup": convert CriticMarkup to markers and threads.'),
         output: z.string().min(1).max(4096).optional().describe("A new file to write, relative to the tree root."),
         actor: actor.optional().describe("The name of the person you act for. Required for any write."),
         via,
@@ -411,7 +412,7 @@ export function createServer(options: ServerOptions): McpServer {
     },
     (a) =>
       run(async () => {
-        if ((a.to === undefined) === (a.from === undefined)) throw new ops.UsageError("usage", 'give to: "critic" or from: "critic"');
+        if ((a.to === undefined) === (a.from === undefined)) throw new ops.UsageError("usage", 'give to: "criticmarkup" or from: "criticmarkup"');
         const output = a.output === undefined ? undefined : docArg(a.output);
         const d = docArg(a.doc);
         if (a.to !== undefined) {

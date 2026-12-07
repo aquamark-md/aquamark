@@ -5,7 +5,7 @@
  * whole review through the installed `aquamark` command:
  *
  *   comment, reply as a second actor from a second process, resolve,
- *   suggest and accept, list recipes, round-trip the critic syntax, check.
+ *   suggest and accept, list recipes, round-trip CriticMarkup, check.
  *
  * Then it searches the installed packages for host-specific code (network
  * access, platform services, hard-coded hosts) and fails if it finds any.
@@ -94,14 +94,14 @@ step("suggestion accepted into the text", accepted !== null && plan.includes("tw
 const recipes = json(aq(["recipes", "list", ".", "--json"]));
 step("recipes listed, not approved", recipes?.recipes?.length === 1 && recipes.recipes[0].status === "not_approved");
 
-// Round-trip the critic syntax: AquaMark to critic and back.
+// Round-trip CriticMarkup: AquaMark to CriticMarkup and back.
 const pending = json(aq(["suggest", "add", "Plan.md", "--quote", "Spring plan", "--with", "Summer plan", "--actor", "Ines Okafor", "--json"]));
 step("second suggestion pending", typeof pending?.thread === "string");
 const before = fs.readFileSync(path.join(tree, "Plan.md"), "utf8");
-step("converted to the critic syntax", aq(["convert", "Plan.md", "--to", "critic", "--output", "Plan.critic.md", "--actor", "Ines Okafor"]) !== null);
+step("converted to CriticMarkup", aq(["convert", "Plan.md", "--to", "criticmarkup", "--output", "Plan.critic.md", "--actor", "Ines Okafor"]) !== null);
 const critic = fs.readFileSync(path.join(tree, "Plan.critic.md"), "utf8");
-step("critic output holds the replacement construct", critic.includes("{~~") && critic.includes("~>") && !critic.includes("<!--mica:"));
-step("converted back from the critic syntax", aq(["convert", "Plan.critic.md", "--from", "critic", "--output", "Plan.back.md", "--actor", "Ines Okafor"]) !== null);
+step("CriticMarkup output holds the replacement construct", critic.includes("{~~") && critic.includes("~>") && !critic.includes("<!--mica:"));
+step("converted back from CriticMarkup", aq(["convert", "Plan.critic.md", "--from", "criticmarkup", "--output", "Plan.back.md", "--actor", "Ines Okafor"]) !== null);
 const back = fs.readFileSync(path.join(tree, "Plan.back.md"), "utf8");
 const { markers } = await import(path.join(install, "node_modules", "@aquamark", "core", "dist", "index.js"));
 const shapes = (text) => markers.scan(text).tokens.map((tok) => markers.shape(text, tok)?.kind ?? "comment").sort().join(",");

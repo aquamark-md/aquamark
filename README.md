@@ -101,7 +101,7 @@ server.
 - **Rendering profile** (spec 11): fences, alerts, footnotes, checkbox cells,
   math, the chart policy and table-break mending, as validation only.
 - **The command-line tool**: every command in its README, including
-  conversion to and from the critic syntax (`{++ ++}`, `{-- --}`,
+  conversion to and from CriticMarkup (`{++ ++}`, `{-- --}`,
   `{~~ ~> ~~}`, `{>> <<}`, `{== ==}`) with a documented list of what each
   direction loses.
 - **The MCP server**: the same operations as tools over stdio, plus the agent

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 /**
- * Conversion to and from the brace-delimited critic syntax:
+ * Conversion to and from CriticMarkup, the brace-delimited review syntax:
  * `{++insert++}`, `{--delete--}`, `{~~old~>new~~}`, `{>>comment<<}` and
  * `{==highlight==}`.
  *
- * To the critic syntax: each anchored suggestion becomes its critic form, each
+ * To CriticMarkup: each anchored suggestion becomes its CriticMarkup form, each
  * comment anchor a highlight, and the thread's comments follow it as comment
  * blocks, one per comment. From it: each construct becomes markers placed
  * under spec 5 and a new thread, its following comment blocks becoming the
@@ -27,12 +27,18 @@ import {
   type Workspace,
 } from "./workspace.js";
 
-/** Every delimiter of the critic syntax. Text that holds one may be misread by another tool. */
+/**
+ * The names a caller may give for the conversion: `criticmarkup`, the
+ * documented one, and `critic`, its short form.
+ */
+export const CRITICMARKUP_NAMES = ["criticmarkup", "critic"] as const;
+
+/** Every delimiter of CriticMarkup. Text that holds one may be misread by another tool. */
 const DELIMITERS = /\{\+\+|\+\+\}|\{--|--\}|\{~~|~>|~~\}|\{==|==\}|\{>>|<<\}/g;
 
 /** What `toCritic` could not carry over. */
 export interface CriticLosses {
-  /** Threads with no markers in the document: the critic syntax has nowhere to put them. */
+  /** Threads with no markers in the document: CriticMarkup has nowhere to put them. */
   detachedThreads: number;
   /** Orphan markers, dropped. */
   orphanMarkers: number;
@@ -40,14 +46,14 @@ export interface CriticLosses {
   highlights: number;
   /** Marker pairs in none of the shapes of spec 4.3, or overlapping another suggestion: markers dropped, text kept. */
   unsupported: number;
-  /** Delimiters of the critic syntax already present in the text or a comment, copied as they are. */
+  /** Delimiters of CriticMarkup already present in the text or a comment, copied as they are. */
   delimiterConflicts: number;
 }
 
 /** The result of `toCritic`. */
 export interface ToCriticText {
   text: string;
-  /** Threads written as critic constructs. */
+  /** Threads written as CriticMarkup constructs. */
   threads: number;
   lost: CriticLosses;
 }
@@ -61,7 +67,7 @@ interface Construct {
 }
 
 /**
- * Convert a document with AquaMark markers to the critic syntax. `folded` is
+ * Convert a document with AquaMark markers to CriticMarkup. `folded` is
  * its sidecar's threads (comments come from there). Pure.
  */
 export function toCritic(doc: string, folded: FoldResult): ToCriticText {
@@ -184,10 +190,10 @@ export function toCritic(doc: string, folded: FoldResult): ToCriticText {
 }
 
 // ---------------------------------------------------------------------------
-// From the critic syntax
+// From CriticMarkup
 // ---------------------------------------------------------------------------
 
-/** One construct of the critic syntax found in a text. */
+/** One CriticMarkup construct found in a text. */
 export interface CriticConstruct {
   kind: "insert" | "delete" | "replace" | "highlight" | "comment";
   /** Offset of the opening `{`. */
@@ -210,7 +216,7 @@ const KIND: Record<string, CriticConstruct["kind"]> = {
   ">>": "comment",
 };
 
-/** Ranges of fenced code blocks and inline code spans, where the critic syntax is plain text. */
+/** Ranges of fenced code blocks and inline code spans, where CriticMarkup is plain text. */
 function codeRanges(text: string): { start: number; end: number }[] {
   const out: { start: number; end: number }[] = [];
   const lines = text.split("\n");
@@ -254,7 +260,7 @@ function codeRanges(text: string): { start: number; end: number }[] {
 }
 
 /**
- * Find the constructs of the critic syntax in a text, outside code. An opener
+ * Find the CriticMarkup constructs in a text, outside code. An opener
  * with no closer is plain text and is counted in `unclosed`. Throws
  * `critic_nesting` for a construct that holds another opener, and
  * `critic_malformed` for a substitution without `~>`, with the line in the
@@ -285,7 +291,7 @@ export function parseCritic(text: string): { constructs: CriticConstruct[]; uncl
     const content = text.slice(start + 3, close);
     OPEN.lastIndex = 0;
     if (OPEN.test(content)) {
-      throw new AquaMarkError("critic_nesting", `line ${lineOf(text, start)}: critic constructs do not nest`);
+      throw new AquaMarkError("critic_nesting", `line ${lineOf(text, start)}: CriticMarkup constructs do not nest`);
     }
     const end = close + 3;
     if (mark === "~~") {
@@ -309,7 +315,7 @@ export interface CriticThread {
 }
 
 /**
- * Convert a text in the critic syntax to AquaMark markers. Each construct and
+ * Convert a text in CriticMarkup to AquaMark markers. Each construct and
  * the comment blocks right after it become one thread; a comment block with
  * no construct before it becomes a point comment. Markers are placed under
  * spec 5, so a placement refusal (with its reason as the code) stops the
@@ -416,7 +422,7 @@ async function refuseExisting(ws: Workspace, path: string): Promise<void> {
 }
 
 /**
- * Convert a document and its threads to the critic syntax. Without `output`
+ * Convert a document and its threads to CriticMarkup. Without `output`
  * the text is returned and nothing is written. With `output`, a new file is
  * written inside the tree; that is a write, so it needs an actor, and an
  * existing file is never overwritten (`exists`).
@@ -440,7 +446,7 @@ export async function convertToCritic(
 }
 
 /**
- * Convert a document in the critic syntax to AquaMark: markers in the text
+ * Convert a document in CriticMarkup to AquaMark: markers in the text
  * and a new thread per construct, attributed to the actor. Without `output`
  * the document is rewritten in place, after re-reading it (spec 8.5); with
  * `output`, a new document is written there (never over an existing file) and

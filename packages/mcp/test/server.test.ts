@@ -271,7 +271,7 @@ describe("a review through two processes", () => {
     }
   });
 
-  it("lists recipes and their status, and converts to and from the critic syntax", async () => {
+  it("lists recipes and their status, and converts to and from CriticMarkup", async () => {
     const t = sandbox({
       "ops/Standup.md": "# Standup\n\n```mica-recipe\nevery: mon wed\nby: 08:45\ntimezone: America/New_York\n---\nUpdate \"Open items\".\n```\n\n## Open items\n",
       "notes/Draft.md": "# Draft\n\nShip it {~~Friday~>Monday~~} after review.\n",
@@ -283,14 +283,19 @@ describe("a review through two processes", () => {
     const listed = await call(s, "recipes_list", { paths: ["."] });
     expect((listed.data.recipes as unknown[]).length).toBe(1);
 
-    const converted = await call(s, "convert", { doc: "notes/Draft.md", from: "critic", actor: "Ines Okafor" });
+    const converted = await call(s, "convert", { doc: "notes/Draft.md", from: "criticmarkup", actor: "Ines Okafor" });
     expect(converted.isError).toBe(false);
     expect((converted.data.threads as unknown[]).length).toBe(1);
     expect(t.read("notes/Draft.md")).not.toContain("{~~");
 
-    const back = await call(s, "convert", { doc: "notes/Draft.md", to: "critic" });
+    const back = await call(s, "convert", { doc: "notes/Draft.md", to: "criticmarkup" });
     expect(back.isError).toBe(false);
     expect(back.data.text).toBe("# Draft\n\nShip it {~~Friday~>Monday~~} after review.\n");
+    const short = await call(s, "convert", { doc: "notes/Draft.md", to: "critic" });
+    expect(short.isError).toBe(false);
+    expect(short.data.text).toBe(back.data.text);
+    const unknown = await call(s, "convert", { doc: "notes/Draft.md", to: "html" });
+    expect(unknown.isError).toBe(true);
   });
 });
 

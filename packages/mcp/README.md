@@ -78,19 +78,20 @@ list of files or folders (`"."` for the whole tree).
 | `suggestion_reject` | `aquamark suggest reject` | `doc`, `thread`, `actor`, `via`? |
 | `recipes_list` | `aquamark recipes list` | `paths` |
 | `recipe_status` | `aquamark recipes status` | `doc` |
-| `convert` | `aquamark convert` | `doc`, `to: "critic"` or `from: "critic"`, `output`?, `actor`, `via`? |
+| `convert` | `aquamark convert` | `doc`, `to: "criticmarkup"` or `from: "criticmarkup"`, `output`?, `actor`, `via`? |
 
 - `quote`, `after` and `before` are raw document text, Markdown syntax
   included; the first appearance is used, or the n-th with `occurrence`
   (a whole number from 1).
 - `comment_add` and `suggestion_add` return the new thread's token as
   `thread`.
-- `convert` with `to: "critic"` returns the converted text and changes
-  nothing, unless `output` names a new file to write. With `from: "critic"`
-  it rewrites the document in place, or writes a new document at `output`.
+- `convert` with `to: "criticmarkup"` returns the converted text and changes
+  nothing, unless `output` names a new file to write. With
+  `from: "criticmarkup"` it rewrites the document in place, or writes a new document at `output`.
   An existing `output` is never overwritten. The
-  [command's README](../cli/README.md#converting-to-and-from-the-critic-syntax)
-  lists what each direction loses.
+  [command's README](../cli/README.md#converting-to-and-from-criticmarkup)
+  lists what each direction loses. `"critic"` is accepted as a short form of
+  `"criticmarkup"`.
 - A body is the text itself; unlike the command, `-` does not mean standard
   input.
 

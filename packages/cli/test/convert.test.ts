@@ -22,7 +22,7 @@ describe("convert", () => {
     const marked = sb.read("plans/Plan.md");
     await run(sb, ["comments", "reply", "plans/Plan.md", "--thread", c, "--body", "Second.", "--actor", "Tomas Lind"]);
 
-    const to = await run(sb, ["convert", "plans/Plan.md", "--to", "critic"]);
+    const to = await run(sb, ["convert", "plans/Plan.md", "--to", "criticmarkup"]);
     expect(to.code).toBe(0);
     expect(to.stdout).toBe(
       "# Plan\n\nThe deposit is due on {~~14 May~>21 May~~}{>>Moved.<<}. We meet in the {==north office==}{>>Which floor?<<}{>>Second.<<}.\n\nSee `{++not this++}` in code.\n",
@@ -30,7 +30,7 @@ describe("convert", () => {
     expect(sb.read("plans/Plan.md")).toBe(marked);
 
     sb.write("plans/Critic.md", to.stdout);
-    const from = await run(sb, ["convert", "plans/Critic.md", "--from", "critic", "--actor", "Ola Brandt", "--via", "import-agent", "--json"]);
+    const from = await run(sb, ["convert", "plans/Critic.md", "--from", "criticmarkup", "--actor", "Ola Brandt", "--via", "import-agent", "--json"]);
     expect(from.code, from.stderr).toBe(0);
     const result = JSON.parse(from.stdout) as ops.FromCriticResult;
     expect(result.threads.map((t) => [t.shape, t.comments])).toEqual([
@@ -51,7 +51,7 @@ describe("convert", () => {
     expect(list.threads[0]!.anchor).toMatchObject({ quote: "14 May", heading: "Plan", shape: "replace" });
   });
 
-  it("converts every construct from the critic syntax, leaving code alone", () => {
+  it("converts every construct from CriticMarkup, leaving code alone", () => {
     const text = "A {++new++} b {--old--} c {~~x~>y~~} d {==this==}{>>Why?<<} e {>>Point.<<}{>>Reply.<<}.\n\n```\n{++code++}\n```\n";
     const r = ops.fromCritic(text, mintFrom("Tok"));
     expect(r.threads.map((t) => [t.shape, t.comments])).toEqual([
@@ -73,7 +73,7 @@ describe("convert", () => {
     expect(r).toMatchObject({ text: "a {++b and no end\n", threads: [], unclosed: 1 });
   });
 
-  it("reports what the critic syntax cannot carry", () => {
+  it("reports what CriticMarkup cannot carry", () => {
     const doc =
       "Keep <!--mica:c:Outer00001-->all <!--mica:s+:Inner00001-->new <!--/mica:s:Inner00001-->text<!--/mica:c:Outer00001--> and <!--mica:c:Lonely0001--> this.\n";
     const lines = [
@@ -103,10 +103,35 @@ describe("convert", () => {
     expect(markers.strip(sb.read("plans/Imported.md"))).toBe("Say hello.\n");
   });
 
+  it("accepts critic as a short form of criticmarkup, in both directions", async () => {
+    sb = sandbox({ "plans/Plan.md": DOC, "plans/In.md": "Say {++hello++}.\n" });
+    const long = await run(sb, ["convert", "plans/Plan.md", "--to", "criticmarkup", "--json"]);
+    const short = await run(sb, ["convert", "plans/Plan.md", "--to", "critic", "--json"]);
+    expect([long.code, short.code]).toEqual([0, 0]);
+    expect(short.stdout).toBe(long.stdout);
+    const from = await run(sb, ["convert", "plans/In.md", "--from", "critic", "--actor", "Ola Brandt"]);
+    expect(from.code, from.stderr).toBe(0);
+    expect(markers.strip(sb.read("plans/In.md"))).toBe("Say hello.\n");
+    expect(sb.read("plans/In.md")).toContain("<!--mica:s+:");
+  });
+
+  it("names criticmarkup in its usage messages and help", async () => {
+    sb = sandbox({ "plans/Plan.md": DOC });
+    const neither = await run(sb, ["convert", "plans/Plan.md"]);
+    expect(neither.code).toBe(2);
+    expect(neither.stderr).toContain("criticmarkup");
+    const other = await run(sb, ["convert", "plans/Plan.md", "--to", "html"]);
+    expect(other.stderr).toContain("criticmarkup");
+    const help = await run(sb, ["--help"]);
+    expect(help.stdout).toContain("--to criticmarkup");
+    expect(help.stdout).toContain("--from criticmarkup");
+  });
+
   it("refuses an unknown format or both directions with exit 2", async () => {
     sb = sandbox({ "plans/Plan.md": DOC });
     expect((await run(sb, ["convert", "plans/Plan.md", "--to", "html"])).code).toBe(2);
-    expect((await run(sb, ["convert", "plans/Plan.md", "--to", "critic", "--from", "critic", "--actor", "A"])).code).toBe(2);
+    expect((await run(sb, ["convert", "plans/Plan.md", "--to", "criticmarkup", "--from", "criticmarkup", "--actor", "A"])).code).toBe(2);
+    expect((await run(sb, ["convert", "plans/Plan.md", "--to", "Critic"])).code).toBe(2);
     expect((await run(sb, ["convert", "plans/Plan.md"])).code).toBe(2);
   });
 });

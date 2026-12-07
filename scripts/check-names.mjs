@@ -5,9 +5,11 @@
  * - the copyright holder, read from LICENSE, only in LICENSE and NOTICE;
  * - the first implementation's name, read from the README's credit line, only
  *   in README.md and INTEGRATIONS.md (the lower-case syntax namespace is part
- *   of the format and is not checked).
+ *   of the format and is not checked);
+ * - each product named in the "Planned" list of INTEGRATIONS.md, only in
+ *   INTEGRATIONS.md.
  *
- * Neither name is written in this file, so the check obeys its own rule.
+ * No such name is written in this file, so the check obeys its own rule.
  */
 import fs from "node:fs";
 import { isText, repoFiles } from "./lib.mjs";
@@ -27,6 +29,12 @@ const rules = [
 ];
 if (credit) {
   rules.push({ what: "first implementation's name", re: new RegExp(`(?<![\\p{L}\\p{N}_./:-])${escape(credit)}(?![\\p{L}\\p{N}_])`, "u"), allowed: ["README.md", "INTEGRATIONS.md"] });
+}
+
+const integrations = fs.readFileSync("INTEGRATIONS.md", "utf8");
+const planned = /^## Planned\n([\s\S]*?)(?=^#|^To add|(?![\s\S]))/m.exec(integrations)?.[1] ?? "";
+for (const [, name] of planned.matchAll(/^- \*\*([^*]+)\*\*/gm)) {
+  rules.push({ what: "planned integration's name", re: new RegExp(`(?<![\\p{L}\\p{N}_])${escape(name)}(?![\\p{L}\\p{N}_])`, "iu"), allowed: ["INTEGRATIONS.md"] });
 }
 
 let failed = 0;

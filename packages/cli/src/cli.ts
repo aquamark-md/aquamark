@@ -47,6 +47,8 @@ const OPTIONS = {
 
 type Values = { [K in keyof typeof OPTIONS]?: (typeof OPTIONS)[K]["type"] extends "boolean" ? boolean : string };
 
+const CRITICMARKUP: ReadonlySet<string> = new Set(ops.CRITICMARKUP_NAMES);
+
 const COMMON = ["root", "actor", "via", "json", "help"];
 
 interface Command {
@@ -85,12 +87,15 @@ const USAGE = `Usage: ${PROGRAM_NAME} <command> [options]
   ${PROGRAM_NAME} recipes list <path>... [--json]
   ${PROGRAM_NAME} recipes approve <doc> --actor <name>
   ${PROGRAM_NAME} recipes status <doc> [--json]
-  ${PROGRAM_NAME} convert <doc> --to critic [--output <file> --actor <name>]
-  ${PROGRAM_NAME} convert <doc> --from critic [--output <file>] --actor <name> [--via <agent>]
+  ${PROGRAM_NAME} convert <doc> --to criticmarkup [--output <file> --actor <name>]
+  ${PROGRAM_NAME} convert <doc> --from criticmarkup [--output <file>] --actor <name> [--via <agent>]
 
 Every command takes --root <dir> (default: the current directory; nothing
 resolves outside it), --actor <name>, --via <agent> and --json. Writes refuse
 without --actor. A body given as - is read from standard input.
+
+convert converts to or from CriticMarkup; "critic" is accepted as a short
+form of "criticmarkup".
 
 Exit codes: 0 success, 1 problems found or operation refused, 2 usage error.
 `;
@@ -270,8 +275,8 @@ const COMMANDS: Record<string, Command> = {
     args: "one",
     async run(ctx) {
       const v = ctx.values;
-      if ((v.to === undefined) === (v.from === undefined)) throw new ops.UsageError("usage", "give --to critic or --from critic");
-      if ((v.to ?? v.from) !== "critic") throw new ops.UsageError("usage", "the only conversion is to or from critic");
+      if ((v.to === undefined) === (v.from === undefined)) throw new ops.UsageError("usage", "give --to criticmarkup or --from criticmarkup");
+      if (!CRITICMARKUP.has(String(v.to ?? v.from))) throw new ops.UsageError("usage", "the only conversion is to or from criticmarkup");
       if (v.to !== undefined) {
         const r = await ops.convertToCritic(ctx.ws, { doc: ctx.paths[0]!, output: outputPath(ctx), actor: ctx.actor });
         if (v.json) json(ctx.io, r);
