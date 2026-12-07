@@ -140,27 +140,10 @@ export function adapterStore(adapter: FileAdapter, normalize: NormalizePath): Fi
 }
 
 /**
- * A store that reads one document's text from `current()` instead of the
- * adapter: the text in the editor, which the app saves to disk a little later.
- * Core's sidecar lookup reads the document to match thread tokens (spec 6.3,
- * step 2), and it must see the same text the edit was planned against.
- * Writes to that path still go to `store`.
+ * A store that reads one note's text from `current()` instead of the adapter:
+ * the text in the editor, which the app saves to disk a little later. Core's
+ * sidecar lookup reads the note to match thread tokens (spec 6.3, step 2),
+ * and it must see the same text the edit was planned against. Writes to that
+ * path still go to `store`. This is core's `threads.withDocument`.
  */
-export function withDocument(store: FileStore, docPath: string, current: () => string | null): FileStore {
-  const doc = threads.normalizePath(docPath);
-  const isDoc = (p: string): boolean => threads.normalizePath(p) === doc;
-  return {
-    ...store,
-    async readText(p) {
-      return isDoc(p) ? current() : store.readText(p);
-    },
-    async size(p) {
-      if (!isDoc(p)) return store.size(p);
-      const text = current();
-      return text === null ? null : threads.utf8Length(text);
-    },
-    async isDirectory(p) {
-      return isDoc(p) ? false : store.isDirectory(p);
-    },
-  };
-}
+export const withDocument: typeof threads.withDocument = threads.withDocument;

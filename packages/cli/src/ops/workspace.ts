@@ -6,7 +6,7 @@
  */
 import fs from "node:fs/promises";
 import path from "node:path";
-import { AquaMarkError, markers, threads, type Actor, type FileStore, type SidecarRef, type ThreadLine } from "@aquamark/core";
+import { AquaMarkError, review, threads, type Actor, type FileStore, type SidecarRef } from "@aquamark/core";
 import { nodeStore } from "@aquamark/core/node";
 
 /**
@@ -111,9 +111,7 @@ export function joinPath(...parts: string[]): string {
  * True for a file the format does not apply to (spec 3): one whose name ends
  * in `.mdx`, in any letter case. Its syntax does not accept HTML comments.
  */
-export function isUnsupportedDocument(p: string): boolean {
-  return /\.mdx$/i.test(p);
-}
+export const isUnsupportedDocument: (p: string) => boolean = review.isUnsupportedDocument;
 
 /**
  * Refuse, before anything is read or written, to write a marker or a guard
@@ -139,11 +137,7 @@ export async function readDocument(ws: Workspace, doc: string): Promise<string> 
  * edit was computed from.
  */
 export async function writeDocument(ws: Workspace, doc: string, planned: string, next: string): Promise<void> {
-  const current = await ws.store.readText(doc);
-  if (current !== planned) {
-    throw new AquaMarkError("stale_document", `${doc} changed after the edit was planned; nothing was written`);
-  }
-  await ws.store.writeText(doc, next);
+  await review.storeWriter(ws.store).apply({ path: doc, before: planned, after: next });
 }
 
 /**
@@ -151,20 +145,12 @@ export async function writeDocument(ws: Workspace, doc: string, planned: string,
  * exactly what this operation wrote. Never throws.
  */
 export async function rollbackDocument(ws: Workspace, doc: string, written: string, original: string): Promise<void> {
-  try {
-    if ((await ws.store.readText(doc)) === written) await ws.store.writeText(doc, original);
-  } catch {
-    // The original failure is what the caller reports.
-  }
+  await review.storeWriter(ws.store).rollback({ path: doc, before: original, after: written });
 }
 
 /** The sidecar lookup of spec 6.3, refusing to go on when it is ambiguous. */
-export async function lookupSidecar(ws: Workspace, doc: string): Promise<SidecarRef | null> {
-  const found = await threads.findSidecar(ws.store, doc);
-  if (found.status === "ambiguous_sidecar") {
-    throw new AquaMarkError("ambiguous_sidecar", `${found.candidates.length} sidecars qualify for ${doc}; a person must choose`);
-  }
-  return found.status === "found" ? found.sidecar : null;
+export function lookupSidecar(ws: Workspace, doc: string): Promise<SidecarRef | null> {
+  return review.lookupSidecar(ws.store, doc);
 }
 
 /** The current time, from the workspace's clock. */
@@ -177,42 +163,17 @@ export function nowOf(ws: Workspace): Date {
  * sidecar's threads.
  */
 export function mintThreadToken(ws: Workspace, doc: string, taken: Iterable<string>): string {
-  const used = new Set(taken);
-  for (;;) {
-    const token = markers.mintToken(markers.DEFAULT_TOKEN_LENGTH, ws.random);
-    if (!used.has(token) && !doc.includes(token)) return token;
-  }
+  return review.mintThreadToken(doc, taken, ws.random);
 }
 
 /** The fields of a new line, without `id`, `ts`, `thread` and `actor`. */
-export type LineFields = { kind: string } & Record<string, unknown>;
+export type LineFields = review.LineFields;
 
 /**
  * Append lines to a sidecar in order, each with read-back (spec 8.2). Returns
  * their ids. Throws `not_confirmed`, `file_too_large` or `invalid_line` when
  * one cannot be confirmed; lines before it stay, as the file is append-only.
  */
-export async function appendLines(
-  ws: Workspace,
-  sidecar: SidecarRef,
-  thread: string,
-  actor: Actor,
-  fields: LineFields[],
-): Promise<string[]> {
-  const ids: string[] = [];
-  for (const f of fields) {
-    const line = threads.createLine({ ...f, thread, actor } as Parameters<typeof threads.createLine>[0], nowOf(ws), ws.random);
-    const result = await threads.appendLine(ws.store, sidecar, line as ThreadLine);
-    if (!result.ok) {
-      const what =
-        result.error === "file_too_large"
-          ? `${sidecar.commentsPath} would exceed its size bound`
-          : result.error === "invalid_line"
-            ? "the line breaks the rules of spec 7"
-            : `the line could not be confirmed in ${sidecar.commentsPath}`;
-      throw new AquaMarkError(result.error, what);
-    }
-    ids.push(line.id);
-  }
-  return ids;
+export function appendLines(ws: Workspace, sidecar: SidecarRef, thread: string, actor: Actor, fields: LineFields[]): Promise<string[]> {
+  return review.appendLines(ws, sidecar, thread, actor, fields);
 }

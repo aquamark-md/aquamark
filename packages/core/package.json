@@ -31,6 +31,10 @@
       "types": "./dist/threads/index.d.ts",
       "default": "./dist/threads/index.js"
     },
+    "./review": {
+      "types": "./dist/review/index.d.ts",
+      "default": "./dist/review/index.js"
+    },
     "./recipes": {
       "types": "./dist/recipes/index.d.ts",
       "default": "./dist/recipes/index.js"

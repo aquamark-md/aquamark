@@ -898,6 +898,172 @@ export async function moveDocument(store: FileStore, fromPath: string, toPath: s
   if (lookup.repairManifest || name !== baseOf(from)) await repairManifest(store, target, name);
 }
 
+/** What `followDocument` did. */
+export type FollowOutcome =
+  /** The document had no sidecar: nothing to do. */
+  | { status: "none" }
+  /** The manifest now names the new file name; the sidecar did not move. */
+  | { status: "renamed"; sidecar: string }
+  /** The sidecar moved to the new folder, and its manifest was repaired if needed. */
+  | { status: "moved"; from: string; sidecar: string }
+  /** The new folder already has a sidecar with the same key: nothing was changed. */
+  | { status: "collision"; sidecar: string; target: string }
+  /** More than one sidecar qualifies: nothing was changed, and a person must choose (spec 6.3, step 4). */
+  | { status: "ambiguous_sidecar"; candidates: number }
+  /** The old and the new path are the same. */
+  | { status: "skipped" };
+
+/**
+ * Bring a document's sidecar along after the document itself was already
+ * renamed or moved from `fromPath` to `toPath` (spec 6.3, last paragraph).
+ * This is for hosts that learn of a move after it happened; a tool that moves
+ * the document itself uses `moveDocument`.
+ *
+ * 1. In the old folder, find the sidecar whose manifest names the old file
+ *    name; failing that, one whose threads share a token with a marker in the
+ *    document's text (spec 6.3, step 2). That text is `text` when given, else
+ *    what the store holds at `toPath`.
+ * 2. Renamed in the same folder: repair the manifest to the new name.
+ * 3. Moved to another folder: move `<old>/.mica/<key>` to `<new>/.mica/<key>`,
+ *    or report `collision` when that folder already has a sidecar with the
+ *    key; then repair the manifest if the name changed or the sidecar was
+ *    found by token.
+ *
+ * Nothing is changed for `none`, `collision`, `ambiguous_sidecar` and
+ * `skipped`. Throws `invalid_document_name` for a new name no manifest can hold.
+ */
+export async function followDocument(store: FileStore, fromPath: string, toPath: string, text?: string): Promise<FollowOutcome> {
+  const from = normalizePath(fromPath);
+  const to = normalizePath(toPath);
+  if (from === to) return { status: "skipped" };
+  const name = baseOf(to);
+  if (!isDocumentName(name)) throw new AquaMarkError("invalid_document_name", "invalid document name");
+
+  // The lookup of spec 6.3, as if the document were still at its old path with its current text.
+  const current = text ?? ((await isFile(store, to)) ? await store.readText(to) : null);
+  const lookup = await findSidecar(withDocument(store, from, () => current), from);
+  if (lookup.status === "none") return { status: "none" };
+  if (lookup.status === "ambiguous_sidecar") return { status: "ambiguous_sidecar", candidates: lookup.candidates.length };
+
+  const sidecar = lookup.sidecar;
+  if (dirOf(from) === dirOf(to)) {
+    await repairManifest(store, sidecar, name);
+    return { status: "renamed", sidecar: sidecar.dir };
+  }
+  const target = sidecarPaths(to, sidecar.key);
+  if (await exists(store, target.dir)) return { status: "collision", sidecar: sidecar.dir, target: target.dir };
+  await store.rename(sidecar.dir, target.dir);
+  if (lookup.repairManifest || name !== baseOf(from)) await repairManifest(store, target, name);
+  return { status: "moved", from: sidecar.dir, sidecar: target.dir };
+}
+
+// ---------------------------------------------------------------------------
+// Conflict copies (spec 8.3)
+// ---------------------------------------------------------------------------
+
+/**
+ * The conflict copies a sync tool left beside a sidecar's `comments.jsonl`:
+ * every other file in its `comments/` folder whose name starts with
+ * `comments` and ends in `.jsonl`, such as `comments (copy 2).jsonl`. Paths,
+ * in the order the store lists them.
+ */
+export async function conflictCopies(store: FileStore, sidecar: SidecarRef): Promise<string[]> {
+  const dir = dirOf(sidecar.commentsPath);
+  const main = baseOf(sidecar.commentsPath);
+  const out: string[] = [];
+  for (const name of (await store.list(dir)) ?? []) {
+    if (name === main || !name.startsWith("comments") || !name.endsWith(".jsonl")) continue;
+    const p = joinPath(dir, name);
+    if (!(await store.isDirectory(p))) out.push(p);
+  }
+  return out;
+}
+
+/** The text of `comments.jsonl`, or `""` when it is missing. Throws `file_too_large` (spec 7.5). */
+async function readComments(store: FileStore, sidecar: SidecarRef): Promise<string> {
+  const size = await store.size(sidecar.commentsPath);
+  if (size === null) return "";
+  if (size > LIMITS.fileBytes) throw new AquaMarkError("file_too_large", `${sidecar.commentsPath} is over ${LIMITS.fileBytes} bytes`);
+  return (await store.readText(sidecar.commentsPath)) ?? "";
+}
+
+/** A sidecar's threads with its conflict copies merged in. */
+export interface MergedThreads {
+  folded: FoldResult;
+  /** The conflict copies found beside `comments.jsonl`, as `conflictCopies` lists them. */
+  copies: string[];
+}
+
+/**
+ * Read and fold a sidecar's threads as the merge of `comments.jsonl` and its
+ * conflict copies (spec 8.3), writing nothing. With no copies, this folds
+ * `comments.jsonl` alone, as `readThreads` does. A copy over the size bound
+ * of spec 7.5 is left out; `comments.jsonl` over it throws `file_too_large`.
+ */
+export async function readMergedThreads(store: FileStore, sidecar: SidecarRef): Promise<MergedThreads> {
+  const main = await readComments(store, sidecar);
+  const copies = await conflictCopies(store, sidecar);
+  let merged = main;
+  for (const copy of copies) {
+    const text = await readBounded(store, copy, LIMITS.fileBytes);
+    if (text !== null) merged = mergeCopies(merged, text);
+  }
+  return { folded: fold(merged), copies };
+}
+
+/** The id of a line that takes part in merge ordering, or null. */
+function orderedId(raw: string): string | null {
+  return mergeKey(raw)?.id ?? null;
+}
+
+/**
+ * Append one line exactly as given, with read-back (spec 8.2): the steps of
+ * `appendLine`, for a line that must keep its bytes. False when the line was
+ * already there.
+ */
+async function appendRaw(store: FileStore, p: string, raw: string): Promise<boolean> {
+  let text = (await readBounded(store, p, LIMITS.fileBytes)) ?? "";
+  if (physicalLines(text).includes(raw)) return false;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const chunk = (text !== "" && !text.endsWith("\n") ? "\n" : "") + raw + "\n";
+    if (utf8Length(text) + utf8Length(chunk) > LIMITS.fileBytes) throw new AquaMarkError("file_too_large", `${p} would exceed its size bound`);
+    await store.appendText(p, chunk);
+    text = (await readBounded(store, p, LIMITS.fileBytes)) ?? "";
+    if (physicalLines(text).includes(raw)) return true;
+  }
+  throw new AquaMarkError("not_confirmed", `a merged line could not be confirmed in ${p}`);
+}
+
+/**
+ * Merge conflict copies into `comments.jsonl` (spec 8.3) without rewriting
+ * it: append, byte for byte and in the order of the merge (by `ts`, ties
+ * broken by `id`), each line of a copy whose `id` the file does not hold.
+ * Lines already in the file never change or move, so the file stays
+ * append-only (8.1), though not sorted as a whole. Copies are left where they
+ * are, since another writer may still be reading them. Lines without an `id`
+ * or a valid `ts` are not carried over, and a copy over the size bound is
+ * skipped.
+ *
+ * Returns how many lines were appended. Throws `file_too_large` and
+ * `not_confirmed` when a line cannot be appended and confirmed.
+ */
+export async function mergeConflictCopies(store: FileStore, sidecar: SidecarRef): Promise<number> {
+  let added = 0;
+  for (const copy of await conflictCopies(store, sidecar)) {
+    const other = await readBounded(store, copy, LIMITS.fileBytes);
+    if (other === null) continue;
+    const main = await readComments(store, sidecar);
+    const have = new Set(physicalLines(main).map(orderedId).filter((id): id is string => id !== null));
+    for (const raw of physicalLines(mergeCopies(main, other))) {
+      const id = orderedId(raw);
+      if (id === null || have.has(id)) continue;
+      if (await appendRaw(store, sidecar.commentsPath, raw)) added++;
+      have.add(id);
+    }
+  }
+  return added;
+}
+
 // ---------------------------------------------------------------------------
 // Stores
 // ---------------------------------------------------------------------------
@@ -966,6 +1132,33 @@ export function memoryStore(files?: Record<string, string>): FileStore & { files
     },
     files() {
       return Object.fromEntries(map);
+    },
+  };
+}
+
+/**
+ * A store that reads one document's text from `current()` instead of
+ * `store`: for a host whose editor holds newer text than the storage, such
+ * as an edit not yet saved. The sidecar lookup reads the document to match
+ * thread tokens (spec 6.3, step 2), and must see the text an edit was planned
+ * against. `null` means the document does not exist. Writes, listings and
+ * every other path still go to `store`.
+ */
+export function withDocument(store: FileStore, docPath: string, current: () => string | null): FileStore {
+  const doc = normalizePath(docPath);
+  const isDoc = (p: string): boolean => normalizePath(p) === doc;
+  return {
+    ...store,
+    async readText(p) {
+      return isDoc(p) ? current() : store.readText(p);
+    },
+    async size(p) {
+      if (!isDoc(p)) return store.size(p);
+      const text = current();
+      return text === null ? null : utf8Length(text);
+    },
+    async isDirectory(p) {
+      return isDoc(p) ? false : store.isDirectory(p);
     },
   };
 }

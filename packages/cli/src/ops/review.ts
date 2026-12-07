@@ -6,31 +6,28 @@
 import {
   AquaMarkError,
   markers,
-  placement,
+  review,
   threads,
   type Actor,
   type FoldResult,
   type FoldedThread,
   type MarkerScan,
+  type Range,
   type SidecarRef,
   type SuggestionKind,
   type ThreadShape,
 } from "@aquamark/core";
-import { clip, findQuote, headingAt } from "./text.js";
+import { findQuote } from "./text.js";
 import {
   UsageError,
   appendLines,
   lookupSidecar,
-  mintThreadToken,
   nowOf,
   readDocument,
   refuseUnsupportedDocument,
-  rollbackDocument,
   toActor,
   treePath,
-  writeDocument,
   type ActorInput,
-  type LineFields,
   type Workspace,
 } from "./workspace.js";
 
@@ -291,61 +288,18 @@ function summarize(doc: string, scanned: MarkerScan, token: string, t: FoldedThr
   };
 }
 
-/** The anchor line's fields for a new thread. */
-function anchorFields(original: string, at: number, quote: string, shape: ThreadShape): LineFields {
-  return {
-    kind: "anchor",
-    quote: clip(markers.strip(quote), threads.LIMITS.quote),
-    heading: clip(headingAt(original, at), threads.LIMITS.heading),
-    shape,
-  };
-}
-
 /**
- * Write the planned document, then the thread's lines. When the lines cannot
- * be written, the document is put back if nobody changed it since.
+ * The environment of core's review actions for this workspace. Conflict
+ * copies are not merged: the command reads `comments.jsonl` alone.
  */
-async function commitThread(
-  ws: Workspace,
-  doc: string,
-  original: string,
-  next: string | null,
-  token: string,
-  actor: Actor,
-  lines: LineFields[],
-): Promise<{ sidecar: SidecarRef; ids: string[] }> {
-  if (next !== null) await writeDocument(ws, doc, original, next);
-  try {
-    const sidecar = await threads.ensureSidecar(ws.store, doc);
-    const ids = await appendLines(ws, sidecar, token, actor, lines);
-    return { sidecar, ids };
-  } catch (err) {
-    if (next !== null) await rollbackDocument(ws, doc, next, original);
-    throw err;
-  }
+function reviewEnv(ws: Workspace): review.ReviewEnv {
+  return { store: ws.store, now: ws.now, random: ws.random, conflictCopies: "ignore" };
 }
 
-interface ThreadContext {
-  doc: string;
-  text: string;
-  sidecar: SidecarRef | null;
-  folded: FoldResult;
-  scanned: MarkerScan;
-  thread: FoldedThread | undefined;
-}
-
-/** Read a document, its sidecar and one thread; refuse when the thread is unknown. */
-async function loadThread(ws: Workspace, docPath: string, token: string): Promise<ThreadContext> {
+/** Read a document for an action: its tree path and text. */
+async function target(ws: Workspace, docPath: string): Promise<review.DocumentTarget> {
   const doc = treePath(docPath);
-  const text = await readDocument(ws, doc);
-  const sidecar = await lookupSidecar(ws, doc);
-  const folded = await foldSidecar(ws, sidecar);
-  const scanned = markers.scan(text);
-  const thread = folded.threads.find((t) => t.token === token);
-  if (!thread && !scanned.tokens.includes(token)) {
-    throw new AquaMarkError("thread_not_found", `no thread with this token in ${doc}`);
-  }
-  return { doc, text, sidecar, folded, scanned, thread };
+  return { path: doc, text: await readDocument(ws, doc) };
 }
 
 // ---------------------------------------------------------------------------
@@ -391,17 +345,7 @@ export async function addComment(ws: Workspace, options: AddCommentOptions): Pro
   refuseUnsupportedDocument(doc);
   const text = await readDocument(ws, doc);
   const range = findQuote(text, options.quote, options.occurrence ?? 1);
-  const sidecar = await lookupSidecar(ws, doc);
-  const folded = await foldSidecar(ws, sidecar);
-  const token = mintThreadToken(ws, text, folded.threads.map((t) => t.token));
-  const placed = placement.addComment(text, range, token);
-  const shape: ThreadShape = placed.range.start === placed.range.end ? "point" : "comment";
-  const quote = placed.text.slice(placed.range.start, placed.range.end);
-  const result = await commitThread(ws, doc, text, placed.text, token, actor, [
-    anchorFields(text, range.start, quote, shape),
-    { kind: "comment", body },
-  ]);
-  return { doc, thread: token, sidecar: result.sidecar.dir, lines: result.ids, documentChanged: true, status: "open", shape };
+  return review.addComment(reviewEnv(ws), { path: doc, text }, actor, range, body);
 }
 
 /**
@@ -415,23 +359,7 @@ export async function replyComment(ws: Workspace, options: ReplyOptions): Promis
   const actor = toActor(options.actor);
   const body = checkBody(options.body, true) as string;
   const token = checkToken(options.thread);
-  const ctx = await loadThread(ws, options.doc, token);
-  if (actor.via !== undefined && ctx.thread) {
-    const now = nowOf(ws);
-    const t = ctx.thread;
-    if (t.comments.some((c) => !threads.mayAnswer(t, c.id, actor, now))) {
-      throw new AquaMarkError("claimed", "another actor holds a live claim on this thread");
-    }
-  }
-  const result = await commitThread(ws, ctx.doc, ctx.text, null, token, actor, [{ kind: "comment", body }]);
-  return {
-    doc: ctx.doc,
-    thread: token,
-    sidecar: result.sidecar.dir,
-    lines: result.ids,
-    documentChanged: false,
-    status: ctx.thread?.status ?? "open",
-  };
+  return review.reply(reviewEnv(ws), await target(ws, options.doc), actor, token, body);
 }
 
 /** An agent's actor for a claim or a release: `via` is required. */
@@ -518,14 +446,8 @@ export async function releaseClaim(ws: Workspace, options: ReleaseOptions): Prom
 async function setStatus(ws: Workspace, options: ThreadOptions, to: "open" | "resolved"): Promise<WriteResult> {
   const actor = toActor(options.actor);
   const token = checkToken(options.thread);
-  const ctx = await loadThread(ws, options.doc, token);
-  const from = ctx.thread?.status ?? "open";
-  if (from === to) {
-    return { doc: ctx.doc, thread: token, sidecar: ctx.sidecar?.dir ?? null, lines: [], documentChanged: false, status: to };
-  }
-  const kind = to === "resolved" ? "resolve" : "reopen";
-  const result = await commitThread(ws, ctx.doc, ctx.text, null, token, actor, [{ kind }]);
-  return { doc: ctx.doc, thread: token, sidecar: result.sidecar.dir, lines: result.ids, documentChanged: false, status: to };
+  const doc = await target(ws, options.doc);
+  return to === "resolved" ? review.resolve(reviewEnv(ws), doc, actor, token) : review.reopen(reviewEnv(ws), doc, actor, token);
 }
 
 /**
@@ -574,7 +496,7 @@ export async function addSuggestion(ws: Workspace, options: AddSuggestionOptions
   if (hasInsert && options.insert === "") throw new UsageError("usage", "--insert is empty");
 
   const text = await readDocument(ws, doc);
-  let range;
+  let range: Range;
   let replacement: string;
   if (hasQuote) {
     range = findQuote(text, options.quote as string, occurrence);
@@ -585,51 +507,14 @@ export async function addSuggestion(ws: Workspace, options: AddSuggestionOptions
     range = { start: at, end: at };
     replacement = options.insert as string;
   }
-  const sidecar = await lookupSidecar(ws, doc);
-  const folded = await foldSidecar(ws, sidecar);
-  const token = mintThreadToken(ws, text, folded.threads.map((t) => t.token));
-  const placed = placement.addSuggestion(text, range, replacement, token);
-  const shaped = markers.shape(placed.text, token);
-  if (!shaped) throw new AquaMarkError("placement_failed", "the suggestion could not be placed");
-  const quote = shaped.kind === "insert" ? shaped.inserted : shaped.deleted;
-  const lines: LineFields[] = [anchorFields(text, range.start, quote, shaped.kind)];
-  if (body !== null) lines.push({ kind: "comment", body });
-  const result = await commitThread(ws, doc, text, placed.text, token, actor, lines);
-  return {
-    doc,
-    thread: token,
-    sidecar: result.sidecar.dir,
-    lines: result.ids,
-    documentChanged: true,
-    status: "open",
-    shape: shaped.kind,
-  };
+  return review.addSuggestion(reviewEnv(ws), { path: doc, text }, actor, range, replacement, body);
 }
 
 async function decide(ws: Workspace, options: ThreadOptions, kind: "accept" | "reject"): Promise<WriteResult> {
   const actor = toActor(options.actor);
   const token = checkToken(options.thread);
-  const ctx = await loadThread(ws, options.doc, token);
-  if (ctx.thread?.decision) throw new AquaMarkError("already_decided", "this suggestion was already decided");
-  const shaped = markers.shape(ctx.text, token);
-  if (!shaped) {
-    if (ctx.scanned.tokens.includes(token)) throw new AquaMarkError("not_a_suggestion", "this thread is not a suggestion");
-    throw new AquaMarkError("detached", "this suggestion's markers are no longer in the document");
-  }
-  const next = kind === "accept" ? markers.accept(ctx.text, token) : markers.reject(ctx.text, token);
-  if (next === null) throw new AquaMarkError("not_a_suggestion", "this thread is not a suggestion");
-  const lines: LineFields[] = [{ kind, shape: shaped.kind }];
-  if ((ctx.thread?.status ?? "open") === "open") lines.push({ kind: "resolve" });
-  const result = await commitThread(ws, ctx.doc, ctx.text, next, token, actor, lines);
-  return {
-    doc: ctx.doc,
-    thread: token,
-    sidecar: result.sidecar.dir,
-    lines: result.ids,
-    documentChanged: true,
-    status: "resolved",
-    shape: shaped.kind,
-  };
+  const doc = await target(ws, options.doc);
+  return kind === "accept" ? review.accept(reviewEnv(ws), doc, actor, token) : review.reject(reviewEnv(ws), doc, actor, token);
 }
 
 /**
