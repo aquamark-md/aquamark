@@ -1,0 +1,49 @@
+{
+  "name": "@aquamark/codemirror",
+  "version": "0.1.0",
+  "description": "An editor extension that makes a Markdown source editor aware of AquaMark markers: hidden markers, styled anchors and suggestions, safe edits, and commands built on @aquamark/core.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aquamark-md/aquamark.git",
+    "directory": "packages/codemirror"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json"
+  },
+  "dependencies": {
+    "@aquamark/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/view": "^6.33.0"
+  },
+  "devDependencies": {
+    "@codemirror/commands": "6.11.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.43.15",
+    "jsdom": "31.0.1"
+  },
+  "sideEffects": false,
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}
