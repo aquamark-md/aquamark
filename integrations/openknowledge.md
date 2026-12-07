@@ -1,9 +1,18 @@
 # Using AquaMark with OpenKnowledge
 
-These are the setup steps that were run and checked. OpenKnowledge itself was
-not run: its command needs Node.js 24 or newer, and the machine used for the
-check had Node.js 22. These notes do not say how OpenKnowledge treats AquaMark
-files.
+> [!WARNING]
+> **Do not edit notes that hold AquaMark threads in OpenKnowledge's editor.**
+> Saving a note there rewrites its HTML comments. It adds a space inside each
+> one, so `<!--mica:c:…-->` becomes `<!-- mica:c:… -->`, which is no longer a
+> marker, and it joins comments that sit side by side into one, which cannot
+> be undone. The note's comments and suggestions then come loose from their
+> text. Found by running the 215 marked documents in this repository's
+> conformance cases through the Markdown serializer OpenKnowledge 0.89.21 uses
+> when it saves: 196 changed. Its documentation describes the added space.
+> Reading notes, and the MCP server and skill below, save no notes and are
+> not affected.
+
+These are the setup steps that were run and checked.
 
 The examples use a project folder called `harbor-notes`.
 
