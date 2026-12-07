@@ -7,7 +7,10 @@
  *   in README.md and INTEGRATIONS.md (the lower-case syntax namespace is part
  *   of the format and is not checked);
  * - each product named in the "Planned" list of INTEGRATIONS.md, only in
- *   INTEGRATIONS.md.
+ *   INTEGRATIONS.md, in pnpm-lock.yaml (where dependency package names
+ *   appear), and in a file whose path, split on "/", has a segment equal to
+ *   that name, ignoring case and a file extension (so a planned integration's
+ *   own folder or note may name it).
  *
  * No such name is written in this file, so the check obeys its own rule.
  */
@@ -34,7 +37,13 @@ if (credit) {
 const integrations = fs.readFileSync("INTEGRATIONS.md", "utf8");
 const planned = /^## Planned\n([\s\S]*?)(?=^#|^To add|(?![\s\S]))/m.exec(integrations)?.[1] ?? "";
 for (const [, name] of planned.matchAll(/^- \*\*([^*]+)\*\*/gm)) {
-  rules.push({ what: "planned integration's name", re: new RegExp(`(?<![\\p{L}\\p{N}_])${escape(name)}(?![\\p{L}\\p{N}_])`, "iu"), allowed: ["INTEGRATIONS.md"] });
+  const own = name.toLowerCase();
+  rules.push({
+    what: "planned integration's name",
+    re: new RegExp(`(?<![\\p{L}\\p{N}_])${escape(name)}(?![\\p{L}\\p{N}_])`, "iu"),
+    allowed: ["INTEGRATIONS.md", "pnpm-lock.yaml"],
+    allowedIn: (file) => file.split("/").some((segment) => segment.replace(/\.[^.]*$/, "").toLowerCase() === own),
+  });
 }
 
 let failed = 0;
@@ -43,7 +52,7 @@ for (const file of repoFiles()) {
   if (!isText(buf)) continue;
   const lines = buf.toString("utf8").split("\n");
   for (const rule of rules) {
-    if (rule.allowed.includes(file)) continue;
+    if (rule.allowed.includes(file) || rule.allowedIn?.(file)) continue;
     lines.forEach((line, i) => {
       if (rule.re.test(line)) {
         console.error(`${file}:${i + 1}: names the ${rule.what}`);
