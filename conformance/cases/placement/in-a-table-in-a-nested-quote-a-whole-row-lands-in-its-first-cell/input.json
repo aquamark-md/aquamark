@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "> Prices for the bakery:\n>\n>> | Plan | Price |\n>> |:---|---:|\n>> | Basic | 4 |\n>> | Full | 9 |\n\nAfter the table.",
+  "select": ">> | Full | 9 |",
+  "point": false,
+  "name": "in a table in a nested quote, a whole row lands in its first cell"
+}

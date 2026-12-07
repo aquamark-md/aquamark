@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "Fill in the Decision column.\n\n> | # | Question | Recommendation | Decision |\n> |---|---|---|---|\n> | 1 | Monthly price | From the sheet: **Standard $2**. | |\n> | 3 | Where it lives | **In code** (`reports/quarterly.py`), pushed. | |\n\nAfter the table.",
+  "select": "quarterly",
+  "point": false,
+  "name": "inside a code span in a quoted table's cell widens to the span, in the cell"
+}

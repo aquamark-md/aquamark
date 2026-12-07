@@ -16,7 +16,8 @@ node --test evals/score.test.mjs                       # the scorer's own tests
 ```
 
 Node 22 does not accept a bare folder after `--test`, so name the test file.
-These tests are not part of the root `pnpm test`.
+The root `pnpm test` runs these tests after the unit tests, so CI runs them
+too; `pnpm test:evals` runs them alone.
 
 ## Tasks
 

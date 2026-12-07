@@ -59,6 +59,9 @@ function snapOutOfMarkers(doc: string, r: Span): Span {
   return { start, end: Math.max(start, end) };
 }
 
+/** A line holding nothing but block quote markers. */
+const BLANK_QUOTE_LINE = /^[ \t]*(?:>[ \t]*)+$/;
+
 function tableAt(tables: Table[], p: number, includeEnd = false): Table | undefined {
   return tables.find((t) => t.start <= p && (includeEnd ? p <= t.end : p < t.end));
 }
@@ -133,8 +136,15 @@ function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
   } else if (!point) {
     const tEnd = s.tables.find((t) => t.start > start && t.start <= end && end < t.end);
     if (tEnd) {
+      // Back off whitespace, and blank lines inside a block quote: a range
+      // never ends just after a line's quote markers.
       end = tEnd.start;
-      while (end > start && /\s/.test(doc[end - 1] as string)) end--;
+      for (;;) {
+        while (end > start && /\s/.test(doc[end - 1] as string)) end--;
+        const ls = Math.max(lineStartOf(doc, end), start);
+        if (ls < end && BLANK_QUOTE_LINE.test(doc.slice(ls, end))) end = ls;
+        else break;
+      }
     }
   }
 

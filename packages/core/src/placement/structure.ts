@@ -183,9 +183,10 @@ function trimRange(text: string, start: number, end: number): { contentStart: nu
   return { contentStart: s, contentEnd: e };
 }
 
-function rowCells(text: string, ln: Line): Cell[] {
-  let s = ln.start;
-  let e = ln.end;
+/** The cells of a row whose text, after any block quote markers, runs from `from` to `to`. */
+function rowCells(text: string, from: number, to: number): Cell[] {
+  let s = from;
+  let e = to;
   while (s < e && (text[s] === " " || text[s] === "\t")) s++;
   while (e > s && (text[e - 1] === " " || text[e - 1] === "\t")) e--;
   const ps = pipes(text, s, e);
@@ -205,23 +206,40 @@ function rowCells(text: string, ln: Line): Cell[] {
 const DELIMITER_ROW = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/;
 const BLOCK_START = /^ {0,3}(?:>|#{1,6}(?:[ \t]|$)|`{3,}|~{3,}|(?:[-*_][ \t]*){3,}$)/;
 
-function isBlank(text: string, ln: Line): boolean {
-  return /^[ \t]*$/.test(text.slice(ln.start, ln.end));
+/** Block quote markers at the start of a line, with the one space each may take. */
+const QUOTE_PREFIX = /^(?:[ \t]{0,3}>[ \t]?)*/;
+
+/** A line inside its block quotes: how deep they nest, and where its own text starts. */
+interface Quoted {
+  depth: number;
+  from: number;
 }
 
-/** Tables (GFM): a header row, a delimiter row with as many cells, then body rows. */
+function quoted(text: string, ln: Line): Quoted {
+  const prefix = QUOTE_PREFIX.exec(text.slice(ln.start, ln.end))?.[0] ?? "";
+  return { depth: quoteDepth(prefix), from: ln.start + prefix.length };
+}
+
+/**
+ * Tables (GFM): a header row, a delimiter row with as many cells, then body
+ * rows. A table may sit inside block quotes: every row then carries the same
+ * number of quote markers, and the cells are found in the text after them.
+ */
 export function findTables(text: string, lines: Line[], skip: (lineIndex: number) => boolean): Table[] {
   const out: Table[] = [];
   for (let i = 0; i + 1 < lines.length; i++) {
     if (skip(i) || skip(i + 1)) continue;
     const head = lines[i] as Line;
     const delim = lines[i + 1] as Line;
-    const delimText = text.slice(delim.start, delim.end);
+    const hq = quoted(text, head);
+    const dq = quoted(text, delim);
+    if (hq.depth !== dq.depth) continue;
+    const delimText = text.slice(dq.from, delim.end);
     if (!delimText.includes("|") || !DELIMITER_ROW.test(delimText)) continue;
-    const headText = text.slice(head.start, head.end);
-    if (isBlank(text, head) || BLOCK_START.test(headText) || pipes(text, head.start, head.end).length === 0) continue;
-    const headCells = rowCells(text, head);
-    const delimCells = rowCells(text, delim);
+    const headText = text.slice(hq.from, head.end);
+    if (/^[ \t]*$/.test(headText) || BLOCK_START.test(headText) || pipes(text, hq.from, head.end).length === 0) continue;
+    const headCells = rowCells(text, hq.from, head.end);
+    const delimCells = rowCells(text, dq.from, delim.end);
     if (headCells.length !== delimCells.length) continue;
     const rows: Row[] = [
       { start: head.start, end: head.end, delimiter: false, cells: headCells },
@@ -230,8 +248,11 @@ export function findTables(text: string, lines: Line[], skip: (lineIndex: number
     let j = i + 2;
     for (; j < lines.length; j++) {
       const ln = lines[j] as Line;
-      if (skip(j) || isBlank(text, ln) || BLOCK_START.test(text.slice(ln.start, ln.end))) break;
-      rows.push({ start: ln.start, end: ln.end, delimiter: false, cells: rowCells(text, ln) });
+      if (skip(j)) break;
+      const q = quoted(text, ln);
+      const body = text.slice(q.from, ln.end);
+      if (q.depth !== hq.depth || /^[ \t]*$/.test(body) || BLOCK_START.test(body)) break;
+      rows.push({ start: ln.start, end: ln.end, delimiter: false, cells: rowCells(text, q.from, ln.end) });
     }
     out.push({ start: head.start, end: (rows[rows.length - 1] as Row).end, rows });
     i = j - 1;

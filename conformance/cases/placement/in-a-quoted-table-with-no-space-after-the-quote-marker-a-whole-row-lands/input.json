@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "Who looks after what.\n\n>| Item | Owner |\n>|---|---|\n>| Oven | Mara Quell |\n>| Till | Ines Brask |\n\nAfter the table.",
+  "select": ">| Till | Ines Brask |",
+  "point": false,
+  "name": "in a quoted table with no space after the quote marker, a whole row lands in its first cell"
+}

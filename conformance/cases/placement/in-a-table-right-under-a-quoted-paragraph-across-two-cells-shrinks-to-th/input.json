@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "> The rota for the week.\n> | Day | Shift |\n> |---|---|\n> | Mon | Early |\n> | Tue | Late |\n\nThat is all.",
+  "select": "Mon | Early",
+  "point": false,
+  "name": "in a table right under a quoted paragraph, across two cells shrinks to the first"
+}

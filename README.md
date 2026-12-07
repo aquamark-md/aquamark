@@ -119,7 +119,7 @@ server.
 - **Placement edge cases.** An insertion can put a marker at the start of a
   paragraph's continuation line, and a comment on the very first characters
   of a document leaves its marker opening the line; either can change how the
-  document renders. Tables inside block quotes are not detected.
+  document renders.
 - **No claim command.** The tools respect claims (spec 8.4, experimental),
   but neither the command nor the server writes one.
 - **Time zones** in recipes are checked against the runtime's own time zone

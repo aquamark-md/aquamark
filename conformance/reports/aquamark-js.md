@@ -9,11 +9,11 @@ Implementation command: `node packages/core/dist/conformance/adapter.js --batch`
 | markdown-extensions | 15 | 15 | 0 | 0 | 0 |
 | markers | 16 | 16 | 0 | 0 | 0 |
 | math-delimiters | 79 | 79 | 0 | 0 | 0 |
-| placement | 45 | 45 | 0 | 0 | 0 |
+| placement | 61 | 61 | 0 | 0 | 0 |
 | recipe-blocks | 12 | 12 | 0 | 0 | 0 |
 | recipe-runs | 60 | 60 | 0 | 0 | 0 |
 | recipe-schedules | 46 | 46 | 0 | 0 | 0 |
 | sidecar | 45 | 45 | 0 | 0 | 0 |
 | table-breaks | 28 | 28 | 0 | 0 | 0 |
 | threads | 149 | 149 | 0 | 0 | 0 |
-| **total** | 577 | 577 | 0 | 0 | 0 |
+| **total** | 593 | 593 | 0 | 0 | 0 |
