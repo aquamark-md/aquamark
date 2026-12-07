@@ -120,7 +120,8 @@ server.
 - **Placement** (spec 5): comment anchors and suggestions that respect tables,
   code spans, code fences, math, front matter, HTML and component tags and
   whole tokens, or refuse with a reason, and a guard before a marker that opens
-  a line.
+  a line. Markers stay after a line's opening syntax: a heading's `#`, a
+  quote's `>`, a list marker or a task box.
 - **Threads and sidecars** (spec 6 to 8): folding, every line kind, the
   bounds, sidecar lookup including re-linking by token and the ambiguous case,
   append with read-back, conflict-copy merge, claims in which the earliest
@@ -194,6 +195,15 @@ server.
 - **Renderers that do not pass raw HTML through** either show every marker
   as text or, if they leave raw HTML out, drop the text of a line a marker
   opens.
+- **A suggestion that changes a line's opening syntax shows wrongly while
+  pending.** A suggestion that keeps a line's syntax, such as `# Launch week`
+  to `# Launch day`, suggests only the text after the `#`. One that changes
+  the syntax itself, such as a heading's level, a list marker, or adding or
+  removing a whole block, is written as given, with its markers before the
+  syntax (spec 5, rule 11). Until it is accepted or rejected, a renderer that
+  does not know AquaMark shows that line as other text: `# Launch week` to
+  `## Launch week` shows as one paragraph, `# Launch week## Launch week`.
+  Accepting or rejecting it gives the right heading.
 - **Markdown only.** Markers are HTML comments, which files whose names end
   in `.mdx` do not accept. The tools refuse to write markers into such a
   file, and `check` reports any marker found in one.

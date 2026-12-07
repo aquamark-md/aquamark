@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Run the setup.\n\n```sh\nbake --all\n```\n",
+  "select": "setup.\n\n```",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range ending on an opening fence line ends before the fence"
+}

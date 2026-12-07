@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> ## Venue\n> The hall holds 200.\n",
+  "select": "> ## Venue",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a heading in a quote selected from the quote marker"
+}

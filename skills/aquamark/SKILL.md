@@ -198,7 +198,13 @@ because it adds guards to other people's markers too.
   `comments.jsonl`.
 - **Markdown only.** Do not comment or suggest in a file whose name ends in
   `.mdx`: the tools refuse with `unsupported_document`. Front matter and the
-  inside of tags are off limits too; the tools refuse or move the range.
+  inside of tags are off limits too; the tools refuse or move the range. So is
+  a line's opening syntax (a heading's `#`, a quote's `>`, a list marker): the
+  tools move a quote that starts there to the line's text. To change a
+  heading's or item's text, give old and new text with the same opening
+  syntax, or quote only the text. An edit that changes the syntax itself, such
+  as a heading's level, shows the line wrongly until it is accepted or
+  rejected: tell the person.
 - **Change nothing else.** Touch only the document and sidecar the person
   named. Do not reformat the document.
 - **Use `--json`** when you read, and act on the parsed result rather than on

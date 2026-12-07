@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "# Launch week\n",
+  "select": "# Launch week",
+  "point": false,
+  "with": "## Launch week",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion that changes a heading s level is written as given"
+}

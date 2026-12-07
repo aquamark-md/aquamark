@@ -16,11 +16,13 @@ import {
   inlineTokens,
   isContainerPrefix,
   lineStartOf,
+  lineSyntax,
   markerRanges,
   mathRegions,
   tagLength,
   type Cell,
   type InlineToken,
+  type LineSyntax,
   type MathRegion,
   type Structure,
   type Table,
@@ -120,6 +122,139 @@ function anchorBarriers(s: Structure): [number, number, number, number][] {
   return out;
 }
 
+
+// ---------------------------------------------------------------------------
+// Rule 11: a line's opening syntax
+// ---------------------------------------------------------------------------
+
+/** The index of the line that holds offset `p`. */
+function lineIndexAt(lines: LineSyntax[], p: number): number {
+  let lo = 0;
+  let hi = lines.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if ((lines[mid] as LineSyntax).start <= p) lo = mid;
+    else hi = mid - 1;
+  }
+  return lo;
+}
+
+/** A line with content: more than white space after its opening syntax, and not a whole line. */
+function hasContent(l: LineSyntax): boolean {
+  return !l.whole && l.contentEnd > l.contentStart;
+}
+
+/** The end of the content of the nearest line before line `i` that has content, or null. Never in front matter. */
+function contentEndBefore(s: Structure, lines: LineSyntax[], i: number): number | null {
+  for (let j = i - 1; j >= 0; j--) {
+    const l = lines[j] as LineSyntax;
+    if (inFrontMatter(s.frontMatter, l.start)) return null;
+    if (hasContent(l)) return l.contentEnd;
+  }
+  return null;
+}
+
+/** The start of the content of the nearest line after line `i` that has content, or null. */
+function contentStartAfter(lines: LineSyntax[], i: number): number | null {
+  for (let j = i + 1; j < lines.length; j++) {
+    const l = lines[j] as LineSyntax;
+    if (hasContent(l)) return l.contentStart;
+  }
+  return null;
+}
+
+/** True when `p` lies on a line's opening syntax: from the line's start to just before its content. */
+function onOpeningSyntax(l: LineSyntax, p: number): boolean {
+  return !l.other && !l.whole && l.contentStart > l.start && p < l.contentStart;
+}
+
+/** True when `p` lies after a heading's content, on its closing sequence or the white space before it. */
+function onClosingSequence(l: LineSyntax, p: number): boolean {
+  return !l.other && l.closingAt !== undefined && p > l.closingAt;
+}
+
+/**
+ * Spec 5, rule 11, for a comment: no marker before or inside a line's
+ * opening syntax, and none in a heading's closing sequence, a setext
+ * underline, a thematic break or a fence line. A start moves forward to the
+ * content, an end back to the end of the content of the line before, and a
+ * point to the start of the content. A range whose end then comes before its
+ * start becomes a point at its original start.
+ */
+function settleOpeningSyntax(s: Structure, lines: LineSyntax[], r: Span, point: boolean): Span {
+  const movePoint = (p: number): number => {
+    const i = lineIndexAt(lines, p);
+    const l = lines[i] as LineSyntax;
+    if (l.whole && !l.other) return contentEndBefore(s, lines, i) ?? contentStartAfter(lines, i) ?? p;
+    if (onClosingSequence(l, p)) return l.closingAt as number;
+    if (onOpeningSyntax(l, p)) return l.contentStart;
+    return p;
+  };
+  const moveStart = (p: number): number | null => {
+    const i = lineIndexAt(lines, p);
+    const l = lines[i] as LineSyntax;
+    if ((l.whole && !l.other) || onClosingSequence(l, p)) return contentStartAfter(lines, i);
+    if (onOpeningSyntax(l, p)) return hasContent(l) ? l.contentStart : contentStartAfter(lines, i);
+    return p;
+  };
+  const moveEnd = (p: number): number | null => {
+    const i = lineIndexAt(lines, p);
+    const l = lines[i] as LineSyntax;
+    if (l.whole && !l.other) return contentEndBefore(s, lines, i);
+    if (onClosingSequence(l, p)) return l.closingAt as number;
+    if (onOpeningSyntax(l, p)) return contentEndBefore(s, lines, i);
+    return p;
+  };
+  if (point) {
+    const p = movePoint(r.start);
+    return { start: p, end: p };
+  }
+  const start = moveStart(r.start);
+  const end = moveEnd(r.end);
+  if (start === null || end === null || end < start) {
+    const p = movePoint(r.start);
+    return { start: p, end: p };
+  }
+  return { start, end };
+}
+
+/**
+ * Spec 5, rule 11, for a suggestion: where the old and the new text open
+ * with the same syntax, that syntax stays outside the markers and only the
+ * content is suggested. Likewise at the end, for the line break and opening
+ * syntax of the line the range ends in, and for a heading's closing
+ * sequence. Any other edit is returned as given.
+ */
+function shareOpeningSyntax(s: Structure, lines: LineSyntax[], r: Span, replacement: string): { range: Span; replacement: string } {
+  const doc = s.text;
+  let { start, end } = r;
+  let text = replacement;
+  const ai = lineIndexAt(lines, start);
+  const a = lines[ai] as LineSyntax;
+  if (onOpeningSyntax(a, start)) {
+    const to = hasContent(a) ? a.contentStart : contentStartAfter(lines, ai);
+    if (to !== null && end >= to && text.startsWith(doc.slice(start, to))) {
+      text = text.slice(to - start);
+      start = to;
+    }
+  }
+  const bi = lineIndexAt(lines, end);
+  const b = lines[bi] as LineSyntax;
+  if (end > start) {
+    // An end right after a line's opening syntax counts too: the text before it is still only syntax.
+    const atSyntax = onOpeningSyntax(b, end) || (end === b.contentStart && onOpeningSyntax(b, b.start));
+    const to = atSyntax ? contentEndBefore(s, lines, bi) : onClosingSequence(b, end) ? (b.closingAt as number) : null;
+    if (to !== null && to >= start) {
+      const tail = doc.slice(to, end);
+      if (tail !== "" && text.length >= tail.length && text.endsWith(tail)) {
+        text = text.slice(0, text.length - tail.length);
+        end = to;
+      }
+    }
+  }
+  return { range: { start, end }, replacement: text };
+}
+
 // ---------------------------------------------------------------------------
 // Range functions
 // ---------------------------------------------------------------------------
@@ -127,7 +262,7 @@ function anchorBarriers(s: Structure): [number, number, number, number][] {
 function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
   const doc = s.text;
   let { start, end } = snapOutOfMarkers(doc, clampRange(doc, range));
-  const point = start === end;
+  let point = start === end;
 
   // Rule 9: a range from front matter into the body starts at the body's
   // start. Any other range in front matter is left as it is; addComment
@@ -137,6 +272,10 @@ function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
     if (point || end <= fm.bodyStart) return { start, end };
     start = fm.bodyStart;
   }
+
+  // Rule 11: never before or inside a line's opening syntax.
+  ({ start, end } = settleOpeningSyntax(s, lineSyntax(s, math), { start, end }, point));
+  point = start === end;
 
   // Rule 1: tables.
   const tStart = tableAt(s.tables, start);
@@ -193,11 +332,17 @@ function anchorRangeIn(s: Structure, math: MathRegion[], range: Range): Span {
 }
 
 /**
- * Adjust a selection for a comment anchor (spec 5, rules 1 to 4, 9 and 10):
+ * Adjust a selection for a comment anchor (spec 5, rules 1 to 4 and 9 to 11):
  *
  * - a range that starts in front matter and ends after the body's start
  *   starts at the body's start; any other range there is returned unchanged,
  *   and `addComment` refuses it;
+ * - never before or inside a line's opening syntax (indentation, quote and
+ *   list markers, a task box, a heading's `#` run): a start there moves to the
+ *   line's content, an end back to the end of the content of the line before,
+ *   a point to the start of the content; a heading's closing sequence, a
+ *   setext underline, a thematic break and a fence line are never wrapped in
+ *   part; a range left with its end before its start becomes a point;
  * - never inside a table's structure: a range that crosses cells shrinks to
  *   the cell it starts in, and a range from outside a table ends before it;
  * - a range that would cut an inline code span grows to cover the whole span;
@@ -519,7 +664,9 @@ function refuseTables(s: Structure, w: Span, inserted: string): void {
 
 /**
  * Write a suggestion that replaces the text in `range` with `replacement`,
- * after `suggestionRange`. An empty range with text is an insertion; a
+ * after `suggestionRange`. Opening syntax that the old and new text share at
+ * either end stays outside the markers (spec 5, rule 11); an edit that
+ * changes a line's opening syntax is written as given. An empty range with text is an insertion; a
  * non-empty range with empty `replacement` is a deletion; otherwise a
  * replacement: an `s-` pair immediately followed by an `s+` pair with the same
  * token (spec 4.3). When widening takes in a whole token, the inserted text
@@ -551,9 +698,12 @@ export function addSuggestion(doc: string, range: Range, replacement: string, to
   }
   const s = analyse(doc);
   const math = mathRegions(s);
-  const r = snapOutOfMarkers(doc, range);
   // Spec 5, rule 9: a suggestion that starts in front matter is refused, never moved.
-  refuseFrontMatter(s, r.start);
+  refuseFrontMatter(s, snapOutOfMarkers(doc, range).start);
+  // Rule 11: opening syntax the old and new text share stays outside the markers.
+  const shared = shareOpeningSyntax(s, lineSyntax(s, math), snapOutOfMarkers(doc, range), replacement);
+  const r = shared.range;
+  replacement = shared.replacement;
   const w = suggestionRangeIn(s, math, r);
 
   for (const reg of suggestionRegions(doc)) {

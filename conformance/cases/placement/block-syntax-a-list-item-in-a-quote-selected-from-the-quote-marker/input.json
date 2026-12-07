@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> - Bread\n> - Rolls\n",
+  "select": "> - Rolls",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a list item in a quote selected from the quote marker"
+}

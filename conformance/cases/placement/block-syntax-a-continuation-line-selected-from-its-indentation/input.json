@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "- Bread\n  with seeds\n",
+  "select": "  with seeds",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a continuation line selected from its indentation"
+}

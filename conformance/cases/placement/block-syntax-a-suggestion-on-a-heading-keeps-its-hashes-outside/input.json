@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "# Launch week\n",
+  "select": "# Launch week",
+  "point": false,
+  "with": "# Launch day",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion on a heading keeps its hashes outside"
+}

@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "- Bread\n- Rolls with seeds\n",
+  "select": "- Rolls with seeds",
+  "point": false,
+  "with": "- Rolls with poppy seeds",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion on a bullet item keeps its marker outside"
+}

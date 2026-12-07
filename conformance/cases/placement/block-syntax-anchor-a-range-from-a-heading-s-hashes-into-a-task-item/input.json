@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "# Launch week\n\n- [ ] Order flour\n",
+  "select": "# Launch week\n\n- [ ] Order",
+  "point": false,
+  "name": "block syntax anchor a range from a heading s hashes into a task item"
+}

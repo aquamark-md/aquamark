@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "- Bread\n  - Rolls with seeds\n",
+  "select": "  - Rolls",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a nested list item selected from its indentation"
+}

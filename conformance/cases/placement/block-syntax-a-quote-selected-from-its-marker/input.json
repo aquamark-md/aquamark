@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Intro.\n\n> Orders close at noon.\n> Late orders ship on Monday.\n",
+  "select": "> Orders close at noon.",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a quote selected from its marker"
+}

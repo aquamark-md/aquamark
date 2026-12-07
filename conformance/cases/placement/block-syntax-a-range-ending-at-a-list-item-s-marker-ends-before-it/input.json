@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Orders close at noon.\n\n- Bread\n",
+  "select": "close at noon.\n\n",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range ending at a list item s marker ends before it"
+}

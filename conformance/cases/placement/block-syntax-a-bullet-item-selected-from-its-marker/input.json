@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "- Bread\n- Rolls with seeds\n",
+  "select": "- Rolls with seeds",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a bullet item selected from its marker"
+}

@@ -723,6 +723,123 @@ export function analyse(text: string): Structure {
   return { text, frontMatter, lines, fences, tables, inlineBlocks };
 }
 
+/**
+ * One line as spec 5, rule 11 reads it: where its opening syntax ends and its
+ * content starts and ends. Offsets are raw document offsets.
+ */
+export interface LineSyntax {
+  start: number;
+  /** End of the line, line ending excluded. */
+  end: number;
+  /** The end of the line's opening syntax: its content's first character. Equal to `start` when it has none. */
+  contentStart: number;
+  /**
+   * The end of its content: trailing white space left out, and for a heading
+   * with a closing sequence, everything from the white space before that
+   * sequence. Equal to `contentStart` when it has no content.
+   */
+  contentEnd: number;
+  /** A setext underline, a thematic break or a fence line: never wrapped in part. */
+  whole: boolean;
+  /** Front matter, a fenced block's content, a table row or display math: left to rules 9, 3, 1 and 4. */
+  other: boolean;
+  /** For a heading with a closing sequence: where its content ends, before the white space ahead of the sequence. */
+  closingAt?: number;
+}
+
+/** One container marker: a block quote marker, or a list marker and the white space after it. */
+const CONTAINER = /^(?:>|(?:[-*+]|\d{1,9}[.)])(?=[ \t]|$))[ \t]*/;
+const TASK_BOX = /^\[[ xX]\][ \t]+(?=\S)/;
+const ATX_OPENER = /^#{1,6}(?:[ \t]+|$)/;
+const THEMATIC_BREAK = /^[ \t]*(?:(?:\*[ \t]*){3,}|(?:-[ \t]*){3,}|(?:_[ \t]*){3,})$/;
+const SETEXT_UNDERLINE = /^[ \t]*(?:=+|-+)[ \t]*$/;
+const CLOSING_SEQUENCE = /[ \t]+#+[ \t]*$/;
+
+/**
+ * The opening syntax of a line's text (spec 5, rule 11): indentation, block
+ * quote markers, list markers, a task box right after a list marker, and a
+ * heading's run of `#`, each with the white space after it. Read from the
+ * line alone. Returns its length, whether it ends with a heading's `#` run,
+ * and whether what follows it is a thematic break.
+ */
+export function openingSyntax(line: string): { length: number; heading: boolean; thematic: boolean } {
+  let i = /^[ \t]*/.exec(line)?.[0].length ?? 0;
+  let afterList = false;
+  for (;;) {
+    const rest = line.slice(i);
+    if (THEMATIC_BREAK.test(rest)) return { length: i, heading: false, thematic: true };
+    const m = CONTAINER.exec(rest);
+    if (!m) break;
+    afterList = m[0][0] !== ">";
+    i += m[0].length;
+  }
+  const rest = line.slice(i);
+  if (afterList) {
+    const box = TASK_BOX.exec(rest);
+    if (box) return { length: i + box[0].length, heading: false, thematic: false };
+  }
+  const h = ATX_OPENER.exec(rest);
+  if (h) return { length: i + h[0].length, heading: true, thematic: false };
+  return { length: i, heading: false, thematic: false };
+}
+
+/** Every line of the document as spec 5, rule 11 reads it. */
+export function lineSyntax(s: Structure, math: MathRegion[]): LineSyntax[] {
+  const { text, lines } = s;
+  const fenceLines = new Set<number>();
+  for (const f of s.fences) {
+    fenceLines.add(f.start);
+    if (f.closed) fenceLines.add(lineStartOf(text, f.end));
+  }
+  const rowStarts = new Set<number>();
+  for (const t of s.tables) for (const r of t.rows) rowStarts.add(r.start);
+  const displays = math.filter((m) => m.kind === "display");
+  const out: LineSyntax[] = [];
+  // Whether the line before holds paragraph text, which a setext underline may follow.
+  let paragraphBefore = false;
+  for (const ln of lines) {
+    const line = text.slice(ln.start, ln.end);
+    const trimmedEnd = ln.start + line.replace(/\s+$/, "").length;
+    const base = { start: ln.start, end: ln.end, contentStart: ln.start, contentEnd: trimmedEnd, whole: false, other: false };
+    const afterParagraph = paragraphBefore;
+    paragraphBefore = false;
+    const other =
+      inFrontMatter(s.frontMatter, ln.start) ||
+      rowStarts.has(ln.start) ||
+      displays.some((m) => m.extentStart <= ln.start && ln.start <= m.end) ||
+      (!fenceLines.has(ln.start) && s.fences.some((f) => f.start <= ln.start && ln.start <= f.end));
+    if (other) {
+      out.push({ ...base, other: true });
+      continue;
+    }
+    if (fenceLines.has(ln.start)) {
+      out.push({ ...base, whole: true });
+      continue;
+    }
+    const open = openingSyntax(line);
+    const quoted = /^(?:[ \t]*>[ \t]?)*/.exec(line)?.[0].length ?? 0;
+    if (open.thematic || (afterParagraph && SETEXT_UNDERLINE.test(line.slice(quoted)))) {
+      out.push({ ...base, whole: true });
+      continue;
+    }
+    const contentStart = ln.start + open.length;
+    let contentEnd = Math.max(contentStart, trimmedEnd);
+    let closingAt: number | undefined;
+    if (open.heading) {
+      const content = text.slice(contentStart, ln.end);
+      if (/^#+[ \t]*$/.test(content)) closingAt = contentStart;
+      else {
+        const c = CLOSING_SEQUENCE.exec(content);
+        if (c) closingAt = contentStart + c.index;
+      }
+      if (closingAt !== undefined) contentEnd = closingAt;
+    }
+    paragraphBefore = !open.heading && contentEnd > contentStart;
+    out.push({ ...base, contentStart, contentEnd, ...(closingAt !== undefined ? { closingAt } : {}) });
+  }
+  return out;
+}
+
 /** Inline tokens of the whole document, in its inline blocks only. */
 export function documentTokens(s: Structure, links: boolean): InlineToken[] {
   const out: InlineToken[] = [];

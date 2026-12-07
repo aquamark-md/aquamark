@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "## Venue ##\n\nThe hall holds 200.\n",
+  "select": "Venue ##",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range ending on a closing sequence ends before it"
+}

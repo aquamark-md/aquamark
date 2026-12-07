@@ -50,6 +50,7 @@ text together; say so before anyone publishes.
 - inside an inline code span or a fenced code block's content, whatever its info string (wrap the whole block instead; a `math` fence's content is the exception);
 - so that it cuts a link, image, URL, HTML comment or tag: suggest replacing the whole token;
 - inside a tag such as `<Callout type="tip">`, attribute values included: take the whole tag; text between an opening and a closing tag is fine. A tag may run over several lines; in a block quote, read each of its lines after the `>` markers, which are never part of it. A tag whose closing `>` is missing before its paragraph ends is unclosed: no marker from just after its `<` to the end of that paragraph (`inside_tag`);
+- before or inside a line's opening syntax: its indentation, `>` quote markers, a list marker, a task box such as `[ ]`, or a heading's `#` run, each with the space after it. A selection that starts there starts at the line's text; one that ends there ends at the end of the text on the line before. A heading's closing `#` run, a setext underline, a thematic break and a fence line are never wrapped in part;
 - in front matter, the block between a first line `---` and the next `---` line: a comment that starts there starts at the body instead, and anything else there is refused (`inside_front_matter`);
 - inside another person's suggestion: suggestions never nest.
 
@@ -61,8 +62,11 @@ If you cannot place a marker under these rules, refuse and say why.
 markers and a list marker stand before it on its line) and text follows it on
 that line, write the guard `&#8288;` immediately before it; otherwise a
 renderer that does not know AquaMark shows that line unformatted and splits
-its paragraph. A marker alone on its line, or inside a line, gets no guard.
-Leave the marker where the selection starts; never move it to another line.
+its paragraph. A marker alone on its line, or inside a line, gets no guard;
+neither does one after a heading's `#` run or a task box, whose text is inline.
+Leave the marker where the selection starts, after the line's opening syntax;
+never move it to another line. A suggestion whose old and new text open with
+the same syntax (`# Old` to `# New`) suggests only the text after it.
 Read `&#8288;`, or the raw character U+2060, just before a marker as part of
 that marker: it goes when the marker goes, and it is never part of the
 anchored, old or new text. Add or remove a guard only for a marker you are

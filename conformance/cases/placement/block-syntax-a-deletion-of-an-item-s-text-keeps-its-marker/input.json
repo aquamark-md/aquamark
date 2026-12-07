@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "- Bread\n- Rolls\n",
+  "select": "- Rolls",
+  "point": false,
+  "with": "- ",
+  "token": "B1ockTok3n",
+  "name": "block syntax a deletion of an item s text keeps its marker"
+}

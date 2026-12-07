@@ -1,0 +1,6 @@
+{
+  "area": "placement",
+  "op": "guards",
+  "doc": "# <!--mica:c:B1ockTok3n-->Launch<!--/mica:c:B1ockTok3n--> week\n\n- [ ] <!--mica:s-:B1ockTok3n-->Order<!--/mica:s:B1ockTok3n--> flour\n- &#8288;<!--mica:s+:B1ockTok3n-->Fresh <!--/mica:s:B1ockTok3n-->rolls\n\n> <!--mica:c:B1ockTok3n-->Late<!--/mica:c:B1ockTok3n--> orders ship.\n",
+  "name": "block syntax guards are needed after a quote marker but not after hashes or a task box"
+}

@@ -234,3 +234,48 @@ describe("stale documents (spec 8.5)", () => {
     expect(await store.readText("a.md")).toBe(doc.replace("May", "June"));
   });
 });
+
+describe("comments add on a line's opening syntax (spec 5, rule 11)", () => {
+  const BLOCKS =
+    "# Launch week\n\n> Orders close at noon.\n>\n> > Rolls sell out by nine.\n\n- Bread\n  - Rolls with seeds\n1. Mix the dough.\n\n- [ ] Order flour\n";
+  const G = "&#8288;";
+  const cases: [string, string, (t: string) => string][] = [
+    ["# Launch week", "Launch week", (t) => `# <!--mica:c:${t}-->Launch week<!--/mica:c:${t}-->`],
+    ["> Orders close", "Orders close", (t) => `> ${G}<!--mica:c:${t}-->Orders close<!--/mica:c:${t}-->`],
+    ["> > Rolls sell out", "Rolls sell out", (t) => `> > ${G}<!--mica:c:${t}-->Rolls sell out<!--/mica:c:${t}-->`],
+    ["- Bread", "Bread", (t) => `- ${G}<!--mica:c:${t}-->Bread<!--/mica:c:${t}-->`],
+    ["  - Rolls with seeds", "Rolls with seeds", (t) => `  - ${G}<!--mica:c:${t}-->Rolls with seeds<!--/mica:c:${t}-->`],
+    ["1. Mix", "Mix", (t) => `1. ${G}<!--mica:c:${t}-->Mix<!--/mica:c:${t}-->`],
+    ["- [ ] Order flour", "Order flour", (t) => `- [ ] <!--mica:c:${t}-->Order flour<!--/mica:c:${t}-->`],
+  ];
+  for (const [quote, inner, written] of cases) {
+    it(`keeps the syntax of "${quote}" outside its markers and records "${inner}"`, async () => {
+      sb = sandbox({ "notes/Launch.md": BLOCKS });
+      const r = await run(sb, ["comments", "add", "notes/Launch.md", "--quote", quote, "--body", "Check this.", "--actor", "Ines Okafor"]);
+      expect(r.code, r.stderr).toBe(0);
+      const t = r.stdout.trim();
+      expect(sb.read("notes/Launch.md")).toBe(BLOCKS.replace(quote, written(t)));
+      expect(threadLines(sb)[0]).toMatchObject({ kind: "anchor", quote: inner, shape: "comment" });
+      const repaired = await run(sb, ["repair", "notes/Launch.md", "--actor", "Ines Okafor", "--json"]);
+      expect(JSON.parse(repaired.stdout)).toMatchObject({ guardsAdded: 0, documentChanged: false });
+    });
+  }
+
+  it("ends a range across two blocks at the end of the content before the next line's syntax", async () => {
+    sb = sandbox({ "notes/Launch.md": BLOCKS });
+    const r = await run(sb, ["comments", "add", "notes/Launch.md", "--quote", "# Launch week\n\n>", "--body", "Both?", "--actor", "Ines Okafor"]);
+    expect(r.code, r.stderr).toBe(0);
+    const t = r.stdout.trim();
+    expect(sb.read("notes/Launch.md")).toBe(BLOCKS.replace("# Launch week", `# <!--mica:c:${t}-->Launch week<!--/mica:c:${t}-->`));
+    expect(threadLines(sb)[0]).toMatchObject({ quote: "Launch week", shape: "comment" });
+  });
+
+  it("writes a point comment for a quote of nothing but a list marker", async () => {
+    sb = sandbox({ "notes/Launch.md": BLOCKS });
+    const r = await run(sb, ["comments", "add", "notes/Launch.md", "--quote", "- ", "--body", "Add one here?", "--actor", "Ines Okafor", "--json"]);
+    expect(r.code, r.stderr).toBe(0);
+    const out = JSON.parse(r.stdout) as ops.WriteResult;
+    expect(out.shape).toBe("point");
+    expect(sb.read("notes/Launch.md")).toBe(BLOCKS.replace("- Bread", `- ${G}<!--mica:c:${out.thread}--><!--/mica:c:${out.thread}-->Bread`));
+  });
+});

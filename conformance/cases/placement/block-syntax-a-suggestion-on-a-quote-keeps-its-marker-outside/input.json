@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "> Orders close at noon.\n",
+  "select": "> Orders close at noon.",
+  "point": false,
+  "with": "> Orders close at one.",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion on a quote keeps its marker outside"
+}

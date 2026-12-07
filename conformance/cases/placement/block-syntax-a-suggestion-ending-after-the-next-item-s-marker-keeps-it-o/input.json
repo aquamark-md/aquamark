@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "- Bread\n- Rolls\n",
+  "select": "Bread\n- ",
+  "point": false,
+  "with": "Buns\n- ",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion ending after the next item s marker keeps it outside"
+}

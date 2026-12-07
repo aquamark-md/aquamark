@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "- [ ] Order flour\n",
+  "select": "- [ ] Order flour",
+  "point": false,
+  "with": "- [ ] Order rye flour",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion on a task item keeps its box outside with no guard"
+}

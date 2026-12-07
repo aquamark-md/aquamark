@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> Orders close at noon.\n> > Rolls sell out.\n",
+  "select": "close at noon.\n>",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range ending inside a quote marker ends on the line before"
+}

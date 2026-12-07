@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "```sh\nbake --all\n```\n\nDone today.\n",
+  "select": "```\n\nDone",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range starting on a closing fence line starts after the fence"
+}

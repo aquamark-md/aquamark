@@ -133,3 +133,45 @@ describe("suggest", () => {
     expect(r.stderr).toContain("[not_a_suggestion]");
   });
 });
+
+describe("suggest add on a line's opening syntax (spec 5, rule 11)", () => {
+  const BLOCKS = "# Launch week\n\n> Orders close at noon.\n\n- Bread\n- Rolls\n\n- [ ] Order flour\n";
+  const G = "&#8288;";
+  const rep = (t: string, old: string, now: string): string => `<!--mica:s-:${t}-->${old}<!--/mica:s:${t}--><!--mica:s+:${t}-->${now}<!--/mica:s:${t}-->`;
+
+  async function add(args: string[]): Promise<string> {
+    const r = await run(sb, ["suggest", "add", "plans/Launch.md", ...args, "--actor", "Priya Raman", "--via", "desk-agent"]);
+    expect(r.code, r.stderr).toBe(0);
+    return r.stdout.trim();
+  }
+
+  it("suggests only the content when old and new text open with the same syntax", async () => {
+    sb = sandbox({ "plans/Launch.md": BLOCKS });
+    const h = await add(["--quote", "# Launch week", "--with", "# Launch day"]);
+    const q = await add(["--quote", "> Orders close at noon.", "--with", "> Orders close at one."]);
+    const b = await add(["--quote", "- Bread\n", "--with", "- Buns\n"]);
+    const k = await add(["--quote", "- [ ] Order flour", "--with", "- [ ] Order rye flour"]);
+    const doc = sb.read("plans/Launch.md");
+    expect(doc).toBe(
+      `# ${rep(h, "Launch week", "Launch day")}\n\n> ${G}${rep(q, "Orders close at noon.", "Orders close at one.")}\n\n- ${G}${rep(b, "Bread", "Buns")}\n- Rolls\n\n- [ ] ${rep(k, "Order flour", "Order rye flour")}\n`,
+    );
+    expect(threadLines(sb).filter((l) => l.kind === "anchor").map((l) => l.quote)).toEqual(["Launch week", "Orders close at noon.", "Bread", "Order flour"]);
+    for (const t of [h, q, b, k]) expect((await run(sb, ["suggest", "accept", "plans/Launch.md", "--thread", t, "--actor", "Priya Raman"])).code).toBe(0);
+    expect(sb.read("plans/Launch.md")).toBe("# Launch day\n\n> Orders close at one.\n\n- Buns\n- Rolls\n\n- [ ] Order rye flour\n");
+  });
+
+  it("writes an edit that changes the syntax itself as given, and reject restores the text", async () => {
+    sb = sandbox({ "plans/Launch.md": BLOCKS });
+    const t = await add(["--quote", "# Launch week", "--with", "## Launch week"]);
+    expect(sb.read("plans/Launch.md")).toBe(BLOCKS.replace("# Launch week", `${G}${rep(t, "# Launch week", "## Launch week")}`));
+    expect((await run(sb, ["suggest", "reject", "plans/Launch.md", "--thread", t, "--actor", "Priya Raman"])).code).toBe(0);
+    expect(sb.read("plans/Launch.md")).toBe(BLOCKS);
+  });
+
+  it("leaves nothing for repair to add", async () => {
+    sb = sandbox({ "plans/Launch.md": BLOCKS });
+    await add(["--quote", "- Rolls", "--with", "- Rolls with seeds"]);
+    const r = await run(sb, ["repair", "plans/Launch.md", "--actor", "Priya Raman", "--json"]);
+    expect(JSON.parse(r.stdout)).toMatchObject({ guardsAdded: 0, documentChanged: false });
+  });
+});

@@ -1,0 +1,8 @@
+{
+  "area": "placement",
+  "op": "anchor",
+  "doc": "> - Bread\n",
+  "select": "> - Bread",
+  "point": true,
+  "name": "block syntax anchor a point on a quote marker moves past the list marker"
+}

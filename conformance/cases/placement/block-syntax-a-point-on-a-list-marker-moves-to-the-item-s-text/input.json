@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "- Bread\n- Rolls\n",
+  "select": "- Rolls",
+  "point": true,
+  "token": "B1ockTok3n",
+  "name": "block syntax a point on a list marker moves to the item s text"
+}

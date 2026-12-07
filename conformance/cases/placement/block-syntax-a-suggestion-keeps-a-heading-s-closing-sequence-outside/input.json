@@ -1,0 +1,10 @@
+{
+  "area": "placement",
+  "op": "write-suggestion",
+  "doc": "## Venue ##\n",
+  "select": "Venue ##",
+  "point": false,
+  "with": "Main hall ##",
+  "token": "B1ockTok3n",
+  "name": "block syntax a suggestion keeps a heading s closing sequence outside"
+}

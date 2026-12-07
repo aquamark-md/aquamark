@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Orders close at noon.\n\n***\n\nLate orders ship on Monday.\n",
+  "select": "***\n\nLate orders",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range starting on a thematic break starts after it"
+}

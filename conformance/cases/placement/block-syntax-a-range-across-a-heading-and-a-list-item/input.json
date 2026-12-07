@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "# Launch week\n\n- Bread\n- Rolls\n",
+  "select": "# Launch week\n\n- Bread",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range across a heading and a list item"
+}

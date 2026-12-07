@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "> Note:\n>\n> > Rolls sell out by nine.\n",
+  "select": "> > Rolls sell out",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a nested quote selected from its first marker"
+}

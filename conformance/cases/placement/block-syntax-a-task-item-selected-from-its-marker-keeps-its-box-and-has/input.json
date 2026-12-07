@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "- [ ] Order flour\n- [x] Book the hall\n",
+  "select": "- [x] Book the hall",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a task item selected from its marker keeps its box and has no guard"
+}

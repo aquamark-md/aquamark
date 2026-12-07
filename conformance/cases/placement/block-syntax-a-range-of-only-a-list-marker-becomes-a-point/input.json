@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "- Bread\n- Rolls\n",
+  "select": "- ",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range of only a list marker becomes a point"
+}

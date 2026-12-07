@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "Launch week\n===========\n\nThe hall is booked.\n",
+  "select": "week\n=====",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a range ending on a setext underline ends on the heading"
+}

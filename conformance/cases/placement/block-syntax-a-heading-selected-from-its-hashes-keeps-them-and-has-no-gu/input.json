@@ -1,0 +1,9 @@
+{
+  "area": "placement",
+  "op": "write-comment",
+  "doc": "# Launch week\n\nThe hall is booked.\n",
+  "select": "# Launch week",
+  "point": false,
+  "token": "B1ockTok3n",
+  "name": "block syntax a heading selected from its hashes keeps them and has no guard"
+}
