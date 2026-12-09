@@ -1,6 +1,6 @@
 {
   "name": "@aquamark/desk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A small web app for reviewing a folder of AquaMark documents: comments, suggestions, problems and recipes, in the browser, with files kept on the user's machine.",
   "license": "MIT",
   "repository": {
