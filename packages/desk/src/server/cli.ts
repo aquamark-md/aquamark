@@ -7,6 +7,7 @@
  * Exit codes: 0 after a clean stop, 1 when the server cannot start, 2 for a
  * usage mistake.
  */
+import fs from "node:fs/promises";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +61,33 @@ export function parseArgs(argv: string[]): Args {
   return out;
 }
 
+/**
+ * Why the folder cannot be reviewed, in words, or null when it is a folder.
+ * Names the folder as given, never anything inside it.
+ */
+export async function folderProblem(folder: string): Promise<string | null> {
+  let stat;
+  try {
+    stat = await fs.stat(folder);
+  } catch (err) {
+    const code = (err as { code?: string }).code;
+    if (code === "ENOENT" || code === "ENOTDIR") return `there is no folder at ${folder}`;
+    if (code === "EACCES" || code === "EPERM") return `${folder} cannot be read (permission denied)`;
+    return `${folder} cannot be opened (${code ?? "error"})`;
+  }
+  return stat.isDirectory() ? null : `${folder} is a file, not a folder: give the folder that holds your documents`;
+}
+
+/** Why the server did not start, in words. */
+export function startProblem(err: unknown, port: number): string {
+  const code = (err as { code?: string }).code ?? "error";
+  if (code === "EADDRINUSE") {
+    return `port ${port} is already in use: choose another with --port, or leave --port out to use a free one`;
+  }
+  if (code === "EACCES" || code === "EPERM") return `could not listen on port ${port} (permission denied)`;
+  return `could not start (${code})`;
+}
+
 function version(): string {
   const require = createRequire(import.meta.url);
   return (require("../../package.json") as { version: string }).version;
@@ -81,6 +109,11 @@ export async function main(argv: string[]): Promise<number> {
     process.stdout.write(`${version()}\n`);
     return 0;
   }
+  const problem = await folderProblem(args.folder);
+  if (problem !== null) {
+    process.stderr.write(`aquamark-desk: ${problem}\n`);
+    return 1;
+  }
   const appDir = fileURLToPath(new URL("../app", import.meta.url));
   let desk;
   try {
@@ -92,8 +125,7 @@ export async function main(argv: string[]): Promise<number> {
       log: (line) => process.stderr.write(`aquamark-desk: ${line}\n`),
     });
   } catch (err) {
-    const code = (err as { code?: string }).code ?? "error";
-    process.stderr.write(`aquamark-desk: could not start (${code})\n`);
+    process.stderr.write(`aquamark-desk: ${startProblem(err, args.port)}\n`);
     return 1;
   }
   process.stdout.write(`AquaMark review is running for ${desk.storage.root}\nOpen this address (it works once): ${desk.url}\nPress Ctrl+C to stop.\n`);

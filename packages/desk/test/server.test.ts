@@ -8,11 +8,12 @@ import fs from "node:fs/promises";
 import http from "node:http";
 import path from "node:path";
 import { readApprovals, openWorkspace } from "@aquamark/cli/ops";
-import { afterEach, describe, expect, it } from "vitest";
-import { parseArgs, UsageError } from "../src/server/cli.js";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { folderProblem, main, parseArgs, startProblem, UsageError } from "../src/server/cli.js";
+import { startDesk } from "../src/server/server.js";
 import { openerFor } from "../src/server/open.js";
 import { httpStorage } from "../src/storage/http.js";
-import { running, type Running } from "./server-helpers.js";
+import { fakeApp, running, tempDir, type Running } from "./server-helpers.js";
 import { contractCases, type Factory } from "./storage-contract.js";
 
 const open: Running[] = [];
@@ -292,6 +293,52 @@ describe("the command", () => {
     expect(() => parseArgs(["--port", "80"])).toThrow(UsageError);
     expect(() => parseArgs(["a", "b"])).toThrow(UsageError);
     expect(() => parseArgs(["--shell"])).toThrow(UsageError);
+  });
+
+  it("says plainly when the folder is missing, is a file, or cannot be reached", async () => {
+    const dir = await tempDir("desk-cli-");
+    await fs.writeFile(path.join(dir, "Notes.md"), "# Notes\n");
+    expect(await folderProblem(dir)).toBeNull();
+    expect(await folderProblem(path.join(dir, "Missing"))).toBe(`there is no folder at ${path.join(dir, "Missing")}`);
+    expect(await folderProblem(path.join(dir, "Notes.md"))).toBe(
+      `${path.join(dir, "Notes.md")} is a file, not a folder: give the folder that holds your documents`,
+    );
+    expect(await folderProblem(path.join(dir, "Notes.md", "inside"))).toBe(`there is no folder at ${path.join(dir, "Notes.md", "inside")}`);
+  });
+
+  it("exits 1 with the reason, and starts nothing, when the folder cannot be reviewed", async () => {
+    const dir = await tempDir("desk-cli-");
+    const written: string[] = [];
+    const spy = vi.spyOn(process.stderr, "write").mockImplementation((chunk) => {
+      written.push(String(chunk));
+      return true;
+    });
+    try {
+      expect(await main([path.join(dir, "Missing"), "--no-open"])).toBe(1);
+    } finally {
+      spy.mockRestore();
+    }
+    expect(written).toEqual([`aquamark-desk: there is no folder at ${path.join(dir, "Missing")}\n`]);
+  });
+
+  it("says when the port is taken, and how to choose another", async () => {
+    const dir = await tempDir("desk-cli-");
+    const app = await fakeApp(dir);
+    const taken = http.createServer();
+    await new Promise<void>((resolve) => taken.listen(0, "127.0.0.1", resolve));
+    const port = (taken.address() as { port: number }).port;
+    try {
+      const err = await startDesk({ folder: dir, port, appDir: app, configDir: dir }).then(
+        (desk) => desk.close().then(() => null),
+        (e: unknown) => e,
+      );
+      expect(startProblem(err, port)).toBe(
+        `port ${port} is already in use: choose another with --port, or leave --port out to use a free one`,
+      );
+    } finally {
+      await new Promise<void>((resolve) => taken.close(() => resolve()));
+    }
+    expect(startProblem(Object.assign(new Error("x"), { code: "EMFILE" }), 0)).toBe("could not start (EMFILE)");
   });
 
   it("opens the browser with the platform's opener and the address as one argument", () => {
